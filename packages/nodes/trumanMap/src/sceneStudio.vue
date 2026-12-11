@@ -269,7 +269,7 @@
     </transition>
 
     <transition v-bind="panelTransition">
-      <form v-show="!filmPreview" ref="chatBox" class="quickCreation" :class="{ draggingFiles }" @submit.prevent="submitPrompt()" @paste="pastePromptFiles" @dragenter="dragPromptFiles" @dragover="dragPromptFiles" @dragleave="leavePromptFiles" @drop="dropPromptFiles">
+      <form v-if="agentEnabled" v-show="!filmPreview" ref="chatBox" class="quickCreation" :class="{ draggingFiles }" @submit.prevent="submitPrompt()" @paste="pastePromptFiles" @dragenter="dragPromptFiles" @dragover="dragPromptFiles" @dragleave="leavePromptFiles" @drop="dropPromptFiles">
         <div v-if="draggingFiles" class="fileDropHint" role="status"><icon-paperclip :size="18" /><span>松开添加附件</span><small>图片或文本文档</small></div>
         <transition v-bind="panelTransition">
           <section v-if="chatOpen && (messages.length || aiController || historySessions.length)" class="assistantConversation" aria-label="Agent 对话">
@@ -333,7 +333,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { ElButton, ElCheckbox, ElIcon, ElPopover, ElProgress, ElSlider, ElSwitch } from "element-plus";
 import { markMessages, t, translate } from "@toonflow/i18n/vue";
 import { IconTableExport, IconCut, IconX, IconSparkles, IconPackage, IconArrowUp, IconArrowBackUp, IconArrowForwardUp, IconPlayerPause, IconCopy, IconTrash, IconLoader2, IconFocusCentered, IconChevronUp, IconChevronDown, IconChevronLeft, IconChevronRight, IconRotate, IconTiltShift, IconArrowsDiagonal, IconArrowBarDown, IconFeather, IconEye, IconEyeOff } from "@tabler/icons-vue";
@@ -425,6 +425,7 @@ const props = defineProps<{
   /** 对话存取（画布里存在节点素材目录）；load 在还没有存过时返回 null。 */
   conversationStore?: { load: (signal: AbortSignal) => Promise<unknown>; save: (value: StoredAgentSessions) => Promise<void> };
 }>();
+const agentEnabled = inject("agentEnabled", true);
 const emit = defineEmits<{ "update:modelValue": [value: SceneDocument]; save: []; close: []; loadModels: []; }>();
 const canvas = ref<HTMLCanvasElement>();
 const panelTransition = { enterActiveClass: "panelEnterActive", enterFromClass: "panelEnterFrom", enterToClass: "panelEnterTo", leaveActiveClass: "panelLeaveActive", leaveFromClass: "panelLeaveFrom", leaveToClass: "panelLeaveTo" };
@@ -5137,7 +5138,7 @@ watch(reasoningLevels, levels => { if (thinkingLevel.value && !levels.includes(t
 // 手柄在拖动中被收起（锁定、换面板、取消选中）：元素一卸载就收不到松手事件，这里把拖动收干净，不留半截草稿和悬着的角标。
 watch(showObjectHandles, shown => { if (!shown) abortObjectHandleDrag(); });
 watch(locked, disabled => { if (disabled) finishVoiceInput(); });
-onMounted(() => { void loadSessions(); mountViewport(); if (chatBox.value) { const element = chatBox.value; chatObserver = new ResizeObserver(() => { chatHeight.value = Math.ceil(element.offsetHeight); }); chatObserver.observe(element); }assetDragWindow = canvas.value?.ownerDocument.defaultView ?? null; window.document.addEventListener("visibilitychange", handleVoiceVisibility); emit("loadModels"); });
+onMounted(() => { if (agentEnabled) void loadSessions(); mountViewport(); if (chatBox.value) { const element = chatBox.value; chatObserver = new ResizeObserver(() => { chatHeight.value = Math.ceil(element.offsetHeight); }); chatObserver.observe(element); }assetDragWindow = canvas.value?.ownerDocument.defaultView ?? null; window.document.addEventListener("visibilitychange", handleVoiceVisibility); if (agentEnabled) emit("loadModels"); });
 onBeforeUnmount(() => { if (aiController.value) saveSessions(); compactionController.value?.abort(); toolbarObserver?.disconnect(); chatObserver?.disconnect();finishVoiceInput(); clearAiTimers(); pendingAiProgress.clear(); window.document.removeEventListener("visibilitychange", handleVoiceVisibility); disposed = true; assetDropVersion++; sceneBrushVersion++; cancelAssetPlacement(); operationController.abort(); aiController.value?.abort(); viewport?.dispose(); });
 // ===== ACT: 外部总Agent事件桥 =====
 // 画布上的总Agent通过节点函数（index.vue 按 editorEvents.ts 逐个注册成 nodeTools）操作编辑器：每个界面操作一个入口，

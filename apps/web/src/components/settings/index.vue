@@ -49,6 +49,7 @@ import { multiTenantEnabled } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import http from "@/lib/http";
 import { isMobile } from "@/lib/platform";
+import { appProduct } from "@toonflow/server/product";
 import {
   IconSettings,
   IconPhotoVideo,
@@ -99,6 +100,7 @@ const allSettingsPanels = [
 ];
 const publicAccountPanel = { ...allSettingsPanels[0]!, get label() { return translate("账号"); } };
 const settingsPanels = computed(() => allSettingsPanels.filter(item => {
+  if (appProduct.localOnly && !["general", "languageModel", "mediaModel", "xiaoyunque", "about"].includes(item.id)) return false;
   if (item.id === "xiaoyunque" && (publicWeb.value || multiTenantEnabled.value)) return false;
   if (publicWeb.value && currentUser.value?.role === "user") return ["account", "general", "about"].includes(item.id);
   if (publicWeb.value && ["multiTenant", "deviceLink", "mcp", "developer", "pluginMarket"].includes(item.id)) return false;

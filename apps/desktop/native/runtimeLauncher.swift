@@ -210,7 +210,7 @@ private final class RuntimePreparation {
       _ = try Self.source(source.url)
     }
     let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-    directory = support.appendingPathComponent("local.toonflow.desktop/runtime/bun/\(info.version)/mac\(arch == "x64" ? "X64" : "Arm64")", isDirectory: true)
+    directory = support.appendingPathComponent("local.myDream.desktop/runtime/bun/\(info.version)/mac\(arch == "x64" ? "X64" : "Arm64")", isDirectory: true)
     binary = directory.appendingPathComponent("bun")
   }
 

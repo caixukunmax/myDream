@@ -1,7 +1,6 @@
 import * as assets from "@/utils/assets";
 import * as fileClipboard from "@/utils/fileClipboard";
 import * as browser from "@/utils/browser";
-import * as singleAgent from "@/utils/singleAgent";
 import * as desktop from "@/utils/desktop";
 import * as providerDebug from "@/utils/media/debug";
 import * as mediaGeneration from "@/utils/media/generation";
@@ -24,7 +23,6 @@ import * as ai from "@/utils/ai";
 import * as plugins from "@/utils/plugins/tools";
 import * as nodePlugins from "@/utils/plugins/nodes";
 import * as extPlugins from "@/utils/plugins/ext";
-import * as agent from "@/agent";
 import * as canvas from "@/agent/bridge/canvas";
 import * as question from "@/agent/bridge/question";
 import * as workspace from "@/utils/workspace";
@@ -46,12 +44,19 @@ import * as mentionFiles from "@/agent/mentionFiles";
 import * as channel from "@/utils/channel";
 import * as multiTenant from "@/utils/multiTenant";
 import * as pluginServer from "@/utils/pluginServer";
+import { appProduct } from "@/lib/product";
+
+const agentRuntime = appProduct.agentEnabled ? await import("@/agent") : undefined;
+const singleAgentRuntime = appProduct.agentEnabled ? await import("@/utils/singleAgent") : undefined;
 
 export default {
   assets,
   fileClipboard,
   browser,
-  singleAgent,
+  get singleAgent() {
+    if (!singleAgentRuntime) throw new Error("本地桌面版未启用 Agent");
+    return singleAgentRuntime;
+  },
   desktop,
   providerDebug,
   mediaGeneration,
@@ -77,7 +82,10 @@ export default {
   plugins,
   nodePlugins,
   extPlugins,
-  agent,
+  get agent() {
+    if (!agentRuntime) throw new Error("本地桌面版未启用 Agent");
+    return agentRuntime;
+  },
   canvas,
   question,
   workspace,

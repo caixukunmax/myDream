@@ -1,10 +1,11 @@
+import { appProduct } from "@toonflow/server/product";
 import axios from "axios";
 import { computed, ref, shallowRef, watch } from "vue";
 import type { updateSnapshot } from "@toonflow/server/desktop";
 import { settings } from "@/stores/settings";
 import { actualPlatform } from "@/lib/platform";
 
-export const desktopAutoUpdate = computed(() => settings.value.desktopAutoUpdate !== false);
+export const desktopAutoUpdate = computed(() => appProduct.localOnly ? settings.value.desktopAutoUpdate === true : settings.value.desktopAutoUpdate !== false);
 export const desktopUpdateCustomUrl = computed(() => typeof settings.value.desktopUpdateCustomUrl === "string" ? settings.value.desktopUpdateCustomUrl : "");
 export const desktopUpdateSource = computed(() => settings.value.desktopUpdateSource === "custom" && desktopUpdateCustomUrl.value ? "custom"
   : settings.value.desktopUpdateSource === "github" ? "github" : "official");

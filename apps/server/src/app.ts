@@ -13,6 +13,7 @@ import { languageRequest, setLocaleFallback, translateError, translateMessage } 
 import { detectLocale, normalizeLocale } from "@toonflow/i18n";
 import type { ResolveModelRunner } from "@/types/localModels";
 import { configureModelRunners } from "@/utils/localModel/runners";
+import { appProduct } from "@/lib/product";
 
 export async function createApp({
   webRoot,
@@ -67,8 +68,8 @@ export async function createApp({
     await initializeExt(resolve(dataDirectory, "ext"), extRoot, pluginRevision);
   }
   // ACT: 技能和团队只补首次安装，保留用户修改。
-  if (dataDirectory && skillsRoot) await initializePlugins(resolve(dataDirectory, "skills"), skillsRoot);
-  if (dataDirectory && agentsRoot) await initializePlugins(resolve(dataDirectory, "agents"), agentsRoot);
+  if (appProduct.agentEnabled && dataDirectory && skillsRoot) await initializePlugins(resolve(dataDirectory, "skills"), skillsRoot);
+  if (appProduct.agentEnabled && dataDirectory && agentsRoot) await initializePlugins(resolve(dataDirectory, "agents"), agentsRoot);
   const app = express();
   app.locals.appVersion = appVersion;
   // ACT: 内置身份取自当前发行包的目录，不依赖作者或安装记录；更新后的同名插件仍属于内置插件。
@@ -92,9 +93,11 @@ export async function createApp({
   }
   app.use(cors());
   app.use(languageRequest);
-  const { initializeMultiTenantRuntime, multiTenantAccess } = await import("@/utils/multiTenant/runtime");
-  initializeMultiTenantRuntime(app);
-  app.use(multiTenantAccess);
+  if (!appProduct.localOnly) {
+    const { initializeMultiTenantRuntime, multiTenantAccess } = await import("@/utils/multiTenant/runtime");
+    initializeMultiTenantRuntime(app);
+    app.use(multiTenantAccess);
+  }
   const { initializePluginServerRuntime } = await import("@/utils/pluginServer");
   initializePluginServerRuntime(app);
   app.use("/api/pluginServer/message", express.json({ limit: "12mb" }));
@@ -106,19 +109,21 @@ export async function createApp({
 
   const router = await import("@/router");
   router.default(app);
-  const [{ createMcpRouter }, { getMcpTools, runInMcpRequest }, { authorizeMcp }, { skillResources }] = await Promise.all([
-    import("@toonflow/mcp"),
-    import("@/utils/mcp/tools"),
-    import("@/utils/mcp/control"),
-    import("@/utils/mcp/resources"),
-  ]);
-  app.use("/mcp", createMcpRouter({ getTools: getMcpTools, authorize: authorizeMcp, resources: skillResources,
-    runInRequest: runInMcpRequest,
-    translate: translateMessage,
-    translateError,
-  }));
-  const { createA2aRouter } = await import("@/agent/a2a");
-  app.use("/a2a", createA2aRouter());
+  if (appProduct.agentEnabled) {
+    const [{ createMcpRouter }, { getMcpTools, runInMcpRequest }, { authorizeMcp }, { skillResources }] = await Promise.all([
+      import("@toonflow/mcp"),
+      import("@/utils/mcp/tools"),
+      import("@/utils/mcp/control"),
+      import("@/utils/mcp/resources"),
+    ]);
+    app.use("/mcp", createMcpRouter({ getTools: getMcpTools, authorize: authorizeMcp, resources: skillResources,
+      runInRequest: runInMcpRequest,
+      translate: translateMessage,
+      translateError,
+    }));
+    const { createA2aRouter } = await import("@/agent/a2a");
+    app.use("/a2a", createA2aRouter());
+  }
   app.use(express.static(webRoot));
 
   // 错误处理
@@ -130,8 +135,10 @@ export async function createApp({
     response.status(body.code).json(body);
   });
 
-  const { initializeMobileLinkRuntime } = await import("@/utils/mobileLink");
-  initializeMobileLinkRuntime(app);
+  if (!appProduct.localOnly) {
+    const { initializeMobileLinkRuntime } = await import("@/utils/mobileLink");
+    initializeMobileLinkRuntime(app);
+  }
   configureModelRunners(resolveModelRunner);
   return app;
 }

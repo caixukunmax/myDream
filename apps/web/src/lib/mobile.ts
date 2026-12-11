@@ -2,12 +2,13 @@ import { computed, ref } from "vue";
 import axios from "axios";
 import { t, translate } from "@toonflow/i18n/vue";
 import { actualPlatform } from "./platform";
+import { appProduct } from "@toonflow/server/product";
 
 type MobileConnection = { mode: "local" | "remote"; name?: string; url?: string; online?: boolean | null; appVersion?: string; remoteAppVersion?: string };
 
 export const mobileConnection = ref<MobileConnection>({ mode: actualPlatform.isRemoteConnection ? "remote" : "local" });
 export const deviceHubEnabled = ref(false);
-export const deviceConnectionSupported = ref(true);
+export const deviceConnectionSupported = ref(!appProduct.localOnly);
 export function getDeviceVersionWarning(appVersion?: string, remoteAppVersion?: string) {
   if (!appVersion || !remoteAppVersion) return t`无法确认设备版本（本机：${appVersion || translate("未知")}，对方：${remoteAppVersion || translate("未知")}），建议双方升级到同一版本。`;
   return appVersion === remoteAppVersion ? "" : t`设备版本不一致（本机：${appVersion}，对方：${remoteAppVersion}），可能影响部分功能，建议双方升级到同一版本。`;
@@ -25,6 +26,7 @@ let connectionRequest: Promise<MobileConnection> | undefined;
 let connectionTimer: ReturnType<typeof setTimeout> | undefined;
 
 export async function refreshMobileConnection() {
+  if (appProduct.localOnly) return mobileConnection.value;
   if (connectionRequest) return connectionRequest;
   clearTimeout(connectionTimer);
   connectionRequest = (async () => {
@@ -73,7 +75,7 @@ export async function changeDeviceConnection(action: "connect" | "disconnect", b
   if (!deviceConnectionSupported.value) throw new Error("请使用 Toonflow 桌面端或移动客户端连接其他设备");
   const { data } = await axios.post<{ restart: "mobile" | "host"; message?: string }>(`/api/connection/${action}`, body ?? {}, { headers: { "x-toonflow-workspace": "1" } });
   if (data?.restart !== "mobile" && data?.restart !== "host") throw new Error(data?.message || "设备未返回有效的切换方式，请重试");
-  if (data.restart === "mobile") window.location.href = "toonflow://restart";
+  if (data.restart === "mobile") window.location.href = "mydream://restart";
 }
 
 document.addEventListener("visibilitychange", () => {

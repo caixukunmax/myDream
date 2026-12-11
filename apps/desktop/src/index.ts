@@ -1,5 +1,6 @@
 import { setLocaleFallback, t, translateMessage } from "@toonflow/server/i18n";
 import { setRuntimeHost } from "@toonflow/server/platform";
+import { appProduct } from "@toonflow/server/product";
 import { detectLocale, normalizeLocale } from "@toonflow/i18n";
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -66,7 +67,7 @@ async function restoreInstallRegistration(installDirectory: string) {
       }
       const protocolLauncher = resolve(PATHS.RESOURCES_FOLDER, "app/protocolLauncher.exe");
       if (existsSync(protocolLauncher)) {
-        const protocolKey = "HKCU\\Software\\Classes\\toonflow";
+        const protocolKey = `HKCU\\Software\\Classes\\${appProduct.protocol}`;
         const commandKey = `${protocolKey}\\shell\\open\\command`;
         const command = `"${protocolLauncher}" "%1"`;
         let protocolExists = true;
@@ -92,7 +93,7 @@ async function restoreInstallRegistration(installDirectory: string) {
 
 async function start() {
   let splash: Awaited<ReturnType<typeof showNativeSplash>> | undefined;
-  let desktopConnection: Awaited<ReturnType<typeof import("./connection").default>> | undefined;
+  let desktopConnection: { port: number; remote: boolean; hostMode: boolean; close(): Promise<void> } | undefined;
   let creationWindow: BrowserWindow | undefined;
   let isClosing = false;
   function closeCreationWindow() {
@@ -105,7 +106,7 @@ async function start() {
     // Linux 安装目录由包管理器管理，数据使用 XDG 用户目录；Windows/macOS 保留原位置。
     const installDirectory = resolve(PATHS.RESOURCES_FOLDER, process.platform === "darwin" ? "../../.." : "../..");
     const dataDirectory = process.env.TOONFLOW_DATA_DIR ?? (process.platform === "linux"
-      ? resolve(Utils.paths.appData, "toonflow/data") : resolve(installDirectory, "data"));
+      ? resolve(Utils.paths.appData, "myDream/data") : resolve(installDirectory, "data"));
     // ACT: 先显示原生动画，再加载服务，避免初始化期间没有反馈。
     const startupSettings = await file(resolve(dataDirectory, "settings.json")).json().catch((error) => {
       if (error.code !== "ENOENT") console.error("读取启动设置失败，使用默认启动动画：", error);
@@ -154,7 +155,7 @@ async function start() {
     }
     setRuntimeHost("desktop");
     const { createApp } = await import("@toonflow/server/app");
-    const { closeBrowsers } = await import("@toonflow/server/browser");
+    const browserRuntime = appProduct.agentEnabled ? await import("@toonflow/server/browser") : undefined;
     const { hash, version, identifier, channel } = await file(resolve(PATHS.RESOURCES_FOLDER, "version.json")).json();
     if (typeof hash !== "string" || !hash) throw new Error(t`应用构建标识缺失，无法同步内置插件`);
     const app = await createApp({
@@ -170,10 +171,13 @@ async function start() {
       pluginRevision: hash,
     });
     const hostSecret = randomBytes(32).toString("hex");
-    const { registerHostClient } = await import("@toonflow/server/multiTenant");
-    registerHostClient(app, hostSecret);
-    const { default: createDesktopConnection } = await import("./connection");
-    const connection = desktopConnection = await createDesktopConnection(app, dataDirectory, resolve(PATHS.VIEWS_FOLDER, "../mcp/stdio.js"), (port, remote, hostMode) => {
+    if (!appProduct.localOnly) {
+      const { registerHostClient } = await import("@toonflow/server/multiTenant");
+      registerHostClient(app, hostSecret);
+    }
+    const connection = desktopConnection = appProduct.localOnly
+      ? await (await import("./localConnection")).default(app)
+      : await (await import("./connection")).default(app, dataDirectory, resolve(PATHS.VIEWS_FOLDER, "../mcp/stdio.js"), (port, remote, hostMode) => {
       deliverInstall = undefined;
       closeCreationWindow();
       saveRuntime(port);
@@ -191,7 +195,7 @@ async function start() {
     const width = Math.min(1280, workArea.width - 64);
     const height = Math.min(960, workArea.height - 64);
     const mainWindow = new BrowserWindow({
-      title: "Toonflow",
+      title: appProduct.name,
       url: getMainWindowUrl(connection.port, connection.remote, connection.hostMode),
       navigationRules: JSON.stringify(getNavigationRules(connection.port)),
       // ACT: Windows SDK 未接管普通新窗口请求，在创建 WebView 弹窗前交给宿主。
@@ -539,7 +543,7 @@ async function start() {
       isClosing = true;
       closeCreationWindow();
       void connection.close().catch(error => console.error("设备连接关闭失败：", error));
-      void closeBrowsers().catch(error => console.error("浏览器关闭失败：", error));
+      void browserRuntime?.closeBrowsers().catch(error => console.error("浏览器关闭失败：", error));
       deliverInstall = undefined;
       pendingInstalls.length = 0;
       splash?.close();

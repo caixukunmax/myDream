@@ -1,6 +1,7 @@
 <template>
   <div class="homeAccount" :class="{ collapsed }">
-    <el-dropdown class="accountDropdown" trigger="click" placement="top-start" popperClass="homeAccountMenu" @command="handleCommand" @visibleChange="(opened: boolean) => { if (opened) refreshBalance(); }">
+    <el-button v-if="appProduct.localOnly" text :icon="IconSettings" aria-label="本地设置" @click="emit('openSettings')">{{ collapsed ? '' : '本地模式 · 设置' }}</el-button>
+    <el-dropdown v-else class="accountDropdown" trigger="click" placement="top-start" popperClass="homeAccountMenu" @command="handleCommand" @visibleChange="(opened: boolean) => { if (opened) refreshBalance(); }">
       <button class="accountTrigger" type="button" :aria-label="loggedIn ? '账号与余额' : '更多'" :title="loggedIn ? accountName : '更多'" aria-haspopup="menu">
         <span v-if="loggedIn" class="accountInfo">
           <span class="accountName">{{ accountName }}</span>
@@ -32,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import { appProduct } from "@toonflow/server/product";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconBrandGithub, IconDeviceDesktop, IconDownload, IconLogin, IconLogout, IconQrcode, IconSettings } from "@tabler/icons-vue";
@@ -62,7 +64,7 @@ let controller: AbortController | undefined;
 
 async function refreshBalance() {
   controller?.abort();
-  if (!showBalance.value || document.hidden) return;
+  if (appProduct.localOnly || !showBalance.value || document.hidden) return;
   const request = new AbortController();
   controller = request;
   balanceError.value = "";

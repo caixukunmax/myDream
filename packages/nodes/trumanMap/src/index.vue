@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
 import { ElDialog } from "element-plus";
 import { translate } from "@toonflow/i18n/vue";
 import { useVueFlow } from "@vue-flow/core";
@@ -44,6 +44,7 @@ defineOptions({
   // 声明支持被宿主当独立项目打开（useNodeProject）：宿主据此拒绝旧版本，而不是挂上去干等。
   nodeProject: true,
 });
+const agentEnabled = inject("agentEnabled", true);
 const { id, node, nodeProps, files, nodeEvent, nodeTools, ai } = useNode({ label: "白模预演TrumanMap" });
 const getPersistence = useNodePersistence();
 // 白模预演把本节点当独立项目全屏打开：没有画布，导出存进全局素材库，关闭即退出项目。
@@ -513,6 +514,7 @@ async function saveWorldRevision(scene: SceneDocument, context: WorldContext, si
   return path;
 }
 async function generateAi(input: AiCreationInput) {
+  if (!agentEnabled) throw new Error("本地桌面版未启用 Agent");
   if (agentRunning || publicBusy) throw new Error("当前世界已有Agent任务，请等待或停止后重试");
   const selectedModel = aiModels.value.find(model => JSON.stringify([model.providerId, model.modelId]) === input.modelKey);
   if (!selectedModel) throw new Error("请先选择已配置的 Toonflow 文本模型");

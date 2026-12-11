@@ -1,3 +1,4 @@
+import { appProduct } from "./apps/server/src/lib/product.ts";
 import type { ElectrobunConfig } from "./.hutch/devkit/api/config/ElectrobunConfig.ts";
 import runtimeInfo from "./apps/desktop/runtimeInfo.json" with { type: "json" };
 
@@ -9,10 +10,10 @@ export const desktopTarget = process.platform === "darwin" ? (process.arch === "
 
 export default {
   app: {
-    name: "toonflow",
-    identifier: "local.toonflow.desktop",
+    name: appProduct.name,
+    identifier: appProduct.identifier,
     version: process.env.appVersion ?? "2.0.0",
-    urlSchemes: ["toonflow"],
+    urlSchemes: [appProduct.protocol],
   },
   build: {
     mainProcess: "bun",
@@ -29,6 +30,7 @@ export default {
       "build/desktop/sandbox/sandboxProcess.js": "bun/sandboxProcess.js",
       "build/desktop/node_modules": "bun/node_modules",
       "build/desktop/photon": "bun/node_modules/@silvia-odwyer/photon-node",
+      "build/xyqCli": "bun/xyq",
       ...(process.platform === "win32" ? {
         "build/desktop/protocol/startupLauncher.exe": "startupLauncher.exe",
         "build/desktop/protocol/protocolLauncher.exe": "protocolLauncher.exe",
@@ -75,8 +77,8 @@ export default {
     },
   },
   release: {
-    // ACT: 构建基线和补丁固定取 GitHub；客户端更新源由设置单独控制，默认官方源。
-    baseUrl: `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${process.env.GITHUB_REPOSITORY || "HBAI-Ltd/Toonflow-app"}/releases/latest/download`,
+    // 构建与本地客户端更新均取当前发行仓库，避免覆盖成上游应用。
+    baseUrl: `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${process.env.GITHUB_REPOSITORY || "caixukunmax/myDream"}/releases/latest/download`,
     // ACT: 常规构建不访问更新服务器；release:desktop 显式开启增量构建。
     generatePatch: process.env.generateUpdatePatch === "1",
   },

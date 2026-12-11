@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./product": "./src/lib/product.ts",
     "./localEngines": "./src/types/localEngines.ts",
     "./app": "./src/app.ts",
     "./multiTenant": "./src/utils/multiTenant/index.ts",

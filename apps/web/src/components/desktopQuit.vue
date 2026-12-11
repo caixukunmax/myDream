@@ -2,7 +2,7 @@
   <el-dialog
     :key="requestId"
     :modelValue="visible"
-    title="退出 Toonflow"
+    :title="`退出 ${appProduct.name}`"
     width="min(420px, 92vw)"
     alignCenter
     appendToBody
@@ -18,6 +18,7 @@
 </template>
 
 <script setup lang="ts">
+import { appProduct } from "@toonflow/server/product";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ElButton, ElDialog, type ButtonInstance } from "element-plus";
 

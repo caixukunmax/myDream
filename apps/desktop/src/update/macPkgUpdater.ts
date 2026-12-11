@@ -1,3 +1,4 @@
+import { appProduct } from "@toonflow/server/product";
 import { lstatSync, mkdir, mkdtemp, rename, rm } from "@toonflow/file";
 import type { updateSnapshot } from "@toonflow/server/desktop";
 import { t } from "@toonflow/server/i18n";
@@ -9,7 +10,7 @@ import { downloadPackage, matches, packageAssetName, readInstalledVersion, readP
 type pkgTarget = { version: string; hash: string; pkg: packageAsset; path: string; baseUrl: string };
 
 export default function createMacPkgUpdater(resourcesDirectory: string) {
-  const cache = join(homedir(), "Library/Caches/local.toonflow.desktop.pkgUpdates");
+  const cache = join(homedir(), `Library/Caches/${appProduct.identifier}.pkgUpdates`);
   let local: versionInfo;
   let target: pkgTarget | undefined;
   let busy = false;

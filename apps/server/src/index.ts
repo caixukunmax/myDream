@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { createApp } from "./app";
 import config from "../../../electrobun.config";
+import { appProduct } from "./lib/product";
 
 const startTime = Date.now();
 const realPort = Number(process.env.TOONFLOW_SERVER_PORT || 3000);
@@ -22,23 +23,22 @@ const app = await createApp({
   // ACT: 构建产物按应用版本同步内置插件，补齐旧数据目录缺少的新内置工具；同版本重复构建不会再次同步，需要时改用构建哈希。
   pluginRevision: fromSource ? undefined : config.app.version,
 });
-const { initializeMcpRuntime } = await import("./utils/mcp/runtime");
-const { startAutomations, stopAutomations } = await import("./agent/runtime/automations");
-const { startMobileLinkRuntime } = await import("./utils/mobileLink");
-const { startMultiTenantRuntime } = await import("./utils/multiTenant");
-await startMultiTenantRuntime(app);
-const server = app.listen(realPort, async (error?: Error) => {
+const agentRuntime = appProduct.agentEnabled ? await import("./agent/runtime/automations") : undefined;
+if (!appProduct.localOnly) await (await import("./utils/multiTenant")).startMultiTenantRuntime(app);
+const server = app.listen(realPort, appProduct.localOnly ? "127.0.0.1" : "0.0.0.0", async (error?: Error) => {
   if (error) throw error;
-  await initializeMcpRuntime(app, `http://127.0.0.1:${realPort}`, resolve(appDirectory, fromSource ? "packages/mcp/src/stdio.ts" : "build/mcp/stdio.js"));
-  await startMobileLinkRuntime(app).catch(error => console.error("设备互联启动失败：", error));
-  startAutomations();
+  if (appProduct.agentEnabled) {
+    await (await import("./utils/mcp/runtime")).initializeMcpRuntime(app, `http://127.0.0.1:${realPort}`, resolve(appDirectory, fromSource ? "packages/mcp/src/stdio.ts" : "build/mcp/stdio.js"));
+    agentRuntime?.startAutomations();
+  }
+  if (!appProduct.localOnly) await (await import("./utils/mobileLink")).startMobileLinkRuntime(app).catch(error => console.error("设备互联启动失败：", error));
   console.log(`[服务启动成功]: http://localhost:${realPort}`);
   console.log(`[启动耗时]: ${(Date.now() - startTime).toFixed(2)}ms`);
 });
 
 async function shutdown() {
   server.close();
-  await stopAutomations();
+  await agentRuntime?.stopAutomations();
   process.exit(0);
 }
 process.once("SIGINT", shutdown);

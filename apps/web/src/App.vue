@@ -67,13 +67,14 @@ import loadingPage from "@/components/loadingPage.vue";
 import generationCostDialog from "@/components/generationCostDialog.vue";
 import { useMediaCostReminder } from "@/lib/mediaCostReminder";
 import { useMcpControl } from "@/lib/mcpControl";
+import { appProduct } from "@toonflow/server/product";
 import ffmpegRequired from "@/components/settings/ffmpegRequired.vue";
 import desktopQuit from "@/components/desktopQuit.vue";
 import updateBox from "@/components/updateBox/index.vue";
 import { useUpdateBox } from "@/components/updateBox/useUpdateBox";
 import "element-plus/theme-chalk/dark/css-vars.css";
 
-if (currentUser.value?.role !== "user") useMcpControl();
+if (appProduct.agentEnabled && currentUser.value?.role !== "user") useMcpControl();
 const workspaceStore = useWorkspaceStore();
 const costPrompt = useMediaCostReminder();
 
@@ -114,7 +115,7 @@ watch(desktopUpdateSnapshot, snapshot => {
     installFailure.value = undefined;
     installFailureVisible.value = false;
   }
-  showUpdateBox(snapshot.version, snapshot.hash);
+  if (!appProduct.localOnly) showUpdateBox(snapshot.version, snapshot.hash);
 }, { immediate: true });
 
 function preventPageZoom(event: WheelEvent) {

@@ -63,7 +63,7 @@ void initialize().catch(async (error) => {
     try {
       const response = await fetch("/api/connection/disconnect", { method: "POST", headers: { "x-toonflow-workspace": "1" } });
       if (!response.ok) throw new Error((await response.json()).message || "切回本机失败，请重试");
-      if ((await response.json()).restart === "mobile") window.location.href = "toonflow://restart";
+      if ((await response.json()).restart === "mobile") window.location.href = "mydream://restart";
     } catch (cause) {
       recoveryError.value = cause instanceof Error ? cause.message : "切回本机失败，请重试";
       disconnecting.value = false;

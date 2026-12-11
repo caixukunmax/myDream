@@ -123,7 +123,7 @@ if (isMac) {
     await writeAtomic(join(artifactDir, manifestName), JSON.stringify(manifest));
   }
 }
-else names.push(`toonflow-${version}${process.arch === "arm64" ? "-win-arm64" : ""}-Setup.exe`);
+else names.push(`myDream-${version}${process.arch === "arm64" ? "-win-arm64" : ""}-Setup.exe`);
 if (previousHash) names.push(`${prefix}-${previousHash}.patch`);
 for (const name of names) {
   if (!existsSync(join(artifactDir, name))) throw new Error(`构建产物缺失，未创建发布快照：${name}`);

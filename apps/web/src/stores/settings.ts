@@ -1,3 +1,4 @@
+import { appProduct } from "@toonflow/server/product";
 import axios from "axios";
 import { normalizeLocale } from "@toonflow/i18n";
 import { computed, nextTick, ref, watch } from "vue";
@@ -22,7 +23,7 @@ let applyingSettings = false;
 let multiTenantVersion = 0;
 let settingsRevision: number | undefined;
 
-export const multiTenantEnabled = computed(() => settings.value.multiTenantEnabled === true);
+export const multiTenantEnabled = computed(() => !appProduct.localOnly && settings.value.multiTenantEnabled === true);
 
 export function applyMultiTenantEnabled(enabled: boolean) {
   multiTenantVersion++;

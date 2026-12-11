@@ -1,3 +1,4 @@
+import { appProduct } from "@/lib/product";
 import { basename } from "node:path";
 import { file } from "@toonflow/file/bun";
 import type { Request } from "express";
@@ -61,7 +62,7 @@ function getInstallFailure(local: Awaited<ReturnType<DesktopRuntime["updater"]["
     currentVersion: local.version,
     currentHash: local.hash,
     message: translateMessage(message),
-    downloadUrl: "https://github.com/HBAI-Ltd/Toonflow-app/releases/latest",
+    downloadUrl: appProduct.localOnly ? "https://github.com/caixukunmax/myDream/releases/latest" : "https://github.com/HBAI-Ltd/Toonflow-app/releases/latest",
   };
 }
 
@@ -84,6 +85,7 @@ export function isValidUpdateUrl(value: unknown): value is string {
 }
 
 function getUpdateBaseUrl(): string {
+  if (appProduct.localOnly) return appProduct.releaseUrl;
   const settings = conf.get("settings", {});
   if (settings.desktopUpdateSource === "github") return updateBaseUrls.github;
   if (settings.desktopUpdateSource === "custom" && isValidUpdateUrl(settings.desktopUpdateCustomUrl)) return settings.desktopUpdateCustomUrl;

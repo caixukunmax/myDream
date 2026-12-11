@@ -1,6 +1,7 @@
 import fg from "fast-glob";
 import path from "node:path";
 import { readFile, writeAtomic } from "@toonflow/file";
+import { appProduct } from "./lib/product";
 
 function fileNameToRoutePath(fileName: string): string {
   let routePath = fileName.replace(/\.(ts)$/, "");
@@ -15,7 +16,13 @@ function fileNameToRoutePath(fileName: string): string {
 export default async function generateRouter(): Promise<void> {
   const sourceRoot = import.meta.dirname;
   const routerPath = path.join(sourceRoot, "router.ts");
-  const entries = (await fg(["routes/**/*.ts"], { cwd: sourceRoot })).sort((a, b) => a.localeCompare(b));
+  const entries = (await fg(["routes/**/*.ts"], { cwd: sourceRoot }))
+    .filter(entry => {
+      const route = entry.replaceAll("\\", "/").slice("routes/".length).replace(/\.ts$/, "");
+      if (!appProduct.agentEnabled && /^(agent|agents|singleAgent|mcp|browser|skills)(\/|$)/.test(route)) return false;
+      return !appProduct.localOnly || !/^(multiTenant|mobileLink)(\/|$)/.test(route);
+    })
+    .sort((a, b) => a.localeCompare(b));
 
   const importLines: string[] = [];
   const routeLines: string[] = [];

@@ -3,16 +3,17 @@ import { useHelloStore } from "@/stores/hello";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { publicWeb } from "@/stores/multiTenant";
 import { adminRoute } from "@/pages/multiTenant/router";
+import { appProduct } from "@toonflow/server/product";
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     {
       path: "/",
-      redirect: () => publicWeb.value ? "/home" : "/hello",
+      redirect: () => appProduct.localOnly || publicWeb.value ? "/home" : "/hello",
     },
     {
       path: "/hello",
-      beforeEnter: async () => publicWeb.value || await useHelloStore().load() ? { path: "/home", replace: true } : true,
+      beforeEnter: async () => appProduct.localOnly || publicWeb.value || await useHelloStore().load() ? { path: "/home", replace: true } : true,
       component: () => import("@/pages/hello/index.vue"),
     },
     {
@@ -28,7 +29,7 @@ const router = createRouter({
       beforeEnter: () => publicWeb.value && !useWorkspaceStore().project ? { path: "/home", replace: true } : true,
       component: () => import("@/pages/workspace/index.vue"),
     },
-    adminRoute,
+    ...(!appProduct.localOnly ? [adminRoute] : []),
   ],
 });
 export default router;

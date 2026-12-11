@@ -3,12 +3,19 @@ import { ElConfigProvider } from "element-plus";
 import { elementLocales } from "@toonflow/i18n/elementPlus";
 import { locale } from "@toonflow/i18n/vue";
 import type { UserSession } from "@toonflow/multi-tenant-user-web/types";
+import { appProduct } from "@toonflow/server/product";
 import logoUrl from "@toonflow/assets/logo.svg";
 import http from "@/lib/http";
 import { actualPlatform } from "@/lib/platform";
 import { currentUser, publicWeb, hostWeb } from "@/stores/multiTenant";
 
 export async function initializeMultiTenant(): Promise<{ session: UserSession; app: App<Element> | undefined }> {
+  if (appProduct.localOnly) {
+    currentUser.value = null;
+    publicWeb.value = false;
+    hostWeb.value = false;
+    return { session: { user: null, enabled: false, publicWeb: false, host: false, registrationEnabled: false }, app: undefined };
+  }
   const hostWindow = window as Window & { toonflowHostReady?: Promise<void> };
   await hostWindow.toonflowHostReady;
   const session = await http<UserSession>({ method: "GET", url: "/api/multiTenant/user/session", headers: { "Accept-Language": locale.value } });

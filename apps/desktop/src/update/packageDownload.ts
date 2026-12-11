@@ -1,3 +1,4 @@
+import { appProduct } from "@toonflow/server/product";
 import { createWriteStream, lstatSync, readFileSync } from "@toonflow/file";
 import { file } from "@toonflow/file/bun";
 import type { updateSnapshot } from "@toonflow/server/desktop";
@@ -51,7 +52,7 @@ async function fetchAsset(baseUrl: string, name: string, signal: AbortSignal) {
 
 export function readInstalledVersion(resourcesDirectory: string, channels: string[]): versionInfo {
   const info = JSON.parse(readFileSync(join(resourcesDirectory, "version.json"), "utf8"));
-  if (info?.identifier !== "local.toonflow.desktop" || !channels.includes(info.channel) || typeof info.version !== "string"
+  if (info?.identifier !== appProduct.identifier || !channels.includes(info.channel) || typeof info.version !== "string"
     || !versionPattern.test(info.version) || typeof info.hash !== "string" || !buildPattern.test(info.hash)
     || typeof info.baseUrl !== "string") throw new Error(t`桌面安装标识无效，请重新安装`);
   return info;

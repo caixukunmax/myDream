@@ -22,7 +22,7 @@
           @change="(value) => updateUiSettings({ startupAnimation: value === true })" />
       </div>
     </section>
-    <section class="settingSection" aria-labelledby="agentNotificationsTitle">
+    <section v-if="appProduct.agentEnabled" class="settingSection" aria-labelledby="agentNotificationsTitle">
       <div class="settingHeader">
         <div class="settingInfo">
           <h3 id="agentNotificationsTitle">Agent 通知</h3>
@@ -112,6 +112,7 @@
 </template>
 
 <script setup lang="ts">
+import { appProduct } from "@toonflow/server/product";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { defaultUiSettings, generalSettings, uiSettings, updateGeneralSettings, updateUiSettings } from "@/stores/settings";
