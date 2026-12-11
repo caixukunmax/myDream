@@ -1,8 +1,10 @@
 <template>
   <nodeSkeleton
     v-bind="nodeProps"
+    class="imageStudio"
     :titleDetail="resolution"
-    :processing="running || uploading"
+    :processing="running || uploading || uploadingReference"
+    :processingText="running ? `生成中 · 已用时 ${generationElapsed}` : undefined"
     v-model:bottomVisible="node.selected"
     :topVisible="node.selected"
     topWidth="max-content"
@@ -13,19 +15,22 @@
     :mediaAspect="previewUrl || inpaintGuideUrl ? imageAspect : 0">
     <template v-if="editor?.mode" #top><div ref="paintToolbar" /></template>
     <template #topActions>
-      <el-button class="panoramaButton" :icon="IconPanoramaHorizontal" :disabled="toolDialog?.busy || generating || deleting || uploading || editor?.busy || lighting?.generating || multiAngle?.generating || gridSplit?.splitting || panorama?.busy || !previewUrl" text title="全景图" aria-label="全景图" @click.stop="panorama?.open($event)">全景图<icon-chevron-down class="menuChevron" :size="14" /></el-button>
-      <el-button :icon="IconBrush" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy || !previewUrl || gridSplit?.splitting" text title="涂抹重画" aria-label="涂抹重画" @click.stop="startEditor('inpaint')">涂抹重画</el-button>
+      <el-button :icon="IconBrush" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy || !previewUrl || gridSplit?.splitting" text title="局部重绘" aria-label="局部重绘" @click.stop="startEditor('inpaint')">局部重绘</el-button>
       <el-button :icon="IconSun" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy || !previewUrl || gridSplit?.splitting" text title="调整光线" aria-label="调整光线" @click.stop="openLighting">调整光线</el-button>
-      <el-button :icon="IconCameraRotate" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy || !previewUrl || gridSplit?.splitting" text title="更换视角" aria-label="更换视角" @click.stop="openMultiAngle">更换视角</el-button>
+      <el-button :icon="IconCameraRotate" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy || !previewUrl || gridSplit?.splitting" text title="多角度" aria-label="多角度" @click.stop="openMultiAngle">多角度</el-button>
       <el-button :icon="IconLayoutGrid" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy || !previewUrl" :loading="gridSplit?.splitting" text title="分格切图" aria-label="分格切图" @click.stop="gridSplit?.open($event)">分格切图</el-button>
-      <mediaHistory mediaType="image" :current="outputFile" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy" @select="outputs.image = { dataType: 'IMAGE', value: $event }" />
-      <el-button :icon="IconTransfer" :loading="uploading" :disabled="toolDialog?.busy || generating || deleting || lighting?.generating || multiAngle?.generating || panorama?.busy" text title="替换图片" aria-label="替换图片" @click.stop="toolMenu?.replaceSource('替换图片')">替换图片</el-button>
-      <mediaToolMenu ref="toolMenu" :tools="imageTools" :source="outputFile" sourceKind="image" :importSource="setImageFile" :disabled="toolsDisabled || toolDialog?.busy" @select="openTool($event)" />
+      <mediaToolMenu ref="toolMenu" :tools="imageTools" quickTool="realEsrgan" :source="outputFile" sourceKind="image" :importSource="setImageFile" :disabled="toolsDisabled || toolDialog?.busy" @select="openTool($event)">
+        <template #beforeTools="{ close }"><el-button class="panoramaButton" :icon="IconPanoramaHorizontal" :disabled="toolsDisabled || toolDialog?.busy || !previewUrl" text @click.stop="close(); panorama?.open($event)">全景图</el-button></template>
+      </mediaToolMenu>
     </template>
     <template #topRightActions>
       <el-button :icon="IconPencil" :disabled="toolDialog?.busy || generating || deleting || uploading || lighting?.generating || multiAngle?.generating || panorama?.busy || !previewUrl || gridSplit?.splitting" text title="标记" aria-label="标记" @click.stop="startEditor('mark')" />
     </template>
     <mediaNodePreview v-model:resolution="resolution" :src="previewUrl || inpaintGuideUrl" class="imageContent nopan">
+      <div v-if="node.selected && !editor?.mode" class="previewCorner nodrag" @pointerdown.stop @mousedown.stop @dblclick.stop>
+        <el-button :icon="IconTransfer" :loading="uploading" :disabled="toolsDisabled || toolDialog?.busy" text circle title="替换当前图片" aria-label="替换当前图片" @click.stop="toolMenu?.replaceSource('替换当前图片')" />
+        <mediaHistory compact mediaType="image" :current="outputFile" :disabled="toolsDisabled || toolDialog?.busy" @select="outputs.image = { dataType: 'IMAGE', value: $event }" />
+      </div>
       <imageEditor
         v-if="previewUrl"
         ref="editor"
@@ -39,22 +44,35 @@
         <img :src="inpaintGuideUrl" alt="局部重绘标注图" draggable="false" @load="resizeImage" @error="showNodeError('无法读取重绘标注图', '重绘标注读取失败')" />
         <span>红色标注为重绘区域</span>
       </div>
-      <div v-else class="imageEmpty" role="img" aria-label="暂无生成图片">
+      <div v-else class="imageEmpty" role="group" aria-label="暂无生成图片">
         <icon-photo-ai :size="48" stroke="1.25" aria-hidden="true" />
+        <el-button text :icon="IconUpload" :disabled="toolsDisabled || toolDialog?.busy" @click.stop="toolMenu?.replaceSource('导入当前图片')">导入当前图片</el-button>
       </div>
     </mediaNodePreview>
     <template v-if="editor?.mode !== 'mark'" #bottom>
       <div v-if="lightingVisible" ref="lightingTarget" />
       <div v-else-if="multiAngleVisible" ref="multiAngleTarget" />
-      <el-card v-else class="promptCard" shadow="never" :bodyStyle="{ padding: '14px 16px 12px' }">
+      <div v-else class="creationPanel">
+      <div v-if="editor?.mode !== 'inpaint'" class="creationStrip" role="group" aria-label="图片创作选项"><span v-for="item in creativeOptions" :key="item.label" :title="`${item.label}预设：暂未支持`"><button type="button" disabled :aria-label="`${item.label}预设，暂未支持`"><component :is="item.icon" :size="22" /><span>{{ item.label }}</span></button></span></div>
+      <el-card class="promptCard" shadow="never" :bodyStyle="{ padding: '10px 12px 8px' }">
+        <div class="promptSources">
+          <el-button text :icon="IconPlus" :disabled="editorLocked" :loading="uploadingReference" title="添加参考图，不替换当前图片" aria-label="上传参考图" @click="referenceFileInput?.click()">上传参考</el-button>
+          <input ref="referenceFileInput" type="file" accept="image/*" hidden @change="uploadReference" />
+          <el-button text :icon="IconLayoutGrid" :disabled="editorLocked || !promptEditor" @mousedown.prevent @click="promptEditor?.insertText('@')">画布参考</el-button>
+          <el-button text :icon="IconFolder" :disabled="editorLocked" @click="selectAssetReference().catch(error => showNodeError(error, '引用素材失败'))">素材库</el-button>
+          <el-button text :icon="IconBooks" :disabled="editorLocked || !promptEditor?.libraryAvailable" @mousedown.prevent @click="promptEditor?.openLibrary()">预设提示词</el-button>
+          <el-dropdown trigger="click"><el-button text :icon="IconDots" aria-label="更多图片创作选项">更多</el-button><template #dropdown><el-dropdown-menu><el-dropdown-item disabled>提示词润色 · 暂未支持</el-dropdown-item><el-dropdown-item disabled>提示词翻译 · 暂未支持</el-dropdown-item></el-dropdown-menu></template></el-dropdown>
+          <el-button class="expandPrompt" text :icon="IconMaximize" :disabled="!promptEditor" title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click="promptEditor?.expand()" />
+        </div>
         <el-button v-if="inpaintGuideUrl && editor?.mode !== 'inpaint'" class="inpaintInfo" text :icon="IconBrush" @click="inpaintPreviewVisible = true">查看重绘标注</el-button>
         <referenceItem
           v-if="refList.length"
           v-model="refList"
           @preview="setReferencePreview"
           @remove="removeReference" />
-        <promptInput v-if="editor?.mode === 'inpaint'" v-model="data.inpaintPromptModel" v-model:text="data.inpaintPrompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" libraryKind="image" :libraryLabel="node.data.label || '图片编辑提示词'" expandable />
-        <promptInput v-else v-model="data.promptModel" v-model:text="data.prompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" libraryKind="image" :libraryLabel="node.data.label || '图片生成提示词'" expandable />
+        <promptInput v-if="editor?.mode === 'inpaint'" ref="promptEditor" v-model="data.inpaintPromptModel" v-model:text="data.inpaintPrompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" libraryKind="image" :libraryLabel="node.data.label || '图片编辑提示词'" expandable hideControls />
+        <promptInput v-else ref="promptEditor" v-model="data.promptModel" v-model:text="data.prompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" libraryKind="image" :libraryLabel="node.data.label || '图片生成提示词'" expandable hideControls />
+        <div class="promptMeta">总字数 {{ promptCharacterCount }}</div>
         <div class="promptFooter">
           <modelSelect
             v-if="editor?.mode !== 'inpaint'"
@@ -91,19 +109,20 @@
             :sizes="sizeOptions"
             :ratios="ratioOptions"
             :disabled="generating || deleting || !selectedModel" />
-          <el-button v-if="editor?.mode === 'inpaint'" class="confirmButton" type="primary" :icon="IconCheck" :loading="editor.busy" :disabled="deleting || uploading || !generationPrompt" @click="confirmInpaint().catch(error => showNodeError(error, '重绘节点创建失败'))">确认</el-button>
+          <el-button v-if="editor?.mode === 'inpaint'" class="confirmButton" type="primary" :icon="IconCheck" :loading="editor.busy" :disabled="deleting || uploading || uploadingReference || !generationPrompt" @click="confirmInpaint().catch(error => showNodeError(error, '重绘节点创建失败'))">确认</el-button>
           <div v-else class="generationActions">
             <mediaPrice v-if="priceInput" :quote="mediaQuote" />
             <el-button
               class="sendButton"
               :icon="running ? IconPlayerStop : IconArrowUp"
-              :disabled="costBlocked || toolDialog?.busy || cancelling || deleting || uploading || (!generating && (editor?.busy || (!pendingRecovery && (!generationPrompt || !selectedModel))))"
+              :disabled="costBlocked || toolDialog?.busy || cancelling || deleting || uploading || uploadingReference || (!generating && (editor?.busy || (!pendingRecovery && (!generationPrompt || !selectedModel))))"
               :title="running ? '停止生成' : pendingRecovery ? '复查任务' : '生成图片'"
               :aria-label="running ? '停止生成' : pendingRecovery ? '复查任务' : '生成图片'"
               @click="running ? generationState.cancel().catch(error => showNodeError(error, '停止生成失败')) : startGeneration().catch((error) => showNodeError(error, '图片生成失败'))" />
           </div>
         </div>
       </el-card>
+      </div>
     </template>
   </nodeSkeleton>
   <mediaToolDialog ref="toolDialog" :file="outputFile" :src="imagePreviewUrl" :disabled="toolsDisabled" :run="runImageTool" />
@@ -122,8 +141,11 @@
 <script setup lang="ts">
 import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
-import { ElButton, ElCard, ElOption, ElOptionGroup, ElImageViewer } from "element-plus";
-import { IconCheck, IconPhotoAi, IconSparkles, IconArrowUp, IconPlayerStop, IconTransfer, IconLayoutGrid, IconBrush, IconPencil, IconSun, IconCameraRotate, IconPanoramaHorizontal, IconChevronDown } from "@tabler/icons-vue";
+import { useVueFlow } from "@vue-flow/core";
+import { ElButton, ElCard, ElOption, ElOptionGroup, ElImageViewer, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
+import { IconCheck, IconPhotoAi, IconSparkles, IconArrowUp, IconPlayerStop, IconTransfer, IconLayoutGrid, IconBrush, IconPencil, IconSun, IconCameraRotate, IconPanoramaHorizontal, IconUpload, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize, IconPalette, IconMasksTheater } from "@tabler/icons-vue";
+import { useNodePersistence } from "@toonflow/nodes-scaffold/nodeDocument";
+import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
 import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeImageRequest, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
 import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
 import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
@@ -176,9 +198,17 @@ const { refList, referenceMentions, materialMentions, selectMaterialReference, s
 const models = shallowRef<NodeMediaModel[]>([]);
 const modelsLoading = ref(false);
 const uploading = ref(false);
+const uploadingReference = ref(false);
+const flow = useVueFlow();
+const nodePersistence = useNodePersistence();
+const promptEditor = ref<InstanceType<typeof promptInput>>();
+const referenceFileInput = ref<HTMLInputElement>();
+const editorLocked = computed(() => toolsDisabled.value || uploadingReference.value || !!toolDialog.value?.busy);
+const promptCharacterCount = computed(() => Array.from(editor.value?.mode === "inpaint" ? data.value.inpaintPrompt : data.value.prompt).length);
+const creativeOptions = [{ label: "风格", icon: IconMasksTheater }, { label: "配色", icon: IconPalette }, { label: "构图", icon: IconLayoutGrid }];
 const toolMenu = ref<InstanceType<typeof mediaToolMenu>>();
 const toolDialog = ref<InstanceType<typeof mediaToolDialog>>();
-const toolsDisabled = computed(() => !!(generating.value || deleting.value || uploading.value || editor.value?.busy || lighting.value?.generating || multiAngle.value?.generating || gridSplit.value?.splitting || panorama.value?.busy));
+const toolsDisabled = computed(() => !!(generating.value || deleting.value || uploading.value || uploadingReference.value || editor.value?.busy || lighting.value?.generating || multiAngle.value?.generating || gridSplit.value?.splitting || panorama.value?.busy));
 const gridSplit = ref<InstanceType<typeof imageGridSplit>>();
 const editor = ref<InstanceType<typeof imageEditor>>();
 const generateInpaint = useImageInpaint((input, signal, recoveryData) => generationState.generate("image", input, signal, recoveryData));
@@ -252,6 +282,13 @@ const generationState = useNodeGeneration(outputs, () => generationController?.a
   },
 });
 const { generating, running, costBlocked, pendingRecovery, cancelling } = generationState;
+const generationClock = ref(Date.now());
+const generationTimer = setInterval(() => { if (running.value) generationClock.value = Date.now(); }, 1000);
+onScopeDispose(() => clearInterval(generationTimer));
+const generationElapsed = computed(() => {
+  const seconds = Math.max(0, Math.floor((generationClock.value - (generationState.startedAt.value ?? generationClock.value)) / 1000));
+  return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+});
 watch(generating, value => { if (!value && !disposed && !deleting.value && !models.value.length) void loadModels().catch(error => showNodeError(error, "模型读取失败")); });
 const outputFile = computed(() => outputs.value.image?.dataType === "IMAGE" ? outputs.value.image.value : undefined);
 const inpaintGuideUrl = files.useFileUrl(
@@ -286,9 +323,33 @@ async function refreshProviderModels(event?: Event) {
   }
 }
 
+async function uploadReference(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file || editorLocked.value) return;
+  const context = nodePersistence?.();
+  if (!context) return void showNodeError("当前节点没有工作区上下文", "上传参考图失败");
+  uploadingReference.value = true;
+  try {
+    const mimeType = getMediaMimeType(file);
+    if (!mimeType.startsWith("image/")) throw new Error("请选择图片文件");
+    if (!file.size || file.size > 100 * 1024 * 1024) throw new Error("参考图不能为空且不能超过 100 MB");
+    if (!flow.nodeTypes?.value?.["remote-imageNode"]) throw new Error("请先安装并启用图片素材节点");
+    const sourceId = crypto.randomUUID();
+    const url = await uploadNodeFile(files.getWorkspaceFiles(), sourceId, file);
+    const current = nodePersistence?.();
+    if (disposed || flow.findNode(id) !== node || current?.directory !== context.directory || current?.canvasPath !== context.canvasPath) return;
+    flow.addNodes({ id: sourceId, type: "remote-imageNode", position: { x: node.position.x - 300, y: node.position.y + refList.value.length * 32 }, data: { label: file.name, outputs: { image: { dataType: "IMAGE", value: { url, mimeType } } } } });
+    flow.addEdges({ id: crypto.randomUUID(), source: sourceId, sourceHandle: "image", target: id, targetHandle: "in" });
+  } catch (error) {
+    if (!disposed) showNodeError(error, "上传参考图失败");
+  } finally { uploadingReference.value = false; }
+}
+
 async function setImageFile(file: File, canCommit?: () => boolean): Promise<string | void> {
   if (canCommit && !canCommit()) return;
-  if (toolDialog.value?.busy || generating.value || deleting.value || uploading.value || lighting.value?.generating || multiAngle.value?.generating || panorama.value?.busy || disposed) return;
+  if (toolDialog.value?.busy || generating.value || deleting.value || uploading.value || uploadingReference.value || lighting.value?.generating || multiAngle.value?.generating || panorama.value?.busy || disposed) return;
   const mimeType = getMediaMimeType(file);
   if (!mimeType.startsWith("image/")) return void showNodeError("请选择图片文件", "图片替换失败");
   if (!file.size || file.size > 100 * 1024 * 1024) return void showNodeError("图片不能为空且不能超过 100 MB", "图片替换失败");
@@ -337,7 +398,7 @@ function selectModel(value: string) {
 async function confirmInpaint() {
   const inpaintEditor = editor.value;
   if (!inpaintEditor || inpaintEditor.mode !== "inpaint") throw new Error("请先进入局部重绘");
-  if (inpaintEditor.busy || generating.value || deleting.value || uploading.value) return;
+  if (inpaintEditor.busy || generating.value || deleting.value || uploading.value || uploadingReference.value) return;
   if (!generationPrompt.value) throw new Error("请输入重绘提示词");
   if (refList.value.some(item => item.value === undefined)) throw new Error("引用节点暂无内容，请先补充引用内容");
   let prompt = generationPrompt.value.replace(/\{\{ref (\d+)\}\}/g, "重绘参考 $1").replace(/^参考 (\d+)：/gm, "重绘参考 $1：");
@@ -348,6 +409,7 @@ async function confirmInpaint() {
 }
 
 async function startGeneration() {
+  if (uploadingReference.value) throw new Error("参考图正在上传，请等待完成");
   if (toolDialog.value?.busy) throw new Error("图片处理中，请稍后重试");
   if (cancelling.value) throw new Error("任务正在取消，请稍后重试");
   if (generating.value) throw new Error("图片正在生成，请等待完成");
@@ -525,11 +587,38 @@ nodeTools.register({
 </script>
 
 <style scoped lang="scss">
-.panoramaButton {
-  &[aria-expanded="true"] .menuChevron { transform: rotate(180deg); }
+.imageStudio {
+  width: 360px;
+  :deep(.titleBar) { padding: 0 3px 6px; gap: 5px; font-size: 12px; color: var(--el-text-color-secondary); }
+  :deep(.contentCard) { border-radius: 10px; background: var(--el-fill-color-light); }
+  :deep(.contentCard > .el-card__body) { padding: 0 !important; }
+  :deep(.topSlot) { bottom: calc(100% + 36px); }
+  :deep(.mediaToolbar) { border-radius: 12px; background: var(--el-bg-color-overlay); box-shadow: 0 6px 20px #0002;
+    > .el-card__body { padding: 4px !important; }
+    .el-button { height: 28px; min-width: 28px; padding: 0 7px; font-size: 12px; }
+    .el-button.is-disabled { opacity: .42; }
+    .el-dropdown { font-size: 12px; }
+  }
+  :deep(.el-loading-mask) { border-radius: 10px; background: color-mix(in srgb, var(--el-fill-color-light) 94%, transparent); }
+  :deep(.el-loading-spinner .el-loading-text) { color: var(--el-text-color-regular); font-size: 12px; }
+}
+.panoramaButton { width: 100%; justify-content: flex-start; }
+.creationPanel {
+  padding: 6px; border: 1px solid var(--el-border-color-lighter); border-radius: 22px; background: var(--el-bg-color-overlay); box-shadow: 0 8px 28px #0002;
+  .creationStrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 7px;
+    > span { min-width: 0; }
+    button { display: flex; align-items: center; gap: 10px; width: 100%; height: 46px; padding: 0 12px; border: 0; border-radius: 15px; background: var(--el-fill-color); color: var(--el-text-color-placeholder); font: inherit; font-size: 12px; cursor: not-allowed;
+      svg { flex-shrink: 0; padding: 4px; border-radius: 7px; background: var(--el-fill-color-darker); }
+    }
+  }
 }
 
 .imageContent {
+  .previewCorner { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; gap: 3px;
+    :deep(.el-button) { margin: 0; min-width: 25px; width: 25px; height: 25px; padding: 4px; border-radius: 7px; background: #0007; color: #eee; font-size: 0; }
+    :deep(.el-button > span:not(.el-icon)) { display: none; }
+    :deep(.el-button .el-icon) { margin: 0; font-size: 14px; }
+  }
   .nodeSkeleton.resized & {
     height: 100%;
     min-height: 0;
@@ -547,9 +636,9 @@ nodeTools.register({
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 144px;
+  min-height: 220px;
   overflow: hidden;
-  border-radius: var(--el-border-radius-base);
+  border-radius: 9px;
 
   .inpaintGuide {
     position: relative;
@@ -559,24 +648,39 @@ nodeTools.register({
   }
 
   .imageEmpty {
-    display: grid;
-    place-items: center;
-    min-height: 144px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 220px;
     color: var(--el-text-color-placeholder);
   }
 
 }
 
 .promptCard {
+  border-radius: 17px;
+  background: var(--el-bg-color);
+  .promptSources { display: flex; align-items: center; gap: 4px; margin-bottom: 8px;
+    :deep(.el-button) { margin: 0; height: 24px; padding: 0 6px; border-radius: 6px; background: var(--el-fill-color); font-size: 11px; color: var(--el-text-color-secondary); }
+    :deep(.el-button.is-disabled) { color: var(--el-text-color-placeholder); }
+    :deep(.el-button .el-icon) { font-size: 13px; }
+    .expandPrompt { margin-left: auto; background: transparent; padding: 0 4px; }
+  }
+  :deep(.promptInputWrap) { margin: 10px 2px 0; }
+  :deep(.chat-rich-text > [contenteditable]) { min-height: 78px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.65; }
+  .promptMeta { margin: 3px 0 6px; text-align: right; color: var(--el-text-color-placeholder); font-size: 11px; font-variant-numeric: tabular-nums; }
   .inpaintInfo { margin-bottom: 8px; }
   .promptFooter {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 12px;
+    gap: 6px;
+    flex-wrap: wrap;
 
     .modelSelect {
-      width: 280px;
+      width: 180px;
       min-width: 0;
 
       &:deep(.el-select__wrapper) {
@@ -584,6 +688,7 @@ nodeTools.register({
         padding: 0;
         box-shadow: none;
         background: transparent;
+        font-size: 12px;
       }
     }
 
@@ -596,10 +701,11 @@ nodeTools.register({
       margin-left: auto;
 
       .sendButton {
-        width: 32px;
+        width: 38px;
         height: 32px;
         margin-left: 0;
         padding: 0;
+        border-radius: 10px;
         --el-button-bg-color: var(--el-text-color-primary);
         --el-button-border-color: transparent;
         --el-button-text-color: var(--el-bg-color);

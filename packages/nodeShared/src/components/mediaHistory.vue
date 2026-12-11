@@ -1,5 +1,17 @@
 <template>
-  <el-button :icon="IconHistory" :disabled="disabled" text title="历史记录" aria-label="历史记录" @click.stop="visible = true">历史记录</el-button>
+  <el-popover v-if="compact && mediaType === 'image'" v-model:visible="compactVisible" trigger="click" placement="right-start" :width="280" :disabled="disabled" :showArrow="false">
+    <template #reference><el-button :icon="IconHistory" :disabled="disabled" text title="历史记录" aria-label="历史记录">历史记录</el-button></template>
+    <div v-loading="loading" class="compactHistory nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop @wheel.stop>
+      <header><strong>节点历史</strong><span>{{ items.length }} 条</span></header>
+      <p v-if="loadError" role="alert">{{ loadError }}</p><p v-else-if="!loading && !items.length">暂无历史记录</p>
+      <div v-if="items.length" class="compactList">
+        <button v-for="item in compactItems" :key="item.url" type="button" :class="{ selected: selected?.url === item.url }" :aria-pressed="selected?.url === item.url" :title="item.url" @click="selected = item"><mediaHistoryThumbnail :file="item" /><span class="compactName">{{ item.url.split('/').at(-1) }}</span><span v-if="item.url === current?.url.replaceAll('\\', '/')" class="currentLabel">当前</span></button>
+      </div>
+      <div v-if="selected" class="compactPreview" v-loading="!previewReady && !previewError"><span v-if="previewError" role="alert">{{ previewError }}</span><img v-else-if="mediaSrc" :src="mediaSrc" alt="所选历史图片预览" @load="readPreview" @error="previewFailed" /></div>
+      <footer><el-button text size="small" @click="showAll">查看全部</el-button><el-button size="small" :disabled="disabled || loading || !selected || !previewUrl || !previewReady || !!previewError" @click="selectOutput">设为当前</el-button></footer>
+    </div>
+  </el-popover>
+  <el-button v-else :icon="IconHistory" :disabled="disabled" text title="历史记录" aria-label="历史记录" @click.stop="visible = true">历史记录</el-button>
   <el-dialog v-model="visible" :title="`${mediaType === 'image' ? '图片' : '视频'}历史记录`" width="min(760px, calc(100vw - 32px))" appendToBody destroyOnClose>
     <div v-loading="loading" class="mediaHistory nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop>
       <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" />
@@ -39,19 +51,22 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useNode } from "@vue-flow/core";
-import { ElAlert, ElButton, ElDialog, ElEmpty, ElLoading, ElPagination } from "element-plus";
+import { ElAlert, ElButton, ElDialog, ElEmpty, ElLoading, ElPagination, ElPopover } from "element-plus";
 import { IconHistory } from "@tabler/icons-vue";
 import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
 import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
 import { useMediaPreview } from "../mediaPreview";
 import { getMediaMimeType } from "../mediaTypes";
+import mediaHistoryThumbnail from "./mediaHistoryThumbnail.vue";
 
-const props = defineProps<{ mediaType: "image" | "video"; current?: NodeMediaValue; disabled?: boolean }>();
+const props = defineProps<{ mediaType: "image" | "video"; current?: NodeMediaValue; disabled?: boolean; compact?: boolean }>();
 const emit = defineEmits<{ select: [value: NodeMediaValue] }>();
 const vLoading = ElLoading.directive;
 const { id } = useNode();
 const files = useNodeFiles();
 const visible = ref(false);
+const compactVisible = ref(false);
+const open = computed(() => visible.value || compactVisible.value);
 const loading = ref(false);
 const loadError = ref("");
 const previewReadError = ref("");
@@ -61,7 +76,11 @@ const selected = ref<NodeMediaValue>();
 const page = ref(1);
 const pageSize = 20;
 const pageItems = computed(() => items.value.slice((page.value - 1) * pageSize, page.value * pageSize));
-const previewFile = computed(() => visible.value ? selected.value : undefined);
+const compactItems = computed(() => {
+  const current = items.value.find(item => item.url === props.current?.url.replaceAll("\\", "/"));
+  return [current, ...items.value.filter(item => item !== current)].filter((item): item is NodeMediaValue => !!item).slice(0, 6);
+});
+const previewFile = computed(() => open.value ? selected.value : undefined);
 watch(previewFile, () => { previewReadError.value = ""; }, { flush: "sync" });
 // ACT: 目录列表仅保存路径，每页显示 20 条，只读取选中文件；海量目录需服务端分页时再扩展 list。
 const previewUrl = files.useFileUrl(previewFile, () => { previewReadError.value = "历史文件读取失败，文件可能已被移动或删除"; });
@@ -69,8 +88,8 @@ const { src: mediaSrc, preparing: preparingPreview, error: mediaError, handleErr
 const previewError = computed(() => previewReadError.value || mediaError.value);
 watch([previewFile, mediaSrc], () => { previewReady.value = false; }, { flush: "sync" });
 
-watch(() => props.disabled, disabled => { if (disabled) visible.value = false; });
-watch(visible, async (open, _previous, onCleanup) => {
+watch(() => props.disabled, disabled => { if (disabled) { visible.value = false; compactVisible.value = false; } });
+watch(open, async (open, _previous, onCleanup) => {
   let cancelled = false;
   onCleanup(() => { cancelled = true; });
   items.value = [];
@@ -122,10 +141,27 @@ function selectOutput() {
   if (props.disabled || loading.value || !selected.value || !previewUrl.value || !previewReady.value || previewError.value) return;
   emit("select", { ...selected.value });
   visible.value = false;
+  compactVisible.value = false;
 }
+
+function showAll() { visible.value = true; compactVisible.value = false; }
 </script>
 
 <style scoped lang="scss">
+.compactHistory {
+  header, footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header { margin-bottom: 10px; font-size: 12px; span { color: var(--el-text-color-secondary); } }
+  p { font-size: 12px; color: var(--el-text-color-secondary); }
+  .compactList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 264px; overflow-y: auto; overflow-x: hidden;
+    button { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; box-sizing: border-box; padding: 6px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--el-text-color-primary); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+      &:hover { background: var(--el-fill-color); } &.selected { border-color: var(--el-border-color); background: var(--el-fill-color-light); }
+      .compactName { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .currentLabel { color: var(--el-color-primary); font-size: 11px; }
+    }
+  }
+  .compactPreview { display: grid; place-items: center; min-height: 80px; margin: 10px 0; border-radius: 8px; background: var(--el-fill-color-light); img { display: block; width: 100%; max-height: 150px; object-fit: contain; } span { padding: 10px; font-size: 12px; } }
+  footer { margin-top: 10px; }
+}
 .mediaHistory {
   min-height: 300px;
 

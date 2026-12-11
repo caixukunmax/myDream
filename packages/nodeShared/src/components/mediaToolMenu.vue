@@ -1,4 +1,5 @@
 <template>
+  <span v-if="quickEntry" :title="`${translate(quickEntry.label)}${quickState.note ? ` · ${quickState.note}` : ''}`"><el-button ref="quickButton" text :icon="quickEntry.icon" :disabled="disabled || !source || quickState.disabled || !!quickState.note" @click.stop="select(quickEntry.id, quickButton?.$el)">{{ translate(quickEntry.label) }}</el-button></span>
   <el-popover v-if="available.length" ref="popover" trigger="click" role="menu" placement="bottom-start" :width="columnWidth"
     :persistent="false" :showArrow="false" :disabled="disabled" :popperOptions="rootOptions"
     :popperStyle="{ padding: '5px 0', minWidth: 0, '--cascade-column-width': columnWidth }"
@@ -10,6 +11,7 @@
       </el-button>
     </template>
     <div v-if="expanded" class="toolMenu nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @wheel.stop @dblclick.stop>
+      <slot name="beforeTools" :close="close" />
       <p v-if="!mime" class="sourceHint">{{ importSource ? '选好工具后，选择要处理的素材' : '添加或生成素材后即可使用工具' }}</p>
       <label v-if="available.length > 7" class="toolSearch">
         <icon-search :size="15" aria-hidden="true" />
@@ -42,6 +44,7 @@ import { showNodeError } from "../showNodeError";
 
 const props = defineProps<{
   tools: MediaTool[];
+  quickTool?: string;
   source?: NodeMediaValue;
   sourceKind?: "image" | "video" | "audio";
   importSource?: (file: File, canCommit: () => boolean) => Promise<string | void>;
@@ -59,6 +62,12 @@ const modelItems = shallowRef<Map<string, LocalModelItem>>();
 const modelError = shallowRef<Error & { status?: number }>();
 const retry = ref(0);
 const trigger = ref<InstanceType<typeof ElButton>>();
+const quickButton = ref<InstanceType<typeof ElButton>>();
+const quickEntry = computed(() => available.value.find(tool => tool.id === props.quickTool));
+const quickState = computed(() => {
+  const states = quickEntry.value ? requiredModels(quickEntry.value).map(modelActionState) : [];
+  return states.find(state => state.disabled) ?? states.find(state => state.note) ?? {};
+});
 const popover = ref<InstanceType<typeof ElPopover>>();
 const menu = ref<InstanceType<typeof cascadeMenuItems>>();
 const searchInput = ref<HTMLInputElement>();
@@ -86,8 +95,8 @@ const available = computed(() => {
   return sourceType ? props.tools.filter(tool => acceptsSource(tool, sourceType)) : props.tools;
 });
 
-watch([expanded, retry], async ([shown], _, onCleanup) => {
-  if (!shown || !available.value.some(tool => tool.modelId)) return;
+watch([expanded, () => props.quickTool, retry], async ([shown, quick], _, onCleanup) => {
+  if ((!shown && !quick) || !available.value.some(tool => tool.modelId)) return;
   const controller = new AbortController();
   onCleanup(() => controller.abort());
   modelItems.value = undefined;
@@ -98,7 +107,7 @@ watch([expanded, retry], async ([shown], _, onCleanup) => {
   } catch (error) {
     if (!controller.signal.aborted) modelError.value = error instanceof Error ? error : new Error("模型检测失败");
   }
-}, { flush: "sync" });
+}, { flush: "sync", immediate: true });
 
 function modelActionState(id: string): Pick<CascadeMenuItem, "disabled" | "note"> {
   if (modelError.value?.status === 403) return { disabled: true, note: translate("不可用") };
@@ -222,9 +231,8 @@ function close(returnFocus = false) {
   if (returnFocus) void nextTick(() => (trigger.value?.$el as HTMLElement | undefined)?.focus({ preventScroll: true }));
 }
 
-async function select(id: string) {
+async function select(id: string, anchor = trigger.value?.$el) {
   const entry = catalog.value.commands.get(id);
-  const anchor = trigger.value?.$el;
   if (!entry || props.disabled || !(anchor instanceof HTMLElement)) return;
   const search = normalizeSearch(query.value);
   const matching = entry.tool.presets?.filter(preset => search.includes(normalizeSearch(translate(preset.label))));
