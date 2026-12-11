@@ -1,6 +1,6 @@
 <template>
   <section class="projectList" aria-labelledby="projectListTitle">
-    <h2 id="projectListTitle" class="projectListTitle">项目</h2>
+    <div class="projectListHeader"><h2 id="projectListTitle" class="projectListTitle">项目</h2><el-button :icon="IconFolderOpen" :disabled="disabled" @click="emit('browse')">打开项目</el-button></div>
     <div class="projectItems">
       <projectLaunchCard :disabled="disabled" :loading="loading" @create="emit('create')" />
       <projectCard v-for="project in sortedProjects" :key="project.directory" :project="project" :disabled="disabled" :actionsLoading="exportingDirectory === project.directory" @select="emit('open', project)">
@@ -19,7 +19,7 @@ import { translate } from "@toonflow/i18n/vue";
 import axios from "axios";
 import { computed, onUnmounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { IconEdit, IconFileZip, IconTrash } from "@tabler/icons-vue";
+import { IconEdit, IconFileZip, IconFolderOpen, IconTrash } from "@tabler/icons-vue";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import saveFile from "@/lib/saveFile";
@@ -27,7 +27,7 @@ import projectCard from "./projectCard.vue";
 import projectLaunchCard from "./projectLaunchCard.vue";
 
 const props = defineProps<{ disabled: boolean; loading: boolean }>();
-const emit = defineEmits<{ create: []; open: [project: Project] }>();
+const emit = defineEmits<{ create: []; browse: []; open: [project: Project] }>();
 const workspaceStore = useWorkspaceStore();
 const pageLifetime = new AbortController();
 const exportingDirectory = ref("");
@@ -70,8 +70,9 @@ async function renameProject(project: Project) {
   max-width: 1280px;
   margin: 0 auto;
 
+  .projectListHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
   .projectListTitle {
-    margin: 0 0 20px;
+    margin: 0;
     font-size: 22px;
     font-weight: 600;
     line-height: 1.5;

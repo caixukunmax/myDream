@@ -1,4 +1,5 @@
 import * as assets from "@/utils/assets";
+import * as localProfile from "@/utils/localProfile";
 import * as fileClipboard from "@/utils/fileClipboard";
 import * as browser from "@/utils/browser";
 import * as desktop from "@/utils/desktop";
@@ -50,6 +51,7 @@ const agentRuntime = appProduct.agentEnabled ? await import("@/agent") : undefin
 const singleAgentRuntime = appProduct.agentEnabled ? await import("@/utils/singleAgent") : undefined;
 
 export default {
+  localProfile,
   assets,
   fileClipboard,
   browser,

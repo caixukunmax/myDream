@@ -30,6 +30,7 @@
     </keep-alive>
     <materialsPanel v-if="materialsLoaded" v-show="activePanel === 'materials'" :active="activePanel === 'materials'" @close="switchPanel('canvas')" />
     <workspaceMenu class="workspaceMenu" @openSettings="settingsVisible = true" />
+    <localUserMenu v-if="appProduct.localOnly" class="workspaceProfile" variant="workspace" @editingChange="profileEditing = $event" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
     <div class="workspaceTools">
       <div class="panelNavigation">
       <el-segmented :modelValue="activePanel" class="panelSwitcher" :options="panelOptions" size="small" aria-label="切换面板" @change="switchPanel">
@@ -89,6 +90,7 @@ import { useProviderBalances } from "@/lib/providerBilling";
 import canvasPanel from "./panels/canvas/canvasHost.vue";
 import type { DocumentNodeOptions } from "./panels/canvas/canvasFiles";
 import workspaceMenu from "./components/workspaceMenu.vue";
+import localUserMenu from "@/components/localUserMenu.vue";
 import canvasToolButtons, { type CanvasPointerTool } from "./components/canvasToolButtons.vue";
 
 const documentPanel = defineAsyncComponent(() => import("./panels/document/index.vue"));
@@ -136,9 +138,10 @@ const panelOptions = [
   { label: "资料", value: "materials", icon: IconBooks },
 ];
 const settingsVisible = ref(false);
+const profileEditing = ref(false);
 const settingsDialog = ref<InstanceType<typeof settings>>();
 const modelInstaller = ref<InstanceType<typeof modelInstallDialog>>();
-const workspaceDialogOpen = computed(() => settingsVisible.value || !!modelInstaller.value?.visible || promptLibraryVisible.value);
+const workspaceDialogOpen = computed(() => settingsVisible.value || profileEditing.value || !!modelInstaller.value?.visible || promptLibraryVisible.value);
 provide("openSettingsPanel", (id: string) => settingsDialog.value?.openPanel(id));
 provide("openModelInstaller", (id: string) => modelInstaller.value?.open(id));
 provide("modelLoginGuide", computed(() => !appProduct.localOnly && !multiTenantEnabled.value && !toonflowAccountToken.value ? modelLoginGuide : undefined));
@@ -325,6 +328,12 @@ function saveDocumentNode(directory: string, canvasPath: string, nodeId: string,
   width: 100%;
   height: 100dvh;
   background-color: var(--el-bg-color);
+  .workspaceProfile { position: absolute; top: 15px; right: 15px; z-index: 8; }
+  &:has(> .workspaceProfile) .workspaceTools .cornerSearch { right: 220px; }
+  @media (max-width: 760px) {
+    .workspaceProfile { max-width: 44px; :deep(.profileText), :deep(.menuChevron) { display: none; } }
+    &:has(> .workspaceProfile) .workspaceTools .cornerSearch { right: 70px; }
+  }
 
   :deep(.workspaceMenu > .el-card),
   :deep(.canvasMenu),

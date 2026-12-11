@@ -1,6 +1,6 @@
 <template>
   <div class="home" :class="{ sidebarCollapsed }" :inert="creating || opening || workspaceStore.projectLoadingVisible">
-    <bg class="pageBackground" :scrollTop="backgroundScrollTop" />
+    <bg v-if="!appProduct.localOnly" class="pageBackground" :scrollTop="backgroundScrollTop" />
     <homeAdvertisementCarousel v-if="!appProduct.localOnly" class="topPromotion" :advertisements="advertisements.banners" placement="banner" :mode="advertisements.bannerMode" :interval="advertisements.bannerInterval" @activate="activateAdvertisement" />
     <aside id="homeSidebar" class="homeSidebar" aria-label="首页侧栏">
       <div class="sidebarHeader">
@@ -35,14 +35,15 @@
       <div class="sidebarFooter">
         <localEngineControls v-if="!publicWeb" :compact="sidebarCollapsed" />
         <homeAdvertisementCarousel v-if="!appProduct.localOnly" class="sidebarPromotion" :advertisements="advertisements.sidebar" @activate="activateAdvertisement" />
-        <homeAccount :collapsed="sidebarCollapsed" @openSettings="settingsVisible = true" @openAccount="settingsDialog?.openPanel('account')" @openUpdate="settingsDialog?.openPanel('about')" @openDeviceLink="mobileConnectVisible = true" />
+        <localUserMenu v-if="appProduct.localOnly" :compact="sidebarCollapsed" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
+        <homeAccount v-else :collapsed="sidebarCollapsed" @openSettings="settingsVisible = true" @openAccount="settingsDialog?.openPanel('account')" @openUpdate="settingsDialog?.openPanel('about')" @openDeviceLink="mobileConnectVisible = true" />
       </div>
     </aside>
     <el-scrollbar v-show="activeSection !== 'assets'" ref="pageScroll" class="pageScroll" @scroll="backgroundScrollTop = $event.scrollTop">
       <div class="pageBody">
         <el-main class="pageContent">
-          <homePage v-show="activeSection === 'home'" :disabled="creating || opening" :loading="creating" @create="createProject" @open="openProject" @showSection="showSection" />
-          <projectsPage v-show="activeSection === 'projects'" :disabled="creating || opening" :loading="creating || !!relocationPicker?.selecting" @create="createProject()" @open="openProject" />
+          <homePage v-show="activeSection === 'home'" :disabled="creating || opening || !!relocationPicker?.selecting" :loading="creating || opening" @create="chooseProject('create')" @browse="chooseProject('open')" @open="openProject" @showSection="showSection" />
+          <projectsPage v-show="activeSection === 'projects'" :disabled="creating || opening || !!relocationPicker?.selecting" :loading="creating || opening" @create="chooseProject('create')" @browse="chooseProject('open')" @open="openProject" />
           <explorePage v-if="!appProduct.localOnly" v-show="activeSection === 'explore'" :scrollElement="pageScroll?.wrapRef" />
           <section v-if="!publicWeb && activeSection === 'pluginMarket'" class="marketPage" aria-labelledby="marketTitle">
             <h2 id="marketTitle">插件市场</h2>
@@ -77,6 +78,7 @@ import http from "@/lib/http";
 import { waitForControlValue } from "@/lib/mcpControl";
 import settings from "@/components/settings/index.vue";
 import localEngineControls from "@/components/localEngineControls.vue";
+import localUserMenu from "@/components/localUserMenu.vue";
 import bg from "./bg.vue";
 import workspacePicker from "./workspacePicker.vue";
 import homeAdvertisementCarousel from "./homeAdvertisementCarousel.vue";
@@ -273,15 +275,17 @@ async function openProject(project: Project) {
   } finally { opening.value = false; }
 }
 
-// 选择本地目录；已有内容原样打开，仅为空目录创建首张画布。
-async function createProject() {
-  if (creating.value || opening.value) return;
+async function chooseProject(mode: "create" | "open") {
+  if (creating.value || opening.value || relocationPicker.value?.selecting) return;
   const path = await relocationPicker.value?.chooseDirectory();
   if (!path || creating.value || opening.value || pageLifetime.signal.aborted) return;
-  creating.value = true;
+  creating.value = mode === "create";
+  opening.value = mode === "open";
   try {
     const { directory, empty } = await useWorkspaceFiles(path).list();
-    if (empty) await useWorkspaceFiles(directory).writeJson("画布1.json", { toonflowCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
+    if (mode === "create" && !empty) return void ElMessage.warning("新建项目请选择空文件夹；已有项目请使用“打开项目”。");
+    if (mode === "open" && empty) return void ElMessage.warning("此文件夹为空，请使用“新建项目”开始创作。");
+    if (mode === "create") await useWorkspaceFiles(directory).writeJson("画布1.json", { toonflowCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
     await workspaceStore.openProject(directory);
     await enterWorkspace();
   } catch (err) {
@@ -290,6 +294,7 @@ async function createProject() {
       : err instanceof Error ? err.message : "无法打开或创建项目，请重试");
   } finally {
     creating.value = false;
+    opening.value = false;
   }
 }
 </script>

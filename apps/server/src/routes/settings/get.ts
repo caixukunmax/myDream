@@ -1,6 +1,7 @@
 import u from "@/utils";
 import { Router } from "express";
 import { success } from "@/lib/responseFormat";
+import { appProduct } from "@/lib/product";
 
 const router = Router();
 
@@ -13,6 +14,7 @@ export default router.get("/", async (req, res) => {
     res.set("X-Toonflow-Settings-Revision", String(saved.revision));
     return res.json(success({ ...u.multiTenant.userSettings(saved.settings), multiTenantEnabled: true, helloCompleted: true }));
   }
+  if (appProduct.localOnly) u.localProfile.read();
   const settings = u.conf.get("settings", {});
   if (res.locals.multiTenantWeb === true && user?.role === "admin") {
     return res.json(success({ ...u.multiTenant.userSettings(settings, true), multiTenantEnabled: u.multiTenant.isEnabled() }));

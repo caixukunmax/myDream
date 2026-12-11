@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./product": "./src/lib/product.ts",
+    "./localProfile": "./src/lib/localProfile.ts",
     "./localEngines": "./src/types/localEngines.ts",
     "./app": "./src/app.ts",
     "./multiTenant": "./src/utils/multiTenant/index.ts",
