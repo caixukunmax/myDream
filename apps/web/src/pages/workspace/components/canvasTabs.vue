@@ -1,0 +1,52 @@
+<template>
+  <div class="canvasTabs">
+    <el-dropdown trigger="click" :disabled="disabled || busy" @visibleChange="loadList" @command="id => emit('select', String(id))">
+      <button class="listButton" type="button" title="所有画布" aria-label="所有画布" :disabled="disabled || busy"><icon-list :size="17" /></button>
+      <template #dropdown><el-dropdown-menu class="allCanvases"><el-dropdown-item v-if="loading" disabled>正在读取画布…</el-dropdown-item><el-dropdown-item v-for="item in allCanvases" :key="item.id" :command="item.id" :title="item.id"><icon-check v-if="item.id === activeId" :size="14" /><span>{{ item.id.replace(/\.json$/i, '') }}</span></el-dropdown-item></el-dropdown-menu></template>
+    </el-dropdown>
+    <div ref="strip" class="tabStrip" role="tablist" aria-label="项目内画布">
+      <div v-for="(item, index) in canvases" :key="item.id" class="canvasTab" :class="{ active: item.id === activeId }">
+        <button type="button" role="tab" class="tabSelect" :aria-selected="item.id === activeId" :title="`${item.id}，双击重命名`" :disabled="disabled || busy" @click="emit('select', item.id)" @dblclick="emit('rename', item.id)" @keydown="tabKey($event, index)"><icon-vector :size="14" /><span>{{ item.name }}</span></button>
+        <button class="closeTab" type="button" :aria-label="`关闭画布页签 ${item.name}`" title="关闭页签，保留文件" :disabled="disabled || busy" @click="emit('close', item.id)"><icon-x :size="12" /></button>
+      </div>
+    </div>
+    <button class="addCanvas" type="button" title="新增画布" aria-label="新增画布" :disabled="disabled || busy" @click="emit('add')"><icon-plus :size="17" /></button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { nextTick, ref } from "vue";
+import { ElMessage } from "element-plus";
+const props = defineProps<{ canvases: { id: string; name: string }[]; activeId: string; disabled?: boolean; busy?: boolean; listCanvases: () => Promise<{ id: string; name: string }[]> }>();
+const emit = defineEmits<{ select: [id: string]; close: [id: string]; rename: [id: string]; add: [] }>();
+const allCanvases = ref<{ id: string; name: string }[]>([]), loading = ref(false);
+const strip = ref<HTMLElement>();
+async function loadList(opened: boolean) {
+  if (!opened || loading.value) return;
+  loading.value = true;
+  try { allCanvases.value = await props.listCanvases(); }
+  catch (error) { ElMessage.error(error instanceof Error ? error.message : "无法读取画布列表"); }
+  finally { loading.value = false; }
+}
+function tabKey(event: KeyboardEvent, index: number) {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) || props.busy || props.disabled) return;
+  event.preventDefault();
+  const target = event.key === "Home" ? 0 : event.key === "End" ? props.canvases.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + props.canvases.length) % props.canvases.length;
+  emit("select", props.canvases[target]!.id);
+  void nextTick(() => strip.value?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[target]?.focus());
+}
+</script>
+
+<style scoped lang="scss">
+.canvasTabs { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0;
+  button { display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: var(--el-text-color-regular); font: inherit; cursor: pointer; &:hover { background: var(--el-fill-color); } &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: -2px; } &:disabled { opacity: .45; cursor: wait; } }
+  .listButton, .addCanvas { width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px; }
+  .tabStrip { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: thin;
+    .canvasTab { display: flex; align-items: center; flex-shrink: 0; border-radius: 6px; background: var(--el-fill-color-extra-light); &.active { background: var(--el-fill-color); .tabSelect { color: var(--el-text-color-primary); } }
+      .tabSelect { gap: 6px; padding: 6px 8px; max-width: 172px; font-size: 12px; span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
+      .closeTab { width: 20px; height: 22px; margin-inline-end: 3px; border-radius: 4px; }
+    }
+  }
+}
+.allCanvases { max-width: 360px; max-height: 380px; overflow: auto; }
+</style>

@@ -1,6 +1,7 @@
 import { markMessages } from "@toonflow/i18n";
 
 export const canvasLayouts = markMessages({
+  desktop: { label: "桌面工作台", shortName: "", side: true, centerControls: true, cornerSearch: false, agent: "beside", primary: ["add", "pointer", "search", "assets"], controls: ["view", "zoom"] },
   default: {
     label: "默认", shortName: "", side: false, centerControls: false, cornerSearch: false, agent: "beside",
     primary: ["add", "pointer", "search", "help"], controls: ["assets", "view", "zoom"],

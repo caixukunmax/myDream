@@ -47,7 +47,7 @@
       </el-radio-group>
     </section>
 
-    <section class="settingSection" aria-labelledby="canvasLayoutTitle">
+    <section v-if="!appProduct.localOnly" class="settingSection" aria-labelledby="canvasLayoutTitle">
       <h3 id="canvasLayoutTitle"><icon-layout-grid :size="18" />画布布局模式</h3>
       <canvasLayoutOptions :modelValue="generalSettings.canvasLayoutMode" aria-labelledby="canvasLayoutTitle"
         @update:modelValue="mode => updateGeneralSettings({ canvasLayoutMode: mode })" />
@@ -139,6 +139,7 @@
 </template>
 
 <script setup lang="ts">
+import { appProduct } from "@toonflow/server/product";
 import { nextTick, ref, watchEffect } from "vue";
 import {
   IconSun,

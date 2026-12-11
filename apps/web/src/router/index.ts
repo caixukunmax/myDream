@@ -26,7 +26,7 @@ const router = createRouter({
     },
     {
       path: "/workspace",
-      beforeEnter: () => publicWeb.value && !useWorkspaceStore().project ? { path: "/home", replace: true } : true,
+      beforeEnter: () => (appProduct.localOnly || publicWeb.value) && !useWorkspaceStore().project ? { path: "/home", replace: true } : true,
       component: () => import("@/pages/workspace/index.vue"),
     },
     ...(!appProduct.localOnly ? [adminRoute] : []),

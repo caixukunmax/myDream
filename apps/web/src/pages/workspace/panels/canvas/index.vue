@@ -284,6 +284,8 @@ let gestureScale: number | undefined;
 let copyingNodes = false;
 const showEdges = ref(true);
 const assetsVisible = ref(false);
+const processingNodes = shallowReactive(new Set<symbol>());
+provide("registerNodeProcessing", (key: symbol, processing: boolean) => { if (processing) processingNodes.add(key); else processingNodes.delete(key); });
 const assetLibraryRef = ref<InstanceType<typeof assetLibrary>>();
 const edgeDisconnect = ref<{ id: string; x: number; y: number }>();
 const flow = useVueFlow(props.runtimeKey);
@@ -632,6 +634,18 @@ defineExpose({ canvasId, canvasReady, assetsVisible, getCanvasContext, addNodeAt
   getMentionRevision: () => `${props.runtimeKey}:${getNodeRevision()}`,
   getRetainedNodes: canvasHistory.getRetainedNodes,
   get canvasListReady() { return canvasMenuRef.value?.initialized ?? false; },
+  get processing() { return processingNodes.size > 0; },
+  getNodeItems: () => persistentNodes.value.map(node => ({ id: node.id, label: String(node.data?.label || node.type || node.id), selected: !!node.selected })),
+  getAvailableNodes: () => availableNodes.value,
+  focusNode: async (id: string) => { const node = flow.findNode(id); if (!node) return; for (const item of flow.getNodes.value) item.selected = item === node; await flow.fitView({ nodes: [node.id], padding: .8, duration: 200 }); },
+  addNodeType: (type: string) => { const rect = canvasElement.value?.getBoundingClientRect(); if (!rect || !props.active || props.settingsVisible || !canvasReady.value) return; return nodeMenuRef.value?.addNode(type, screenToFlowCoordinate({ x: rect.left + rect.width / 2 - 160, y: rect.top + rect.height / 2 - 100 })); },
+  renameCanvas: (id: string, name: string) => canvasMenuRef.value?.renameCanvas(id, name),
+  getSelectedNodeIds: () => flow.getSelectedNodes.value.map(node => node.id),
+  restoreSelection: (ids: string[]) => { for (const node of flow.getNodes.value) node.selected = ids.includes(node.id); },
+  addCanvas: (name?: string) => {
+    if (!canvasMenuRef.value) throw new Error("画布菜单尚未就绪");
+    return canvasMenuRef.value.addCanvas(name);
+  },
   get saveBusy() { return savePaused; }, get loadError() { return canvasMenuRef.value?.loadError ?? ""; },
 });
 

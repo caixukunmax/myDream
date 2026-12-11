@@ -1,11 +1,17 @@
 <template>
   <el-config-provider :locale="elementLocale">
     <config-provider :globalConfig="tdesignLocale">
-      <router-view v-slot="{ Component: currentComponent }">
-        <transition name="el-fade-in" mode="out-in">
-          <component :is="currentComponent" />
-        </transition>
-      </router-view>
+      <div class="appContent" :class="{ desktopShell: appProduct.localOnly }">
+        <desktopProjectBar v-if="appProduct.localOnly" />
+        <div class="routeContent">
+          <router-view v-slot="{ Component: currentComponent, route: currentRoute }">
+            <component v-if="appProduct.localOnly && (currentRoute.path !== '/workspace' || !workspaceStore.projectSwitching)" :is="currentComponent" />
+            <transition v-else-if="!appProduct.localOnly" name="el-fade-in" mode="out-in">
+              <component :is="currentComponent" />
+            </transition>
+          </router-view>
+        </div>
+      </div>
       <generationCostDialog v-if="costPrompt" :key="costPrompt.key" :modelValue="true" v-bind="costPrompt.props"
         @update:modelValue="costPrompt.setVisible" @confirm="costPrompt.confirm" />
       <loadingPage v-model:visible="workspaceStore.projectLoadingVisible" v-model:drawn="workspaceStore.projectLoadingDrawn" :active="workspaceStore.projectLoading" />
@@ -62,6 +68,7 @@ import { actualPlatform, isMobile } from "@/lib/platform";
 import { uiSettings } from "@/stores/settings";
 import { desktopUpdateSnapshot, stopDesktopUpdateObservation } from "@/stores/desktopUpdate";
 import { useWorkspaceStore } from "@/stores/workspace";
+import desktopProjectBar from "@/components/desktopProjectBar.vue";
 import { currentUser } from "@/stores/multiTenant";
 import loadingPage from "@/components/loadingPage.vue";
 import generationCostDialog from "@/components/generationCostDialog.vue";
@@ -148,6 +155,9 @@ onBeforeUnmount(registerAppearance());
 </script>
 
 <style lang="scss">
+.appContent.desktopShell { height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  > .routeContent { flex: 1; min-height: 0; position: relative; overflow: hidden; > .home, > .workspacePage { height: 100%; } }
+}
 html {
   --canvasGridBackground: var(--el-bg-color);
   background-color: var(--el-bg-color);

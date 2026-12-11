@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import axios from "axios";
 import type { AgentAttachment } from "@/components/agent/types";
 
@@ -8,10 +8,36 @@ export type Project = {
   name: string;
   lastOpenedAt: number;
 };
+export type ProjectSession = { canvasIds: string[]; activeCanvasId: string; selections: Record<string, string[]>; panel: "canvas" | "document" | "materials" };
 
 export const useWorkspaceStore = defineStore("workspace", () => {
   const project = ref<Project | null>(null);
   const projectList = ref<Project[]>([]);
+  const openedDirectories = ref<string[]>([]);
+  const projectSessions = ref<Record<string, ProjectSession>>({});
+  const projectOpening = ref(false);
+  const projectSwitching = ref(false);
+  let beforeProjectChange: (() => Promise<void>) | undefined;
+  const openedProjects = computed(() => [...new Set([...openedDirectories.value, ...(project.value ? [project.value.directory] : [])])]
+    .map(directory => projectList.value.find(item => item.directory === directory) ?? { directory, name: directory.split(/[\\/]/).filter(Boolean).at(-1) || directory, lastOpenedAt: 0 }));
+  function registerBeforeProjectChange(handler: () => Promise<void>) {
+    beforeProjectChange = handler;
+    return () => { if (beforeProjectChange === handler) beforeProjectChange = undefined; };
+  }
+  function rememberSession(directory: string, session: ProjectSession) {
+    projectSessions.value = { ...projectSessions.value, [directory]: session };
+  }
+  function closeProjectTab(directory: string) {
+    openedDirectories.value = openedProjects.value.map(item => item.directory).filter(path => path !== directory);
+    if (project.value?.directory === directory) project.value = null;
+  }
+  function getProjectSession(directory: string): ProjectSession | undefined {
+    const value = projectSessions.value[directory];
+    if (!value || !Array.isArray(value.canvasIds)) return;
+    return { canvasIds: [...new Set(value.canvasIds.filter(id => typeof id === "string"))], activeCanvasId: typeof value.activeCanvasId === "string" ? value.activeCanvasId : "",
+      selections: Object.fromEntries(Object.entries(value.selections ?? {}).filter(([, ids]) => Array.isArray(ids)).map(([id, ids]) => [id, ids.filter(nodeId => typeof nodeId === "string")])),
+      panel: value.panel === "document" || value.panel === "materials" ? value.panel : "canvas" };
+  }
   const projectLoading = ref(false);
   const projectLoadingDrawn = ref(false);
   const projectLoadingVisible = ref(false);
@@ -54,11 +80,24 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   }
 
   async function openProject(path: string, previousDirectory = path, signal?: AbortSignal) {
-    project.value = await addProject(path, undefined, signal, previousDirectory);
-    pendingAgentMessage.value = null;
+    if (projectOpening.value) throw new Error("正在切换项目，请稍候");
+    projectOpening.value = true;
+    try {
+      const next = await addProject(path, undefined, signal, previousDirectory);
+      if (next.directory === project.value?.directory && beforeProjectChange) return;
+      await beforeProjectChange?.();
+      signal?.throwIfAborted();
+      // 先卸载旧工作区，再修改单例目录，避免卸载时的保存落入另一个项目。
+      projectSwitching.value = true;
+      await nextTick();
+      openedDirectories.value = [...new Set([...openedProjects.value.map(item => item.directory).filter(directory => directory !== previousDirectory || directory === next.directory), next.directory])];
+      project.value = next;
+      pendingAgentMessage.value = null;
+    } finally { projectSwitching.value = false; projectOpening.value = false; }
   }
 
   function closeProject() {
+    if (project.value) closeProjectTab(project.value.directory);
     project.value = null;
     pendingAgentMessage.value = null;
     projectLoading.value = false;
@@ -72,14 +111,15 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   }
 
   function removeProject(path: string) {
+    closeProjectTab(path);
     projectList.value = projectList.value.filter(item => item.directory !== path);
     if (project.value?.directory === path) project.value = null;
   }
 
-  return { project, projectList, sceneList, projectLoading, projectLoadingDrawn, projectLoadingVisible, pendingAgentMessage, addProject, addScene, renameScene, removeScene, openProject, closeProject, renameProject, removeProject };
+  return { getProjectSession, project, projectList, openedProjects, openedDirectories, projectSessions, projectOpening, projectSwitching, registerBeforeProjectChange, rememberSession, closeProjectTab, sceneList, projectLoading, projectLoadingDrawn, projectLoadingVisible, pendingAgentMessage, addProject, addScene, renameScene, removeScene, openProject, closeProject, renameProject, removeProject };
 }, {
   persist: {
     key: "toonflow.projectList",
-    pick: ["project", "projectList", "sceneList"],
+    pick: ["project", "projectList", "sceneList", "openedDirectories", "projectSessions"],
   },
 });

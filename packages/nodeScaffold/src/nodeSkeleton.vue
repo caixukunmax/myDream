@@ -283,6 +283,10 @@ const handleGroups = computed(() => [
 ]);
 const cardHeight = computed(() => Math.max(100, ...handleGroups.value.map((group) => (group.items.length + 1) * 44)));
 const { id: nodeId, node } = useNode();
+const processingKey = Symbol(nodeId);
+const reportProcessing = inject<((key: symbol, processing: boolean) => void) | undefined>("registerNodeProcessing", undefined);
+watch(() => !!props.processing, processing => reportProcessing?.(processingKey, processing), { immediate: true, flush: "sync" });
+onScopeDispose(() => reportProcessing?.(processingKey, false));
 const documentContext = inject<NodeDocumentContext | undefined>("nodeDocument", undefined);
 const documentTarget = computed(() => interactive.value ? documentContext?.targets.get(nodeId) : undefined);
 const skeletonElement = ref<HTMLElement>();

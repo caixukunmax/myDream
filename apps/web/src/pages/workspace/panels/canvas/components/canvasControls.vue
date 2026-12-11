@@ -131,6 +131,7 @@ import { ElMessage } from "element-plus";
 import canvasToolButtons, { type CanvasPointerTool } from "@/pages/workspace/components/canvasToolButtons.vue";
 import { generalSettings } from "@/stores/settings";
 import { canvasLayouts } from "@/lib/canvasLayouts";
+import { appProduct } from "@toonflow/server/product";
 import { arrangeCanvas } from "../arrangeCanvas";
 
 const props = defineProps<{
@@ -141,7 +142,7 @@ const props = defineProps<{
   batchHistory: (action: () => Promise<void>) => Promise<void>;
 }>();
 const emit = defineEmits<{ search: [] }>();
-const canvasLayout = computed(() => canvasLayouts[generalSettings.value.canvasLayoutMode]);
+const canvasLayout = computed(() => appProduct.localOnly ? canvasLayouts.desktop : canvasLayouts[generalSettings.value.canvasLayoutMode]);
 const selectedTool = defineModel<CanvasPointerTool>("selectedTool", { required: true });
 const snapEnabled = defineModel<boolean>("snapEnabled", { required: true });
 const showEdges = defineModel<boolean>("showEdges", { required: true });

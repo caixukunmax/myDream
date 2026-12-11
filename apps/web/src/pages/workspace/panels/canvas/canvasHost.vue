@@ -16,12 +16,14 @@
       :activateCanvas="activateCanvas"
       :resolveCanvasContext="resolveCanvasContext"
       :flushCanvases="flushSave" />
+    <div v-if="!activeKey && canvasListReady" class="canvasBlank"><icon-vector :size="30" /><span>从上方画布列表打开画布，或新建一张画布</span></div>
     <uploadPluginDialog v-if="pendingUpload" :plugin="pendingUpload.plugin" :pluginFile="pendingUpload.file" :token="toonflowAccountToken" @closed="pendingUpload = undefined" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onScopeDispose, provide, shallowReactive, shallowRef, ref, watch, type ComponentPublicInstance } from "vue";
+import { ElMessage } from "element-plus";
 import type { CanvasContext } from "@toonflow/tool-canvas/runtime";
 import { waitForControlValue } from "@/lib/mcpControl";
 import canvasPanel from "./index.vue";
@@ -37,7 +39,7 @@ import { copyCanvasFiles, findRemainingCanvas, readCanvasFiles, type DocumentNod
 const props = withDefaults(defineProps<{ active?: boolean; settingsVisible?: boolean }>(), { active: true, settingsVisible: false });
 const selectedTool = defineModel<"move" | "hand" | "select">("selectedTool", { default: "move" });
 type CanvasInstance = InstanceType<typeof canvasPanel>;
-const entries = shallowRef<{ key: string; fileName?: string }[]>([{ key: crypto.randomUUID() }]);
+const entries = shallowRef<{ key: string; fileName?: string; closed?: boolean }[]>([{ key: crypto.randomUUID() }]);
 const activeKey = ref(entries.value[0]!.key);
 const instances = shallowReactive(new Map<string, CanvasInstance>());
 const activeInstance = computed(() => instances.get(activeKey.value));
@@ -50,9 +52,37 @@ const assetsVisible = computed({
 const canvasId = computed(() => activeInstance.value?.canvasId ?? "");
 const canvasIds = computed(() => entries.value.map(entry => instances.get(entry.key)?.canvasId || entry.fileName).filter((id): id is string => !!id));
 const canvasReady = computed(() => activeInstance.value?.canvasReady ?? false);
-const canvasListReady = computed(() => activeInstance.value?.canvasListReady ?? false);
+const restorePending = ref(true);
+const canvasListReady = computed(() => !restorePending.value && [...instances.values()].some(panel => panel.canvasListReady));
 const lifetime = new AbortController();
 const workspaceStore = useWorkspaceStore();
+const savedSession = workspaceStore.getProjectSession(workspaceStore.project?.directory ?? "");
+const openedCanvases = computed(() => entries.value.filter(entry => !entry.closed).flatMap(entry => {
+  const id = instances.get(entry.key)?.canvasId || entry.fileName;
+  return id ? [{ id, name: canvasName(id) }] : [];
+}));
+const processing = computed(() => [...instances.values()].some(panel => panel.processing));
+let restoring = false;
+watch(() => [...instances.values()].some(panel => panel.canvasListReady), ready => {
+  if (!ready || restoring || !restorePending.value) return;
+  restoring = true;
+  void restoreSession().finally(() => { restorePending.value = false; });
+});
+async function restoreSession() {
+  if (!savedSession) return;
+  const restored: string[] = [];
+  for (const id of savedSession.canvasIds) {
+    if (lifetime.signal.aborted) return;
+    try { const panel = await ensureCanvas(id); panel.restoreSelection(savedSession.selections[id] ?? []); restored.push(panel.canvasId); }
+    catch { if (!lifetime.signal.aborted) ElMessage.warning(`无法恢复画布“${id}”，请检查文件是否存在或可读取`); }
+  }
+  if (lifetime.signal.aborted) return;
+  if (!savedSession.canvasIds.length || restored.length) {
+    entries.value = entries.value.map(entry => ({ ...entry, closed: !restored.includes(instances.get(entry.key)?.canvasId || entry.fileName || "") }));
+    const target = restored.includes(savedSession.activeCanvasId) ? savedSession.activeCanvasId : restored[0];
+    activeKey.value = entries.value.find(entry => instances.get(entry.key)?.canvasId === target)?.key ?? "";
+  }
+}
 const pendingUpload = providePluginUpload();
 const canvases = shallowRef<{ id: string; name: string }[]>([]);
 let fileActionBusy = false;
@@ -71,7 +101,7 @@ watch(canvases, (current, previous) => {
     panel?.cancelSave();
     return false;
   });
-  if (!entries.value.some(entry => entry.key === activeKey.value)) activeKey.value = entries.value[0]?.key ?? "";
+  if (!entries.value.some(entry => entry.key === activeKey.value)) activeKey.value = entries.value.find(entry => !entry.closed)?.key ?? "";
 }, { flush: "sync" });
 onScopeDispose(() => lifetime.abort(new Error("工作区已关闭")));
 
@@ -115,7 +145,10 @@ async function ensureCanvas(fileName: string, signal?: AbortSignal, activate = f
     entry = { key: crypto.randomUUID(), fileName };
     entries.value = [...entries.value, entry];
   }
-  if (activate) activeKey.value = entry.key;
+  if (activate) {
+    entries.value = entries.value.map(item => item.key === entry!.key ? { ...item, closed: false } : item);
+    activeKey.value = entry.key;
+  }
   const key = entry.key;
   try {
     const panel = await waitForControlValue(() => {
@@ -221,6 +254,30 @@ async function resolveCanvasContext(fileName: string, signal?: AbortSignal): Pro
 
 function getCanvasContext() {
   return activeInstance.value?.getCanvasContext();
+}
+function getSession() {
+  return { canvasIds: openedCanvases.value.map(canvas => canvas.id), activeCanvasId: canvasId.value,
+    selections: Object.fromEntries([...instances.values()].filter(panel => panel.canvasId).map(panel => [panel.canvasId, panel.getSelectedNodeIds()])) };
+}
+async function closeCanvas(id: string) {
+  if (fileActionBusy) throw new Error("工作区文件正在操作，请稍候");
+  const entry = entries.value.find(item => (instances.get(item.key)?.canvasId || item.fileName) === id);
+  if (!entry) return;
+  if (instances.get(entry.key)?.processing) throw new Error(`画布“${id}”有节点正在处理，请完成或停止后再关闭页签`);
+  await flushSave();
+  const opened = entries.value.filter(item => !item.closed);
+  const index = opened.indexOf(entry);
+  const next = opened[index + 1] ?? opened[index - 1];
+  entries.value = entries.value.map(item => item === entry ? { ...item, closed: true } : item);
+  if (activeKey.value === entry.key) activeKey.value = next?.key ?? "";
+}
+function controller() { return activeInstance.value ?? [...instances.values()][0]; }
+async function addCanvas(name?: string) {
+  if (fileActionBusy) throw new Error("工作区文件正在操作，请稍候");
+  await flushSave();
+  const panel = controller();
+  if (!panel) throw new Error("画布尚未就绪");
+  return panel.addCanvas(name);
 }
 
 async function flushSave(action?: () => Promise<void>) {
@@ -419,7 +476,7 @@ const mentionSource: MentionCanvasSource = {
   },
 };
 
-defineExpose({ canvasId, canvasIds, canvasReady, canvasListReady, assetsVisible, getCanvasContext, resolveCanvasContext, readDocumentNode, readDocumentNodes, focusDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, resolveDocumentNodeFile, performFileAction, flushSave, cancelSave,
+defineExpose({ getNodeItems: () => activeInstance.value?.getNodeItems() ?? [], getAvailableNodes: () => activeInstance.value?.getAvailableNodes() ?? [], focusNode: (id: string) => activeInstance.value?.focusNode(id), addNodeType: (type: string) => activeInstance.value?.addNodeType(type), renameCanvas: (id: string, name: string) => controller()?.renameCanvas(id, name), openedCanvases, processing, getSession, activateCanvas, closeCanvas, addCanvas, getCanvases: () => controller()?.getCanvases() ?? Promise.resolve([]), canvasId, canvasIds, canvasReady, canvasListReady, assetsVisible, getCanvasContext, resolveCanvasContext, readDocumentNode, readDocumentNodes, focusDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, resolveDocumentNodeFile, performFileAction, flushSave, cancelSave,
   addNodeAtPointer: () => activeInstance.value?.addNodeAtPointer(),
   openNodeSearch: () => activeInstance.value?.openNodeSearch(),
   mentionSource,
@@ -433,6 +490,7 @@ defineExpose({ canvasId, canvasIds, canvasReady, canvasListReady, assetsVisible,
   width: 100%;
   height: 100%;
 
+  .canvasBlank { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: var(--el-text-color-secondary); font-size: 13px; }
   .canvasRuntime {
     position: absolute;
     inset: 0;

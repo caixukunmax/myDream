@@ -550,7 +550,8 @@ async function addCanvas(name?: string, signal?: AbortSignal): Promise<string> {
     checkCanvasDirectory(directory);
     canvases.value = [...canvases.value, canvas];
     signal?.throwIfAborted();
-    await applyCanvas(canvas.id, directory, signal);
+    if (props.activateCanvas) await props.activateCanvas(canvas.id, signal);
+    else await applyCanvas(canvas.id, directory, signal);
     canvasListVisible.value = false;
     return canvas.id;
   } finally {
