@@ -641,6 +641,7 @@ defineExpose({ insertCanvasAsset, canvasId, canvasReady, assetsVisible, getCanva
   focusNode: async (id: string) => { const node = flow.findNode(id); if (!node) return; for (const item of flow.getNodes.value) item.selected = item === node; await flow.fitView({ nodes: [node.id], padding: .8, duration: 200 }); },
   addNodeType: (type: string) => { const rect = canvasElement.value?.getBoundingClientRect(); if (!rect || !props.active || props.settingsVisible || !canvasReady.value) return; return nodeMenuRef.value?.addNode(type, screenToFlowCoordinate({ x: rect.left + rect.width / 2 - 160, y: rect.top + rect.height / 2 - 100 })); },
   renameCanvas: (id: string, name: string) => canvasMenuRef.value?.renameCanvas(id, name),
+  removeCanvas: (id: string) => canvasMenuRef.value?.removeCanvas(id),
   getSelectedNodeIds: () => flow.getSelectedNodes.value.map(node => node.id),
   restoreSelection: (ids: string[]) => { for (const node of flow.getNodes.value) node.selected = ids.includes(node.id); },
   addCanvas: (name?: string) => {

@@ -3,10 +3,18 @@
     <span class="brand">myDream</span>
     <button class="homeTab" :class="{ active: homeActive }" type="button" title="首页" aria-label="首页" :aria-current="homeActive ? 'page' : undefined" :disabled="busy" @click="goHome"><icon-home :size="17" /></button>
     <nav class="projectTabs" aria-label="已打开项目">
-      <div v-for="item in workspaceStore.openedProjects" :key="item.directory" class="projectTab" :class="{ active: !homeActive && item.directory === workspaceStore.project?.directory }">
-        <button class="projectSelect" type="button" :title="item.directory" :aria-current="!homeActive && item.directory === workspaceStore.project?.directory ? 'page' : undefined" :disabled="busy" @click="selectProject(item.directory)"><icon-vector :size="15" /><span>{{ item.name }}</span></button>
-        <button class="closeTab" type="button" :aria-label="`关闭项目页签 ${item.name}`" :title="`关闭 ${item.name}`" :disabled="busy" @click="closeTab(item.directory)"><icon-x :size="13" /></button>
-      </div>
+      <el-dropdown v-for="item in workspaceStore.openedProjects" :key="item.directory" trigger="contextmenu" placement="bottom-start" :showArrow="false" :disabled="busy" popperClass="desktopTabMenu" @command="command => projectCommand(String(command), item)">
+        <div class="projectTab" :class="{ active: !homeActive && item.directory === workspaceStore.project?.directory }" @contextmenu.prevent>
+          <button class="projectSelect" type="button" :title="item.directory" :aria-current="!homeActive && item.directory === workspaceStore.project?.directory ? 'page' : undefined" :disabled="busy" @click="selectProject(item.directory)"><icon-vector :size="15" /><span>{{ item.name }}</span></button>
+          <button class="closeTab" type="button" :aria-label="`关闭项目页签 ${item.name}`" :title="`关闭 ${item.name}`" :disabled="busy" @click="closeTab(item.directory)"><icon-x :size="13" /></button>
+        </div>
+        <template #dropdown><el-dropdown-menu>
+          <el-dropdown-item command="rename" :disabled="busy">重命名</el-dropdown-item>
+          <el-dropdown-item command="copy" :disabled="busy">创建副本</el-dropdown-item>
+          <el-dropdown-item command="refresh" :disabled="busy">刷新项目</el-dropdown-item>
+          <el-dropdown-item command="close" :disabled="busy" divided>关闭项目</el-dropdown-item>
+        </el-dropdown-menu></template>
+      </el-dropdown>
     </nav>
     <button class="newTab" type="button" title="新建或打开项目" aria-label="新建或打开项目" :disabled="busy" @click="goHome"><icon-plus :size="18" /></button>
     <span v-if="busy" class="switchStatus" role="status">正在切换…</span>
@@ -21,8 +29,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
-import { useWorkspaceStore } from "@/stores/workspace";
+import { ElMessage, ElMessageBox, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
+import { useWorkspaceStore, type Project } from "@/stores/workspace";
+import useWorkspaceFiles from "@/lib/workspaceFiles";
+import axios from "axios";
 import { actualPlatform } from "@/lib/platform";
 import { IconMinus, IconSquare } from "@tabler/icons-vue";
 type WindowAction = "minimize" | "toggleMaximize" | "close";
@@ -38,7 +48,7 @@ async function perform(action: () => Promise<void>) {
   if (busy.value) return;
   navigating.value = true;
   try { await action(); }
-  catch (error) { ElMessage.error(error instanceof Error ? error.message : "项目切换失败"); }
+  catch (error) { ElMessage.error(axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "项目操作失败"); }
   finally { navigating.value = false; }
 }
 function goHome() { return perform(async () => { await router.push("/home"); }); }
@@ -53,6 +63,39 @@ function closeTab(directory: string) {
     const next = tabs[index + 1] ?? tabs[index - 1];
     if (next) { await workspaceStore.openProject(next.directory); workspaceStore.closeProjectTab(directory); }
     else if (!await router.push("/home")) workspaceStore.closeProject();
+  });
+}
+function projectCommand(command: string, project: Project) {
+  if (command === "close") return closeTab(project.directory);
+  return perform(async () => {
+    if (command === "rename") {
+      workspaceStore.projectOpening = true;
+      try {
+        const result = await ElMessageBox.prompt("请输入项目名称", "重命名项目", { inputValue: project.name, inputValidator: value => !!value?.trim() || "项目名称不能为空", confirmButtonText: "保存", cancelButtonText: "取消" }).catch(() => null);
+        if (result) workspaceStore.renameProject(project.directory, result.value);
+      } finally { workspaceStore.projectOpening = false; }
+    } else if (command === "refresh") {
+      await workspaceStore.openProject(project.directory, project.directory, undefined, true);
+      await router.push("/workspace");
+    } else if (command === "copy") {
+      const source = project.directory.replaceAll("\\", "/").replace(/\/+$/, "");
+      const index = source.lastIndexOf("/");
+      if (index < 0 || /^\/\/[^/]+\/[^/]+$/.test(source)) throw new Error("不能为磁盘或共享根目录创建项目副本，请使用独立的项目文件夹");
+      const parent = source.slice(0, index + 1), name = source.slice(index + 1);
+      const files = useWorkspaceFiles(parent);
+      let directory = "";
+      workspaceStore.projectOpening = true;
+      try {
+        await workspaceStore.flushProject();
+        const names = new Set((await files.list()).entries.map(entry => entry.name.toLocaleLowerCase()));
+        let target = `${name} 副本`, count = 2;
+        while (names.has(target.toLocaleLowerCase())) target = `${name} 副本 ${count++}`;
+        await files.copy(name, target);
+        directory = (await workspaceStore.addProject(parent + target, project.name + target.slice(name.length))).directory;
+      } finally { workspaceStore.projectOpening = false; }
+      await workspaceStore.openProject(directory);
+      await router.push("/workspace");
+    }
   });
 }
 </script>

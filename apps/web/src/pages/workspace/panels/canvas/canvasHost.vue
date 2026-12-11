@@ -78,7 +78,11 @@ async function restoreSession() {
   }
   if (lifetime.signal.aborted) return;
   if (!savedSession.canvasIds.length || restored.length) {
-    entries.value = entries.value.map(entry => ({ ...entry, closed: !restored.includes(instances.get(entry.key)?.canvasId || entry.fileName || "") }));
+    const order = new Map(restored.map((id, index) => [id, index]));
+    entries.value = [...entries.value].sort((left, right) =>
+      (order.get(instances.get(left.key)?.canvasId || left.fileName || "") ?? restored.length)
+      - (order.get(instances.get(right.key)?.canvasId || right.fileName || "") ?? restored.length))
+      .map(entry => ({ ...entry, closed: !restored.includes(instances.get(entry.key)?.canvasId || entry.fileName || "") }));
     const target = restored.includes(savedSession.activeCanvasId) ? savedSession.activeCanvasId : restored[0];
     activeKey.value = entries.value.find(entry => instances.get(entry.key)?.canvasId === target)?.key ?? "";
   }
@@ -272,6 +276,10 @@ async function closeCanvas(id: string) {
   if (activeKey.value === entry.key) activeKey.value = next?.key ?? "";
 }
 function controller() { return activeInstance.value ?? [...instances.values()][0]; }
+async function removeCanvas(id: string) {
+  if (fileActionBusy) throw new Error("工作区文件正在操作，请稍候");
+  await controller()?.removeCanvas(id);
+}
 async function addCanvas(name?: string) {
   if (fileActionBusy) throw new Error("工作区文件正在操作，请稍候");
   await flushSave();
@@ -476,7 +484,7 @@ const mentionSource: MentionCanvasSource = {
   },
 };
 
-defineExpose({ insertCanvasAsset: (path: string) => activeInstance.value?.insertCanvasAsset(path), getNodeItems: () => activeInstance.value?.getNodeItems() ?? [], getAvailableNodes: () => activeInstance.value?.getAvailableNodes() ?? [], focusNode: (id: string) => activeInstance.value?.focusNode(id), addNodeType: (type: string) => activeInstance.value?.addNodeType(type), renameCanvas: (id: string, name: string) => controller()?.renameCanvas(id, name), openedCanvases, processing, getSession, activateCanvas, closeCanvas, addCanvas, getCanvases: () => controller()?.getCanvases() ?? Promise.resolve([]), canvasId, canvasIds, canvasReady, canvasListReady, assetsVisible, getCanvasContext, resolveCanvasContext, readDocumentNode, readDocumentNodes, focusDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, resolveDocumentNodeFile, performFileAction, flushSave, cancelSave,
+defineExpose({ insertCanvasAsset: (path: string) => activeInstance.value?.insertCanvasAsset(path), getNodeItems: () => activeInstance.value?.getNodeItems() ?? [], getAvailableNodes: () => activeInstance.value?.getAvailableNodes() ?? [], focusNode: (id: string) => activeInstance.value?.focusNode(id), addNodeType: (type: string) => activeInstance.value?.addNodeType(type), renameCanvas: (id: string, name: string) => controller()?.renameCanvas(id, name), removeCanvas, openedCanvases, processing, getSession, activateCanvas, closeCanvas, addCanvas, getCanvases: () => controller()?.getCanvases() ?? Promise.resolve([]), canvasId, canvasIds, canvasReady, canvasListReady, assetsVisible, getCanvasContext, resolveCanvasContext, readDocumentNode, readDocumentNodes, focusDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, resolveDocumentNodeFile, performFileAction, flushSave, cancelSave,
   addNodeAtPointer: () => activeInstance.value?.addNodeAtPointer(),
   openNodeSearch: () => activeInstance.value?.openNodeSearch(),
   mentionSource,

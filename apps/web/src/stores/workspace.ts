@@ -79,13 +79,15 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     return added;
   }
 
-  async function openProject(path: string, previousDirectory = path, signal?: AbortSignal) {
+  async function flushProject() { await beforeProjectChange?.(); }
+
+  async function openProject(path: string, previousDirectory = path, signal?: AbortSignal, refresh = false) {
     if (projectOpening.value) throw new Error("正在切换项目，请稍候");
     projectOpening.value = true;
     try {
       const next = await addProject(path, undefined, signal, previousDirectory);
-      if (next.directory === project.value?.directory && beforeProjectChange) return;
-      await beforeProjectChange?.();
+      if (next.directory === project.value?.directory && beforeProjectChange && !refresh) return;
+      await flushProject();
       signal?.throwIfAborted();
       // 先卸载旧工作区，再修改单例目录，避免卸载时的保存落入另一个项目。
       projectSwitching.value = true;
@@ -116,7 +118,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     if (project.value?.directory === path) project.value = null;
   }
 
-  return { getProjectSession, project, projectList, openedProjects, openedDirectories, projectSessions, projectOpening, projectSwitching, registerBeforeProjectChange, rememberSession, closeProjectTab, sceneList, projectLoading, projectLoadingDrawn, projectLoadingVisible, pendingAgentMessage, addProject, addScene, renameScene, removeScene, openProject, closeProject, renameProject, removeProject };
+  return { getProjectSession, project, projectList, openedProjects, openedDirectories, projectSessions, projectOpening, projectSwitching, registerBeforeProjectChange, flushProject, rememberSession, closeProjectTab, sceneList, projectLoading, projectLoadingDrawn, projectLoadingVisible, pendingAgentMessage, addProject, addScene, renameScene, removeScene, openProject, closeProject, renameProject, removeProject };
 }, {
   persist: {
     key: "toonflow.projectList",

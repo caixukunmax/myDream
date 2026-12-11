@@ -1,7 +1,7 @@
 import { constants, copyFile, cp, lstat, mkdir, open, readdir, readFile, rename, rm, rmdir, unlink, realpath, writeAtomic } from "@toonflow/file";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { Request } from "express";
 import { resolveWorkspace } from "@/utils/workspace";
 import { t, translateError, translateMessage } from "@/lib/i18n";
@@ -35,7 +35,8 @@ export async function copyWorkspaceFile(source: string, target: string) {
   if (isWithin(source, target)) throw Object.assign(new Error("不能把文件夹复制到自身或子目录"), { status: 400 });
   await mkdir(target);
   try {
-    await cp(source, target, {
+    // 先独占目标根目录，再复制子项；Bun 的 cp 会拒绝 errorOnExist 下已预建的根目录。
+    for (const name of await readdir(source)) await cp(join(source, name), join(target, name), {
       recursive: true,
       force: false,
       errorOnExist: true,

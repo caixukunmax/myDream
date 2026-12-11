@@ -2,7 +2,7 @@
   <main class="workspacePage" data-canvas-layout="desktop" :inert="workspaceStore.projectLoadingVisible || workspaceStore.projectOpening">
     <header class="workspaceHeader">
       <span class="projectName" :title="workspaceStore.project?.directory">{{ workspaceStore.project?.name }}</span>
-      <canvasTabs v-if="activePanel === 'canvas'" :canvases="canvasPanelRef?.openedCanvases ?? []" :activeId="canvasPanelRef?.canvasId ?? ''" :disabled="!canvasPanelRef?.canvasListReady" :busy="canvasActionBusy" :listCanvases="listCanvases" @select="selectCanvas" @close="closeCanvas" @rename="renameCanvas" @add="addCanvas" />
+      <canvasTabs v-if="activePanel === 'canvas'" :canvases="canvasPanelRef?.openedCanvases ?? []" :activeId="canvasPanelRef?.canvasId ?? ''" :disabled="!canvasPanelRef?.canvasListReady" :busy="canvasActionBusy" :listCanvases="listCanvases" @select="selectCanvas" @close="closeCanvas" @rename="renameCanvas" @copy="copyCanvas" @remove="removeCanvas" @add="addCanvas" />
       <span v-else class="panelTitle">{{ panelTitles[activePanel] }}</span>
       <localUserMenu v-if="appProduct.localOnly" class="workspaceProfile" variant="workspace" @editingChange="profileEditing = $event" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
     </header>
@@ -291,7 +291,7 @@ async function runCanvasAction(action: () => Promise<unknown>) {
   if (canvasActionBusy.value) return;
   canvasActionBusy.value = true;
   try { await action(); }
-  catch (error) { ElMessage.error(error instanceof Error ? error.message : "画布操作失败"); }
+  catch (error) { ElMessage.error(axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "画布操作失败"); }
   finally { canvasActionBusy.value = false; }
 }
 function listCanvases() { return canvasPanelRef.value?.getCanvases() ?? Promise.resolve([]); }
@@ -309,6 +309,20 @@ function renameCanvas(id: string) {
     if (result) await canvasPanelRef.value?.renameCanvas(id, result.value.trim());
   });
 }
+function copyCanvas(id: string) {
+  return runCanvasAction(async () => {
+    const directory = workspaceStore.project?.directory;
+    if (!directory || !canvasPanelRef.value) throw new Error("画布尚未就绪");
+    const name = id.split("/").at(-1)!.replace(/\.json$/i, "");
+    const result = await ElMessageBox.prompt("请输入副本名称", "复制画布", { inputValue: `${name} 副本`, inputValidator: value => !!value?.trim() && !/[<>:"/\\|?*\x00-\x1f]/.test(value) && !/[. ]$/.test(value) || "请输入有效的画布名称", confirmButtonText: "复制", cancelButtonText: "取消" }).catch(() => null);
+    if (!result) return;
+    const target = id.slice(0, id.lastIndexOf("/") + 1) + result.value.trim() + ".json";
+    if (target === id) throw new Error("副本名称不能与原画布相同");
+    await canvasPanelRef.value.performFileAction(directory, "copy", id, target);
+    await canvasPanelRef.value.activateCanvas(target);
+  });
+}
+function removeCanvas(id: string) { return runCanvasAction(async () => { await canvasPanelRef.value?.removeCanvas(id); }); }
 async function addNodeType(type: string) {
   try { await canvasPanelRef.value?.addNodeType(type); railPanel.value = undefined; }
   catch (error) { ElMessage.error(error instanceof Error ? error.message : "添加节点失败"); }

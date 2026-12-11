@@ -3,7 +3,16 @@
     <div ref="strip" class="tabStrip" role="tablist" aria-label="项目内画布">
       <div v-for="(item, index) in canvases" :key="item.id" class="canvasTab" :class="{ active: item.id === activeId }">
         <button type="button" role="tab" class="tabSelect" :aria-selected="item.id === activeId" :title="`${item.id}，双击重命名`" :disabled="disabled || busy" @click="emit('select', item.id)" @dblclick="emit('rename', item.id)" @keydown="tabKey($event, index)"><icon-vector :size="14" /><span>{{ item.name }}</span></button>
-        <button class="closeTab" type="button" :aria-label="`关闭画布页签 ${item.name}`" title="关闭页签，保留文件" :disabled="disabled || busy" @click="emit('close', item.id)"><icon-x :size="12" /></button>
+        <el-dropdown trigger="click" placement="bottom-start" :showArrow="false" :disabled="disabled || busy" popperClass="desktopTabMenu canvasTabMenu" @visibleChange="loadList" @command="command => canvasCommand(String(command), item.id)">
+          <button class="moreButton" type="button" :aria-label="`画布菜单 ${item.name}`" title="画布菜单" :disabled="disabled || busy"><icon-dots :size="15" /></button>
+          <template #dropdown><el-dropdown-menu>
+            <el-dropdown-item disabled title="暂不支持独立画布窗口">在新窗口打开</el-dropdown-item>
+            <el-dropdown-item command="rename" :disabled="disabled || busy">重命名画布</el-dropdown-item>
+            <el-dropdown-item command="copy" :disabled="disabled || busy">复制画布</el-dropdown-item>
+            <el-dropdown-item command="remove" :disabled="disabled || busy || loading || allCanvases.length < 2" :title="allCanvases.length < 2 ? '项目里需要保留至少一个画布' : undefined">删除画布</el-dropdown-item>
+            <el-dropdown-item command="close" :disabled="disabled || busy" divided title="仅关闭页签，保留画布文件">关闭页签</el-dropdown-item>
+          </el-dropdown-menu></template>
+        </el-dropdown>
       </div>
     </div>
     <button class="addCanvas" type="button" title="新增画布" aria-label="新增画布" :disabled="disabled || busy" @click="emit('add')"><icon-plus :size="17" /></button>
@@ -16,17 +25,26 @@
 
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
+import { IconDots } from "@tabler/icons-vue";
 const props = defineProps<{ canvases: { id: string; name: string }[]; activeId: string; disabled?: boolean; busy?: boolean; listCanvases: () => Promise<{ id: string; name: string }[]> }>();
-const emit = defineEmits<{ select: [id: string]; close: [id: string]; rename: [id: string]; add: [] }>();
+const emit = defineEmits<{ select: [id: string]; close: [id: string]; rename: [id: string]; copy: [id: string]; remove: [id: string]; add: [] }>();
 const allCanvases = ref<{ id: string; name: string }[]>([]), loading = ref(false);
 const strip = ref<HTMLElement>();
 async function loadList(opened: boolean) {
   if (!opened || loading.value) return;
   loading.value = true;
+  allCanvases.value = [];
   try { allCanvases.value = await props.listCanvases(); }
   catch (error) { ElMessage.error(error instanceof Error ? error.message : "无法读取画布列表"); }
   finally { loading.value = false; }
+}
+function canvasCommand(command: string, id: string) {
+  if (props.disabled || props.busy) return;
+  if (command === "rename") emit("rename", id);
+  else if (command === "copy") emit("copy", id);
+  else if (command === "close") emit("close", id);
+  else if (command === "remove" && !loading.value && allCanvases.value.length > 1) emit("remove", id);
 }
 function tabKey(event: KeyboardEvent, index: number) {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) || props.busy || props.disabled) return;
@@ -44,7 +62,7 @@ function tabKey(event: KeyboardEvent, index: number) {
   .tabStrip { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: thin;
     .canvasTab { display: flex; align-items: center; flex-shrink: 0; border-radius: 6px; background: var(--el-fill-color-extra-light); &.active { background: var(--el-fill-color); .tabSelect { color: var(--el-text-color-primary); } }
       .tabSelect { gap: 5px; height: 28px; padding: 0 8px; max-width: 156px; font-size: 12px; span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
-      .closeTab { width: 20px; height: 22px; margin-inline-end: 3px; border-radius: 4px; }
+      .moreButton { width: 24px; height: 24px; margin-inline-end: 2px; border-radius: 4px; }
     }
   }
 }

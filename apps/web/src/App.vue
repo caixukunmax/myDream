@@ -155,6 +155,12 @@ onBeforeUnmount(registerAppearance());
 </script>
 
 <style lang="scss">
+.el-popper.desktopTabMenu { min-width: 88px; padding: 5px; border-radius: 12px;
+  &.canvasTabMenu { min-width: 192px; }
+  .el-dropdown-menu { padding: 0; background: transparent; }
+  .el-dropdown-menu__item { min-height: 32px; padding: 0 12px; border-radius: 6px; font-size: 12px; }
+  .el-dropdown-menu__item--divided { margin-top: 5px; }
+}
 .appContent.desktopShell { height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
   > .routeContent { flex: 1; min-height: 0; position: relative; overflow: hidden; > .home, > .workspacePage { height: 100%; } }
 }
