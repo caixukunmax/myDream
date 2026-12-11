@@ -1,7 +1,7 @@
 <template>
   <div class="promptInputWrap nodrag nopan nowheel">
-    <el-button v-if="library.available" class="libraryButton" :class="{ besideExpand: expandable }" :icon="IconBooks" text circle title="从提示词库选用" aria-label="从提示词库选用" @mousedown.prevent @click.stop="openLibrary" />
-    <el-button v-if="expandable" class="expandButton" :icon="IconMaximize" text circle title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click.stop="expanded = true" />
+    <el-button v-if="library.available && !hideControls" class="libraryButton" :class="{ besideExpand: expandable }" :icon="IconBooks" text circle title="从提示词库选用" aria-label="从提示词库选用" @mousedown.prevent @click.stop="openLibrary" />
+    <el-button v-if="expandable && !hideControls" class="expandButton" :icon="IconMaximize" text circle title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click.stop="expanded = true" />
     <teleport :to="expandedTarget || 'body'" :disabled="!expanded || !expandedTarget">
       <div ref="senderElement" class="promptInput nodrag nopan nowheel" :class="{ expandedInput: expanded }" @keydown.capture="handleMentionKey" @click.capture="previewReference" />
     </teleport>
@@ -50,6 +50,7 @@ const props = defineProps<{
   setDuration?: (seconds: number) => Promise<void>;
   selectAsset?: () => Promise<Reference | undefined>;
   expandable?: boolean;
+  hideControls?: boolean;
   placeholder?: string;
   ariaLabel?: string;
   resolveNamedReferences?: boolean;
@@ -612,7 +613,7 @@ async function insertText(value: string, suffix = "") {
   updateModel(instance.getModel());
 }
 
-defineExpose({ insertText });
+defineExpose({ insertText, openLibrary, libraryAvailable: computed(() => library.available), expand: () => { expanded.value = true; } });
 </script>
 
 <style scoped lang="scss">

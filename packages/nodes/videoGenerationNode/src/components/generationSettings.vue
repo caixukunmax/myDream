@@ -1,18 +1,20 @@
 <template>
+  <el-popover trigger="click" placement="top-start" width="260" :disabled="disabled || !modes.length" :showArrow="false">
+    <template #reference><el-button class="modeButton" text size="small" :disabled="disabled || !modes.length" aria-label="选择视频生成模式"><icon-text-size :size="15" />{{ selectedMode?.label || '生成模式' }}<icon-chevron-down :size="12" /></el-button></template>
+    <div class="generationSettings nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @keydown.stop>
+      <el-select v-model="mode" :disabled="disabled" :teleported="false" aria-label="视频生成模式"><el-option v-for="item in modes" :key="item.value" :value="item.value" :label="item.label" :disabled="item.disabled" /></el-select>
+      <div v-if="selectedMode?.description" class="modeDescription">{{ selectedMode.description }}</div>
+    </div>
+  </el-popover>
   <el-popover v-model:visible="settingsVisible" trigger="click" placement="top-start" width="min(340px, calc(100vw - 24px))" :disabled="disabled" :showArrow="false" :popperStyle="{ padding: '14px' }">
     <template #reference>
       <el-button class="settingsButton" text size="small" :disabled="disabled" :aria-expanded="settingsVisible" aria-label="视频生成设置">
         <span class="ratioShape" :style="ratioStyle(ratio)" aria-hidden="true" />
-        <span>{{ [selectedMode?.label, ratio === 'adaptive' ? '自适应' : ratio, resolution, duration && !retake ? `${duration}秒` : ''].filter(Boolean).join(' · ') }}</span>
+        <span>{{ [ratio === 'adaptive' ? '自适应' : ratio, resolution, duration && !retake ? `${duration}秒` : ''].filter(Boolean).join(' · ') || '参数' }}</span>
         <component :is="settingsVisible ? IconChevronDown : IconChevronUp" :size="14" aria-hidden="true" />
       </el-button>
     </template>
     <div class="generationSettings nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop @wheel.stop>
-      <div v-if="modes.length" class="sectionLabel">生成模式</div>
-      <el-select v-if="modes.length" v-model="mode" :disabled="disabled" :teleported="false" aria-label="视频生成模式">
-        <el-option v-for="item in modes" :key="item.value" :value="item.value" :label="item.label" :disabled="item.disabled" />
-      </el-select>
-      <div v-if="selectedMode?.description" class="modeDescription">{{ selectedMode.description }}</div>
       <div v-if="durations.length || resolutions.length" class="outputOptions">
         <div v-if="durations.length" class="outputField">
           <div class="sectionLabel">时长</div>
@@ -36,19 +38,16 @@
           </span>
         </el-button>
       </div>
-      <div v-if="model?.audio === 'optional'" class="audioOption">
-        <span class="sectionLabel">生成音频</span>
-        <el-switch v-model="generateAudio" :disabled="disabled" aria-label="生成音频" />
-      </div>
       <modelForm v-model="other" :rules="model?.rules" :disabled="disabled" />
     </div>
   </el-popover>
+  <el-button v-if="model?.audio === 'optional'" class="audioButton" text size="small" :disabled="disabled" :aria-pressed="generateAudio" :title="generateAudio ? '生成声音：已开启' : '生成声音：已关闭'" aria-label="切换生成声音" @click="generateAudio = !generateAudio"><component :is="generateAudio ? IconVolume : IconVolumeOff" :size="16" /></el-button>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ElButton, ElPopover, ElSelect, ElOption, ElSwitch } from "element-plus";
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-vue";
+import { ElButton, ElPopover, ElSelect, ElOption } from "element-plus";
+import { IconChevronDown, IconChevronUp, IconTextSize, IconVolume, IconVolumeOff } from "@tabler/icons-vue";
 import type { NodeMediaModel } from "@toonflow/nodes-scaffold/runtime";
 import modelForm from "@toonflow/node-shared/modelForm";
 
@@ -102,8 +101,11 @@ function ratioStyle(value: string) {
   box-sizing: border-box;
 }
 
-.settingsButton {
+.settingsButton, .modeButton, .audioButton {
   flex-shrink: 0;
+  margin: 0;
+  padding: 4px 6px;
+  height: 28px;
   :deep(> span) { gap: 6px; }
 }
 
@@ -164,12 +166,5 @@ function ratioStyle(value: string) {
     }
   }
 
-  .audioOption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 14px;
-    .sectionLabel { margin: 0; }
-  }
 }
 </style>
