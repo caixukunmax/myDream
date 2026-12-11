@@ -2,6 +2,8 @@
 
 此仓库保留 Toonflow 框架源码与资料库，排除实际画布、项目素材和运行配置。安装后先执行 `bun run prepare:libraries` 准备声音库。具体范围、运行准备与发布方式见 [仓库边界](docs/repositoryBoundary.md)。以下保留上游项目介绍与文档。
 
+桌面改造参考：[LibTV 桌面版实机设计档案](docs/designResearch/libtvDesktop/readme.md)（37 个界面状态，含原图、观察与校验清单）。
+
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=200&section=header&text=Toonflow&fontSize=90&fontColor=ffffff&animation=fadeIn&fontAlignY=50" alt="Toonflow" width="100%" />
 
 <p>

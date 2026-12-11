@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-11",
+  "clientVersion": "1.1.0 (1140)",
+  "platform": "Windows",
+  "sourceKind": "nativeDesktopCapture",
+  "recordCount": 37,
+  "fileCount": 39,
+  "hashAlgorithm": "SHA-256",
+  "files": [
+    {
+      "path": "addNodePanel.jpg",
+      "bytes": 78557,
+      "sha256": "8f7252be569379a10af6729be01dff4ee2db00668088254726adb02291dc9588"
+    },
+    {
+      "path": "agentDocked.jpg",
+      "bytes": 78817,
+      "sha256": "1ea76861f913e69340928e5e3ca744720cc7d2f9946c5abbc7618eaf96f206a2"
+    },
+    {
+      "path": "agentFloating.jpg",
+      "bytes": 77555,
+      "sha256": "0284944ae8bcb8f2c61fdc81bfdbafd01766d9e26e37201f6be686b44ca0a7c1"
+    },
+    {
+      "path": "allFunctionsPanel.jpg",
+      "bytes": 85605,
+      "sha256": "6822be59112126e8e50306e123e48b7888c1e866fcbcc89a6227da548c0d0319"
+    },
+    {
+      "path": "applicationMenu.jpg",
+      "bytes": 93151,
+      "sha256": "a468d4f9a5d8334dfc02105fda6b87aab347b45bd5afde51cd9e9f48bcdf44f5"
+    },
+    {
+      "path": "assetsExpanded.jpg",
+      "bytes": 59991,
+      "sha256": "90112690576930ebfdefa3a158643bfc766cedcfeeb2621410ec066d6379e81c"
+    },
+    {
+      "path": "canvasAssetsHistory.jpg",
+      "bytes": 78779,
+      "sha256": "8055733e86817a4a12c731a28c535e43063b018e078abb6ca232e73921342a8f"
+    },
+    {
+      "path": "canvasOverview.jpg",
+      "bytes": 60539,
+      "sha256": "285e5a53fe468b69ebafbba24c2e271f61555f46ad43dbcecb3a78f2a2fd58cc"
+    },
+    {
+      "path": "canvasProjectMenu.jpg",
+      "bytes": 67019,
+      "sha256": "1dda6ea93e6014e45252a5d6bcdacedb894c8248fbe785bb9353d0341ecc01c3"
+    },
+    {
+      "path": "canvasTourAgent.jpg",
+      "bytes": 52399,
+      "sha256": "18dd38377952f9dfb6142bac20cc730360a5835f5b457a4e624b900442820aa9"
+    },
+    {
+      "path": "canvasTourMaterials.jpg",
+      "bytes": 51333,
+      "sha256": "a7f5e153ddfc6aa8b99b0ee80f9bd9473c6125d6e1d7d1b7705d69dd3b866463"
+    },
+    {
+      "path": "canvasTourNodeList.jpg",
+      "bytes": 50702,
+      "sha256": "3568927fcc01482628dbdf980cd686b0fde955bcafdfc777009dca6d0640ebe1"
+    },
+    {
+      "path": "canvasTourTools.jpg",
+      "bytes": 58565,
+      "sha256": "aacab135a4e42b6fe228a6fce576f8b81828a114f2264d87d0dc4431b126c8a6"
+    },
+    {
+      "path": "desktopProjectTabs.jpg",
+      "bytes": 63579,
+      "sha256": "158ee96bed83ae89d2ac20a446d27bc6e464c3e75f68681a40e5f0729e107be8"
+    },
+    {
+      "path": "generationParameters.jpg",
+      "bytes": 73641,
+      "sha256": "b9f05902c838dacc0fa8155697c3e0696653f7c56f8b5c1699debe957504fdf2"
+    },
+    {
+      "path": "globalAssetsHistory.jpg",
+      "bytes": 48407,
+      "sha256": "b1fb08f20128207e5fa33fa7df040a858bb689bd467482c9192c456e02457300"
+    },
+    {
+      "path": "homeOverview.jpg",
+      "bytes": 92815,
+      "sha256": "b855d962e6cde1c4f1d840cac817126213484e386c1da4b46719c0b941eb01ce"
+    },
+    {
+      "path": "index.html",
+      "bytes": 32416,
+      "sha256": "4444a2d3e8276aced2b1f818b7bfdd14a6f75c24fdf84ee0e40fe83d6fc47ec1"
+    },
+    {
+      "path": "keyboardHelp.jpg",
+      "bytes": 80441,
+      "sha256": "d53985475ba69c0d0a4cd67aec138d5603903f3c26fdce62000e103253572f94"
+    },
+    {
+      "path": "localAssetsPanel.jpg",
+      "bytes": 82509,
+      "sha256": "8eef326a8fb4b798340627da83182e0c63697f8968b98f703b2bdf97721b267d"
+    },
+    {
+      "path": "materialColors.jpg",
+      "bytes": 108733,
+      "sha256": "6e47cd0c011dc2e862df3ecd7bb0533b3c0e782d5fb7fe1bc19d6a5e4a3566b4"
+    },
+    {
+      "path": "materialSquareCharacters.jpg",
+      "bytes": 78557,
+      "sha256": "f6ab8a6737bd12efee79976243702dfb344cd66cb3a5791b3722d09773d72065"
+    },
+    {
+      "path": "nodeGeneratorExpanded.jpg",
+      "bytes": 57934,
+      "sha256": "85ee85e8e49aa5a51c80b9e507f134d5f19a886493a76f3cdcd381ffc70835d2"
+    },
+    {
+      "path": "nodeGeneratorInline.jpg",
+      "bytes": 64504,
+      "sha256": "7363a0f20921a7fbcb6caf9b6e3bfa714eed111a6dd6532903766f1008157afe"
+    },
+    {
+      "path": "nodeListPanel.jpg",
+      "bytes": 79733,
+      "sha256": "3ce9e7a6d99751507d3f8a9729f8466d9d9af71c6baa327efc1f05c31942d285"
+    },
+    {
+      "path": "observations.json",
+      "bytes": 19323,
+      "sha256": "495a650cda1f9c1bdd9298809dd463a86f2aeb77d6303c2935023bf617df3e24"
+    },
+    {
+      "path": "personalAssets.jpg",
+      "bytes": 50921,
+      "sha256": "89dd5b68f93a2bdd42b76ddae261728a6abbd2b09dd87480800a280efef4fefc"
+    },
+    {
+      "path": "pluginsOverview.jpg",
+      "bytes": 131494,
+      "sha256": "ed0e53dd6a0969f5dff93da1a9ecb2b8d4af41b8c094cf514da7e7c4d09e7c4c"
+    },
+    {
+      "path": "projectCardMenu.jpg",
+      "bytes": 86546,
+      "sha256": "57f93cb2025764dfb91bd630bb61280b55dce0a2c5f6a8dc062d7a7841683670"
+    },
+    {
+      "path": "projectExportSettings.jpg",
+      "bytes": 59274,
+      "sha256": "22e9fbb892596d88619ff964f564671fba4e87c69161bc51a30a489e62cce44c"
+    },
+    {
+      "path": "projectsOverview.jpg",
+      "bytes": 84007,
+      "sha256": "369a7d860cbf4e402af4b7352b6bca1b7eb428f7d12c82f288284341c2c1d3f9"
+    },
+    {
+      "path": "settingsAbout.jpg",
+      "bytes": 76946,
+      "sha256": "63ae3d4895ddbd20ba781f14d0f02283883736c253c9bbdc13f24399d6ff392b"
+    },
+    {
+      "path": "settingsAgent.jpg",
+      "bytes": 81738,
+      "sha256": "d69573077c3c9f2f0b17e4fe2ddad23aabf177fea90367a2453f01745fdda8f5"
+    },
+    {
+      "path": "settingsAgentModels.jpg",
+      "bytes": 67956,
+      "sha256": "5bc9dee6344119feb504bafc6a6b7d8cd4fa71a454273ee570bad7ad8804a554"
+    },
+    {
+      "path": "settingsCanvas.jpg",
+      "bytes": 68756,
+      "sha256": "eb1f513cc42fec766fb474c1444ac8fc4b037017c6f3e46b511b1a744e13713a"
+    },
+    {
+      "path": "settingsGeneral.jpg",
+      "bytes": 89374,
+      "sha256": "ff7f122c3ab857e5ad0bb6fdeeb475a1ad8256412f784ccee0cf5d7ac00b6a78"
+    },
+    {
+      "path": "settingsGenerationModels.jpg",
+      "bytes": 68108,
+      "sha256": "c39c5c4f1ab103052bd295da3e1d925c11a1e0d7db01bd9a6b7ba09d735a4277"
+    },
+    {
+      "path": "videoNodeContextMenu.jpg",
+      "bytes": 68929,
+      "sha256": "76edd08aaa465a409b52a181ac0b5ea5d2bb762326ab0cce2ec5dce9dfdde40c"
+    },
+    {
+      "path": "videoNodeSelected.jpg",
+      "bytes": 61106,
+      "sha256": "c4aa445f9b9b521a43f9a4109b885b4f3802ad4ec6c098f3e14b259d2bfa19ef"
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 [返回项目首页](../README.md)
 
+## 桌面设计参考
+
+- [LibTV 桌面版实机设计档案](./designResearch/libtvDesktop/readme.md)：2026-12-11 固定快照，37 个界面状态、原始截图、设计图册、结构化观察与 SHA-256 清单，作为 myDream 桌面改造的界面参考基线。
+
 ## 项目介绍
 
 | README 语言 | 入口 |
@@ -46,6 +50,7 @@
 docs/
   readme.md          文档入口
   development.md     开发与扩展指南
+  designResearch/    实机设计参考与固定快照
   readme/            各语言项目介绍
   images/            标识、认证与社区图片
     screenshots/     产品截图

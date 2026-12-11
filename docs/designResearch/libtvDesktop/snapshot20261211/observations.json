@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-11",
+  "clientVersion": "1.1.0 (1140)",
+  "source": "用户已启动的 LibTV Windows 桌面客户端，通过原生窗口截图与可访问性界面直接观察",
+  "scope": "仅记录可见界面与面板展开、停靠、收起、选择等交互；未提交生成、发送Agent任务、上传素材、连接文件夹、安装插件、改动节点或生成参数。浏览并完成了首次画布引导。",
+  "measurement": "尺寸为当前1442×902窗口上的视觉近似；不是官方设计标注。",
+  "records": [
+    {
+      "name": "homeOverview",
+      "title": "首页总览",
+      "group": "全局页面",
+      "file": "homeOverview.jpg",
+      "notes": "桌面首页：顶层项目标签栏；左侧主导航；新建/本地文件两张入口卡；Agent输入与四个快捷工作流；最近项目网格。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "applicationMenu",
+      "title": "桌面应用菜单",
+      "group": "全局页面",
+      "file": "applicationMenu.jpg",
+      "notes": "左上角品牌按钮展开原生应用菜单：关于、返回首页、设置、文件、编辑、视图、帮助、退出。设置快捷键 Ctrl+逗号。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "settingsGeneral",
+      "title": "通用设置",
+      "group": "设置",
+      "file": "settingsGeneral.jpg",
+      "notes": "设置为约960×600居中深色弹窗，左侧分组分类、右侧可滚动设置行；开关与操作按钮右对齐。仅查看，未改开关。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "settingsCanvas",
+      "title": "画布设置",
+      "group": "设置",
+      "file": "settingsCanvas.jpg",
+      "notes": "画布设置仅展示高性能引擎开关和兼容说明，延续统一设置弹窗。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "settingsAgent",
+      "title": "创作 Agent 设置",
+      "group": "设置",
+      "file": "settingsAgent.jpg",
+      "notes": "创作Agent设置：自动生成开关、积分预算提醒及阈值、保持唤醒、完成通知。只读取界面，未改变设置。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "settingsAgentModels",
+      "title": "Agent 模型管理",
+      "group": "设置",
+      "file": "settingsAgentModels.jpg",
+      "notes": "模型管理区分 Agent 模型与生成模型。Agent模型用提供商卡片组织，卡片含模型数量、启用开关和详情箭头。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "settingsGenerationModels",
+      "title": "生成模型管理",
+      "group": "设置",
+      "file": "settingsGenerationModels.jpg",
+      "notes": "生成模型页签展示本地 MiniMax H3 部署引导卡；本次未点击部署或安装。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "settingsAbout",
+      "title": "版本信息",
+      "group": "设置",
+      "file": "settingsAbout.jpg",
+      "notes": "本机客户端关于页显示版本 1.1.0 (1140)。以下研究只代表本次观察到的客户端与账号可见界面。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "projectsOverview",
+      "title": "项目总览",
+      "group": "全局页面",
+      "file": "projectsOverview.jpg",
+      "notes": "项目页：全部项目标题，右上搜索/回收站/新建文件夹；首张卡为开始创作；当前宽度呈五列卡片，封面下显示名称和日期。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "projectCardMenu",
+      "title": "项目卡片菜单",
+      "group": "全局页面",
+      "file": "projectCardMenu.jpg",
+      "notes": "项目卡片悬浮出现收藏与更多；更多含打开、收藏、重命名、修改封面、创建副本、移动至文件夹、删除项目。本次未执行写操作。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "globalAssetsHistory",
+      "title": "全局生成历史",
+      "group": "全局页面",
+      "file": "globalAssetsHistory.jpg",
+      "notes": "全局资产页顶部一级分类：生成历史、个人资产库、可灵主体库、Seedance合规素材库、我上传的；下方为全部/图片/视频/音频筛选和视图管理。当前账号历史为空。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "personalAssets",
+      "title": "个人资产库",
+      "group": "全局页面",
+      "file": "personalAssets.jpg",
+      "notes": "个人资产库二级分类为角色、场景、物品、风格、音效，可新建标签；右侧放搜索和新建。空态中保留上传资产主操作。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "pluginsOverview",
+      "title": "插件与技能广场",
+      "group": "全局页面",
+      "file": "pluginsOverview.jpg",
+      "notes": "插件页三段：外部模型配置横幅、Agent应用卡片、技能广场。应用以图标/名称/简介/添加或使用按钮呈现；技能支持分类、搜索、收藏和我的。未添加插件或调用技能。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "canvasTourTools",
+      "title": "画布引导 · 工具栏",
+      "group": "引导",
+      "file": "canvasTourTools.jpg",
+      "notes": "首次进入画布出现4步聚光引导：第1步突出左侧常用工具栏，白色说明气泡、步骤计数、上一步/下一步。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "canvasTourMaterials",
+      "title": "画布引导 · 素材",
+      "group": "引导",
+      "file": "canvasTourMaterials.jpg",
+      "notes": "引导第2步明确角色造型室归入素材广场，体现工具入口归并。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "canvasTourNodeList",
+      "title": "画布引导 · 节点",
+      "group": "引导",
+      "file": "canvasTourNodeList.jpg",
+      "notes": "引导第3步说明节点列表用于快速定位画布位置。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "canvasTourAgent",
+      "title": "画布引导 · Agent",
+      "group": "引导",
+      "file": "canvasTourAgent.jpg",
+      "notes": "引导第4步强调创作Agent，主画布右下角提供打开入口；引导结束按钮为知道了。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "canvasOverview",
+      "title": "画布总览",
+      "group": "画布与面板",
+      "file": "canvasOverview.jpg",
+      "notes": "核心工作区：最上层桌面项目标签；第二层项目名和画布标签；约56px左侧工具栏；大面积圆角点阵画布；底部左侧视图控制；Agent默认收为右下入口。没有固定右侧参数栏。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "agentFloating",
+      "title": "Agent 浮窗",
+      "group": "Agent",
+      "file": "agentFloating.jpg",
+      "notes": "Agent默认浮在画布右下，约400px宽，带圆角和细边框。头部包含对话/本地状态/历史/浏览器/设置/停靠/收起；底部为@节点输入、附件、模型和权限入口、推理模型及发送。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "agentDocked",
+      "title": "Agent 停靠",
+      "group": "Agent",
+      "file": "agentDocked.jpg",
+      "notes": "Agent停靠后占据画布右侧整列，顶部与画布内容对齐；中间画布可用宽度缩小。浮窗/停靠按钮为显式切换。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "nodeListPanel",
+      "title": "节点列表",
+      "group": "画布与面板",
+      "file": "nodeListPanel.jpg",
+      "notes": "节点列表以约320px左侧圆角面板展开；头部有导出目录、搜索、筛选、分组、固定侧栏。条目含类型图标与节点名称，并可定位节点。左侧面板与右侧Agent可同时显示。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "canvasAssetsHistory",
+      "title": "画布内生成历史",
+      "group": "画布与面板",
+      "file": "canvasAssetsHistory.jpg",
+      "notes": "画布内资产库与全局资产页不同：本地资产/生成历史/我保存的/我上传的四类；历史区可切本项目/全部项目并展开。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "localAssetsPanel",
+      "title": "本地素材入口",
+      "group": "画布与面板",
+      "file": "localAssetsPanel.jpg",
+      "notes": "本地资产页含搜索、连接文件夹、排序/视图、展开。空态明确说明：连接本地文件夹，仅在当前项目内生效。未绑定任何本地目录。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "assetsExpanded",
+      "title": "资产库展开",
+      "group": "画布与面板",
+      "file": "assetsExpanded.jpg",
+      "notes": "资产库展开为大尺寸居中弹窗（本窗口约1200×776），四类来源从横向页签改为左侧纵向导航；顶部提供收起、关闭。属于应用内放大浏览，并非系统全屏。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "addNodePanel",
+      "title": "添加节点面板",
+      "group": "画布与面板",
+      "file": "addNodePanel.jpg",
+      "notes": "添加节点复用左侧面板，按文本、脚本、图片、视频、导演台、剪辑器、音频列出入口。标签提示New/本地H3。未点击任何创建节点项。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "allFunctionsPanel",
+      "title": "全部功能面板",
+      "group": "画布与面板",
+      "file": "allFunctionsPanel.jpg",
+      "notes": "全部功能面板把处理能力按视频编辑等类别集中，顶部搜索、展开和固定入口；每项使用图标+短名称，部分能力有子菜单和权益标记。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "materialSquareCharacters",
+      "title": "素材广场分类",
+      "group": "画布与面板",
+      "file": "materialSquareCharacters.jpg",
+      "notes": "素材广场独立于资产库：一级含角色、风格、配色、构图、节奏、特效、提示词，窄面板分类可横向滚动；角色下含我的/官方角色。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "materialColors",
+      "title": "配色卡片",
+      "group": "画布与面板",
+      "file": "materialColors.jpg",
+      "notes": "配色资料采用两列小卡：场景缩略图+底部色带+色调名称。我的/官方配色切换，搜索、展开和收藏入口均靠近内容。可借鉴给导演色卡增加紧凑选用视图；未选用任何色卡。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "videoNodeSelected",
+      "title": "视频节点选中态",
+      "group": "节点与生成器",
+      "file": "videoNodeSelected.jpg",
+      "notes": "已有视频节点单选时出现细描边与左右连接点，当前观察未出现固定右侧属性栏。这里只选中已有节点，未修改参数或生成。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "videoNodeContextMenu",
+      "title": "视频节点右键菜单",
+      "group": "节点与生成器",
+      "file": "videoNodeContextMenu.jpg",
+      "notes": "视频节点右键出现贴近节点的菜单：保存资产、创建主体、优化工作流布局、下载、复制、创建副本、粘贴、删除、复制到剪贴板；不可用项灰显。未执行菜单项。选中节点时底部浮出生成编辑器。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "nodeGeneratorInline",
+      "title": "节点旁生成器",
+      "group": "节点与生成器",
+      "file": "nodeGeneratorInline.jpg",
+      "notes": "视频节点生成编辑器贴近节点下方浮出，含上传/画布参考/标记/角色库/预设提示词、提示词输入、模型/模式/参数和生成入口；当前节点靠近底边时编辑器部分超出可视区。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "nodeGeneratorExpanded",
+      "title": "生成器放大编辑",
+      "group": "节点与生成器",
+      "file": "nodeGeneratorExpanded.jpg",
+      "notes": "生成器可放大为居中约790×586编辑弹窗；顶部素材工具条，中部大文本区，底部集中模型、参考模式、尺寸/分辨率/时长/数量、音频、优化/高级参数和带积分预估的生成按钮。未发送或生成。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "generationParameters",
+      "title": "生成参数弹层",
+      "group": "节点与生成器",
+      "file": "generationParameters.jpg",
+      "notes": "生成参数使用向上展开的紧凑弹层：比例网格、清晰度分段按钮、时长滑条、音频开关、数量及合规相关说明。保留当前值，未调整任何参数。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "canvasProjectMenu",
+      "title": "画布项目菜单",
+      "group": "画布与面板",
+      "file": "canvasProjectMenu.jpg",
+      "notes": "画布内项目菜单与桌面应用菜单分离：回到主页、全部项目、创建新项目、刷新当前项目、删除当前项目；危险项红色。未执行项目创建/刷新/删除。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "keyboardHelp",
+      "title": "快捷键帮助",
+      "group": "画布与面板",
+      "file": "keyboardHelp.jpg",
+      "notes": "快捷键帮助从左下展开为底部宽面板，分创作/缩放/移动画布/其他四列，使用键帽与鼠标手势图示，仍保留画布上下文。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "projectExportSettings",
+      "title": "项目导出设置",
+      "group": "画布与面板",
+      "file": "projectExportSettings.jpg",
+      "notes": "项目导出设置为小尺寸居中弹窗：默认导出位置开关、目录选择行、行为说明、取消/保存。说明明确：关闭时逐次选位置，保存后生效，不移动已导出文件。本次取消退出。",
+      "width": 1442,
+      "height": 901
+    },
+    {
+      "name": "desktopProjectTabs",
+      "title": "桌面标签列表",
+      "group": "全局页面",
+      "file": "desktopProjectTabs.jpg",
+      "notes": "桌面最顶层项目标签支持关闭、添加和全部标签页列表；项目内还有独立的画布标签层。本次只打开一个已有项目查看。",
+      "width": 1442,
+      "height": 901
+    }
+  ],
+  "findings": [
+    {
+      "title": "两层标签导航",
+      "observed": "最上层是桌面项目标签；进入项目后第二层是项目名称与画布标签。应用菜单与项目菜单分离。",
+      "evidence": [
+        "desktopProjectTabs",
+        "canvasOverview",
+        "applicationMenu",
+        "canvasProjectMenu"
+      ],
+      "recommendation": "先建立桌面项目容器，再保留当前项目内画布、文档、资料的工作模式。"
+    },
+    {
+      "title": "画布按需展开面板",
+      "observed": "约56px左侧工具栏配约320px按需面板，大面积画布留在中间；右下提供Agent入口，默认未展开。",
+      "evidence": [
+        "canvasOverview",
+        "nodeListPanel",
+        "addNodePanel",
+        "allFunctionsPanel"
+      ],
+      "recommendation": "建立统一面板宿主，管理当前面板、显示模式和关闭行为；避免给每个库重复实现一套抽屉。"
+    },
+    {
+      "title": "Agent有浮窗与停靠两种状态",
+      "observed": "实测从浮窗切换到右侧整列停靠，再恢复浮窗；左侧面板可同时显示。",
+      "evidence": [
+        "agentFloating",
+        "agentDocked",
+        "nodeListPanel"
+      ],
+      "recommendation": "复用当前Agent内容，增加清晰的收起/浮窗/停靠状态及布局计算。"
+    },
+    {
+      "title": "全局资产与项目资产职责分开",
+      "observed": "全局页管理历史及个人资产；画布内资产面板含本地、历史、保存、上传。界面注明本地文件夹连接仅对当前项目生效。",
+      "evidence": [
+        "globalAssetsHistory",
+        "personalAssets",
+        "canvasAssetsHistory",
+        "localAssetsPanel"
+      ],
+      "recommendation": "数据层分清通用资料、个人资产、项目素材与生成结果；本地连接记录绑定项目。"
+    },
+    {
+      "title": "资源支持紧凑与放大浏览",
+      "observed": "资产库从窄侧栏展开为大尺寸居中弹窗，并将横向页签转为纵向导航；配色卡是预览图、色带和名称。",
+      "evidence": [
+        "assetsExpanded",
+        "localAssetsPanel",
+        "materialColors"
+      ],
+      "recommendation": "当前资料页保留完整学习视图，同时为画布提供紧凑检索和引用入口；共用同一份数据。"
+    },
+    {
+      "title": "节点参数贴近节点",
+      "observed": "视频节点选择后可显示节点旁生成器，支持放大到居中编辑弹窗；参数集中在底部，比例等设置向上弹出。",
+      "evidence": [
+        "videoNodeSelected",
+        "nodeGeneratorInline",
+        "nodeGeneratorExpanded",
+        "generationParameters"
+      ],
+      "recommendation": "长提示词采用放大编辑；小参数用分组弹层。必须处理窗口边缘碰撞，本次节点靠底边时行内编辑器发生裁切。"
+    },
+    {
+      "title": "全局设置与项目设置区分",
+      "observed": "通用/画布/Agent/模型等设置为统一分类弹窗；导出目录使用单独的项目设置小弹窗，带明确取消和保存。",
+      "evidence": [
+        "settingsGeneral",
+        "settingsAgentModels",
+        "projectExportSettings"
+      ],
+      "recommendation": "全局配置与项目配置使用不同作用域，保存提示写清生效范围；更新与数据目录沿用项目自身边界。"
+    }
+  ],
+  "unverified": [
+    "未验证本地文件夹/NAS绑定后的监听、同步性能和断线恢复。",
+    "未执行Agent软件调用、生成、模型部署或插件安装。",
+    "未采集剪辑器完整时间线、3D导演台、发布流程及多人协作。",
+    "未验证关窗后台任务、崩溃恢复、更新安装和多屏/不同缩放比例的兼容性。",
+    "UIA层出现的本地地址和视图结构不能据此确定其完整技术栈。"
+  ],
+  "implementationOrder": [
+    {
+      "step": "先做布局原型",
+      "detail": "首页、桌面项目标签、项目内画布/文档/资料、窄工具栏和统一面板容器。"
+    },
+    {
+      "step": "再做内容适配",
+      "detail": "复用现有提示词、声音、用光手册和导演色卡；增加紧凑入口，保留完整资料页。"
+    },
+    {
+      "step": "再完善编辑交互",
+      "detail": "Agent浮窗/停靠，节点生成器放大编辑，参数弹层、键盘和边缘避让。"
+    },
+    {
+      "step": "最后补桌面能力",
+      "detail": "本地素材连接、任务恢复、引擎管理与发行更新，分别验收实际行为。"
+    }
+  ]
+}
