@@ -36,6 +36,7 @@
       </article>
       <div v-if="snapshot?.queue.length" class="localQueue"><span class="sectionCaption">本项目队列</span><div v-for="task in snapshot.queue" :key="task.id"><span>{{ task.label }}</span><span>{{ task.phase === 'running' ? '执行中' : '排队中' }}</span></div></div>
       <p v-if="error" class="engineError" role="alert">{{ error }}</p>
+      <el-button v-if="showTasks" text :icon="IconClipboardList" @click="openTasks">项目任务</el-button>
       <footer><span>共用显卡 · 依次执行</span><el-button text size="small" :icon="IconSettings" :disabled="!snapshot" @click="openSettings">连接设置</el-button></footer>
     </section>
   </el-popover>
@@ -60,12 +61,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElPopover, ElProgress, ElSwitch } from "element-plus";
-import { IconCpu, IconChevronDown, IconDatabaseOff, IconExternalLink, IconPhotoVideo, IconPower, IconRefresh, IconSettings, IconWaveSine } from "@tabler/icons-vue";
+import { IconCpu, IconChevronDown, IconClipboardList, IconDatabaseOff, IconExternalLink, IconPhotoVideo, IconPower, IconRefresh, IconSettings, IconWaveSine } from "@tabler/icons-vue";
 import type { LocalEnginesStatus } from "@toonflow/server/localEngines";
 import http from "@/lib/http";
 import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
 
-defineProps<{ compact?: boolean }>();
+defineProps<{ compact?: boolean; showTasks?: boolean }>();
+const emit = defineEmits<{ openTasks: [] }>();
 type Snapshot = LocalEnginesStatus;
 const engineIds = ["comfy", "drama3"] as const;
 const snapshot = shallowRef<Snapshot>();
@@ -89,6 +91,10 @@ async function refresh() {
   try { snapshot.value = await http<Snapshot>({ method: "GET", url: "/api/localEngines/status", signal: controller.signal }); error.value = ""; }
   catch (cause) { if (!controller.signal.aborted) error.value = cause instanceof Error ? cause.message : "读取引擎状态失败"; }
   finally { refreshing.value = false; }
+}
+function openTasks() {
+  panelVisible.value = false;
+  emit("openTasks");
 }
 function openSettings() {
   if (!snapshot.value) return;

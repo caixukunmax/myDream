@@ -10,7 +10,7 @@
             <icon-settings :size="18" aria-hidden="true" />
           </el-badge>
         </el-button>
-        <localEngineControls v-if="!publicWeb" compact />
+        <localEngineControls v-if="!publicWeb" compact :showTasks="appProduct.localOnly" @openTasks="emit('openTasks')" />
       </div>
     </el-card>
     <el-dialog v-model="exitVisible" title="退出项目" width="360px" alignCenter appendToBody>
@@ -31,8 +31,9 @@ import { hasDesktopUpdate } from "@/stores/desktopUpdate";
 import { publicWeb } from "@/stores/multiTenant";
 import { useWorkspaceStore } from "@/stores/workspace";
 import localEngineControls from "@/components/localEngineControls.vue";
+import { appProduct } from "@toonflow/server/product";
 
-const emit = defineEmits<{ openSettings: [] }>();
+const emit = defineEmits<{ openSettings: []; openTasks: [] }>();
 const router = useRouter();
 const workspaceStore = useWorkspaceStore();
 const exitVisible = ref(false);

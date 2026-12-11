@@ -12,7 +12,7 @@
         <button class="railButton" :class="{ active: selectedTool === 'move' }" type="button" title="移动工具" aria-label="移动工具" :disabled="activePanel !== 'canvas'" @click="selectedTool = 'move'"><icon-pointer :size="20" /><span>移动</span></button>
         <button class="railButton" :class="{ active: selectedTool === 'hand' }" type="button" title="抓手工具" aria-label="抓手工具" :disabled="activePanel !== 'canvas'" @click="selectedTool = 'hand'"><icon-hand-stop :size="20" /><span>抓手</span></button>
         <button class="railButton" type="button" title="搜索节点" aria-label="搜索节点" :disabled="!canvasPanelRef?.canvasId" @click="searchNodes"><icon-search :size="20" /><span>搜索</span></button>
-        <workspaceMenu class="railFooter" @openSettings="settingsVisible = true" />
+        <workspaceMenu class="railFooter" @openSettings="settingsVisible = true" @openTasks="switchPanel('tasks')" />
       </aside>
       <div class="workspaceStage">
         <canvasPanel :key="workspaceStore.project?.directory" v-model:selectedTool="selectedTool" ref="canvasPanelRef" class="canvasPanel" :class="{ backgroundPanel: activePanel !== 'canvas' }" :inert="activePanel !== 'canvas'" :aria-hidden="activePanel !== 'canvas'" :active="activePanel === 'canvas'" :settingsVisible="workspaceDialogOpen" />
@@ -42,7 +42,7 @@ import { appProduct } from "@toonflow/server/product";
 import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, provide, ref, shallowRef, watch, type ComponentPublicInstance } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import axios from "axios";
-import { IconVector, IconFileText, IconBooks, IconListDetails, IconPlus, IconFolders, IconSearch, IconX, IconClipboardList } from "@tabler/icons-vue";
+import { IconVector, IconFileText, IconBooks, IconListDetails, IconPlus, IconFolders, IconSearch, IconX } from "@tabler/icons-vue";
 import type { PromptLibraryController, PromptLibraryRequest } from "@toonflow/node-shared/promptLibrary";
 import { ElMessage, ElMessageBox } from "element-plus";
 import settings from "@/components/settings/index.vue";
@@ -86,7 +86,7 @@ const activePanel = ref<"canvas" | "document" | "materials" | "assets" | "tasks"
 const canvasActionBusy = ref(false);
 const railPanel = ref<"nodes" | "add">();
 const railQuery = ref("");
-const railItems = [{ id: "canvas", label: "画布", icon: IconVector }, { id: "tasks", label: "任务", icon: IconClipboardList }, { id: "nodes", label: "节点列表", icon: IconListDetails }, { id: "add", label: "添加节点", icon: IconPlus }, { id: "assets", label: "素材库", icon: IconFolders }, { id: "document", label: "文档", icon: IconFileText }, { id: "materials", label: "资料", icon: IconBooks }];
+const railItems = [{ id: "canvas", label: "画布", icon: IconVector }, { id: "nodes", label: "节点列表", icon: IconListDetails }, { id: "add", label: "添加节点", icon: IconPlus }, { id: "assets", label: "素材库", icon: IconFolders }, { id: "document", label: "文档", icon: IconFileText }, { id: "materials", label: "资料", icon: IconBooks }];
 const selectedTool = ref<CanvasPointerTool>("move");
 const sideButtonEvents = ["mousedown", "mouseup", "auxclick"] as const;
 // 鼠标侧键会直接触发原生历史导航，需在 DOM 事件阶段拦截，避免生成中的工作区被误关闭。
