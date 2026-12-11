@@ -85,8 +85,9 @@ export function isValidUpdateUrl(value: unknown): value is string {
 }
 
 function getUpdateBaseUrl(): string {
-  if (appProduct.localOnly) return appProduct.releaseUrl;
   const settings = conf.get("settings", {});
+  if (appProduct.localOnly) return settings.desktopUpdateSource === "custom" && isValidUpdateUrl(settings.desktopUpdateCustomUrl)
+    ? settings.desktopUpdateCustomUrl : appProduct.releaseUrl;
   if (settings.desktopUpdateSource === "github") return updateBaseUrls.github;
   if (settings.desktopUpdateSource === "custom" && isValidUpdateUrl(settings.desktopUpdateCustomUrl)) return settings.desktopUpdateCustomUrl;
   return updateBaseUrls.official;

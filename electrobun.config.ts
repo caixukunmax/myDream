@@ -12,7 +12,7 @@ export default {
   app: {
     name: appProduct.name,
     identifier: appProduct.identifier,
-    version: process.env.appVersion ?? "2.0.0",
+    version: process.env.appVersion ?? appProduct.version,
     urlSchemes: [appProduct.protocol],
   },
   build: {

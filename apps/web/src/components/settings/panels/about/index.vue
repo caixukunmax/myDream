@@ -24,13 +24,13 @@
             前往 GitHub 更新
           </el-button>
           <template v-else>
-            <span v-if="appProduct.localOnly">myDream · GitHub</span>
+            <span v-if="appProduct.localOnly && !customUpdateUrl">myDream · GitHub</span>
             <el-select v-else :modelValue="updateSource" aria-label="更新源" size="small" :disabled="working || sourceSaving" @change="saveUpdateSource">
               <template #prefix>
                 <icon-brand-github v-if="updateSource === 'github'" :size="14" aria-hidden="true" />
                 <icon-world v-else :size="14" aria-hidden="true" />
               </template>
-              <el-option label="官方源" value="official" />
+              <el-option v-if="!appProduct.localOnly" label="官方源" value="official" />
               <el-option label="GitHub" value="github" />
               <el-option v-if="customUpdateUrl" label="自定义源" value="custom" />
             </el-select>

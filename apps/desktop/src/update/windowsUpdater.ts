@@ -39,7 +39,7 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
   const resultPath = join(extractionDirectory, "updateResult.json");
   const updateHelperPath = join(resourcesDirectory, "app/updateHelper.exe");
   let localInfo: versionInfo;
-  let manifest: { version: string; hash: string; artifact: { file: string } } | undefined;
+  let manifest: { version: string; hash: string; artifact: { file: string }; tarSha256: string; tarSize: number } | undefined;
   let busy = false;
   let applyingTransaction = "";
   let pendingQuitApproval: unknown;
@@ -175,7 +175,19 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
         || typeof next.version !== "string" || !versionPattern.test(next.version) || typeof next.hash !== "string" || !hashPattern.test(next.hash) || typeof next.artifact?.file !== "string"
         || !next.artifact.file.startsWith(`${info.channel}-win-${process.arch}-`) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.tar\.zst$/.test(next.artifact.file)) throw new Error(t`更新清单不匹配当前应用`);
       if (Bun.semver.order(next.version, info.version) < 0) throw new Error(t`更新源版本 ${next.version} 早于当前版本 ${info.version}，已阻止降级`);
-      manifest = next;
+      const checksumResponse = await fetch(artifactUrl(`${info.channel}-win-${process.arch}-checksum.json`), { signal: AbortSignal.timeout(30000) });
+      if (!checksumResponse.ok) throw new Error(t`读取更新校验清单失败：HTTP ${checksumResponse.status}`);
+      let checksumBytes = 0;
+      const checksumChunks: Uint8Array[] = [];
+      if (checksumResponse.body) for await (const chunk of checksumResponse.body) {
+        checksumBytes += chunk.byteLength;
+        if (checksumBytes > 65536) throw new Error(t`更新校验清单过大`);
+        checksumChunks.push(chunk);
+      }
+      const checksum = JSON.parse(Buffer.concat(checksumChunks, checksumBytes).toString("utf8"));
+      if (checksum?.hash !== next.hash || typeof checksum.tarSha256 !== "string" || !/^[a-f0-9]{64}$/.test(checksum.tarSha256)
+        || !Number.isSafeInteger(checksum.tarSize) || checksum.tarSize <= 0) throw new Error(t`更新校验清单与当前构建不一致`);
+      manifest = { ...next, tarSha256: checksum.tarSha256, tarSize: checksum.tarSize };
       const prepared = readPrepared();
       state = { version: next.version, hash: next.hash, error: "", updateAvailable: next.hash !== info.hash,
         updateReady: next.hash !== info.hash && prepared?.hash === next.hash && prepared?.version === next.version };
@@ -265,8 +277,11 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
       const archiveInfo = await readArchiveInfo(archivePath);
       if (archiveInfo.hash !== target.hash || archiveInfo.version !== target.version) throw new Error(t`更新包版本与清单不一致`);
       const digest = createHash("sha256");
-      for await (const chunk of file(archivePath).stream()) digest.update(chunk);
-      const prepared: preparedUpdate = { hash: target.hash, version: target.version, archiveSha256: digest.digest("hex"), arch: process.arch };
+      let archiveSize = 0;
+      for await (const chunk of file(archivePath).stream()) { digest.update(chunk); archiveSize += chunk.byteLength; }
+      const archiveSha256 = digest.digest("hex");
+      if (archiveSha256 !== target.tarSha256 || archiveSize !== target.tarSize) throw new Error(t`更新包 SHA-256 或大小与发布清单不一致，请重新下载`);
+      const prepared: preparedUpdate = { hash: target.hash, version: target.version, archiveSha256, arch: process.arch };
       const targetPath = join(extractionDirectory, `${target.hash}.tar`);
       if (existsSync(targetPath) && !regularFile(targetPath)) throw new Error(t`更新包路径不能是链接或目录`);
       renameSync(archivePath, targetPath);
