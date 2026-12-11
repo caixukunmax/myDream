@@ -121,7 +121,8 @@
       width: `${canvasGroups.indicator.value.width * viewport.zoom}px`,
       height: `${canvasGroups.indicator.value.height * viewport.zoom}px`,
     }">{{ canvasGroups.indicator.value.label }}</div>
-    <el-dialog v-if="currentUser?.role !== 'user'" :modelValue="!!(assetSelection || assetPick)" class="referenceAssetDialog" title="全局素材库" width="min(1200px, 88vw)" alignCenter appendToBody destroyOnClose @update:modelValue="finishAssetSelection(); finishAssetPick()">
+    <voiceLibraryDrawer v-if="currentUser?.role !== 'user' && assetSelection?.voiceOnly" :modelValue="true" selectable :selecting="assetSelecting" :canSelect="voice => canSelectAsset({ name: voice.file, type: 'file' })" @update:modelValue="!$event && finishAssetSelection()" @select="voice => selectAsset({ name: `${voice.name}.${voice.file.split('.').at(-1)}`, path: `voiceLibrary/${voice.file}`, type: 'file' })" />
+    <el-dialog v-if="currentUser?.role !== 'user'" :modelValue="!!(assetSelection && !assetSelection.voiceOnly || assetPick)" class="referenceAssetDialog" title="全局素材库" width="min(1200px, 88vw)" alignCenter appendToBody destroyOnClose @update:modelValue="finishAssetSelection(); finishAssetPick()">
       <assetLibrary :modelValue="!!(assetSelection || assetPick)" expanded :canSelect="canSelectAsset" :selecting="assetSelecting"
         :accept="assetPick?.accept" :selectionOrder="selectionOrder" @select="selectAsset" />
       <template v-if="assetPick?.multiple" #footer>
@@ -153,6 +154,7 @@
 </template>
 
 <script setup lang="ts">
+import voiceLibraryDrawer from "@/components/voiceLibraryDrawer.vue";
 import { getCreationNodes } from "@toonflow/server/nodeMenu";
 import { t, translate } from "@toonflow/i18n/vue";
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, onMounted, onScopeDispose, provide, ref, shallowReactive, shallowRef, watch } from "vue";
@@ -418,10 +420,10 @@ function saveSelectionToAssets(selection: GraphNode[]) {
 let canvasController = new AbortController();
 let workspaceController = new AbortController();
 type AssetReference = { source: string; sourceHandle: string };
-type AssetSelection = { target: GraphNode; targetHandleId: string; directory: string; sourceId: string; controller: AbortController; signal: AbortSignal; resolve: (reference?: AssetReference) => void };
+type AssetSelection = { target: GraphNode; targetHandleId: string; directory: string; sourceId: string; voiceOnly?: boolean; controller: AbortController; signal: AbortSignal; resolve: (reference?: AssetReference) => void };
 const assetSelection = shallowRef<AssetSelection>();
 const assetSelecting = ref(false);
-provide("selectNodeAsset", (targetId: string, targetHandleId: string) => {
+function selectNodeAsset(targetId: string, targetHandleId: string, voiceOnly = false) {
   finishAssetSelection();
   finishAssetPick();
   const target = findNode(targetId);
@@ -430,12 +432,14 @@ provide("selectNodeAsset", (targetId: string, targetHandleId: string) => {
   return new Promise<AssetReference | undefined>(resolve => {
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, canvasController.signal, workspaceController.signal]);
-    assetSelection.value = { target, targetHandleId, directory, sourceId: crypto.randomUUID(), controller, signal, resolve };
+    assetSelection.value = { target, targetHandleId, directory, sourceId: crypto.randomUUID(), voiceOnly, controller, signal, resolve };
     signal.addEventListener("abort", () => {
       if (assetSelection.value?.signal === signal) finishAssetSelection();
     }, { once: true });
   });
-});
+}
+provide("selectNodeAsset", selectNodeAsset);
+provide("selectNodeVoice", (targetId: string, targetHandleId: string) => selectNodeAsset(targetId, targetHandleId, true));
 function finishAssetSelection(reference?: AssetReference) {
   const selection = assetSelection.value;
   assetSelection.value = undefined;

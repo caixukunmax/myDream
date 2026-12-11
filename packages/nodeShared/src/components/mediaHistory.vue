@@ -1,18 +1,18 @@
 <template>
-  <el-popover v-if="compact && mediaType === 'image'" v-model:visible="compactVisible" trigger="click" placement="right-start" :width="280" :disabled="disabled" :showArrow="false">
+  <el-popover v-if="compact && mediaType !== 'video'" v-model:visible="compactVisible" trigger="click" placement="right-start" :width="280" :disabled="disabled" :showArrow="false">
     <template #reference><el-button :icon="IconHistory" :disabled="disabled" text title="历史记录" aria-label="历史记录">历史记录</el-button></template>
     <div v-loading="loading" class="compactHistory nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop @wheel.stop>
       <header><strong>节点历史</strong><span>{{ items.length }} 条</span></header>
       <p v-if="loadError" role="alert">{{ loadError }}</p><p v-else-if="!loading && !items.length">暂无历史记录</p>
       <div v-if="items.length" class="compactList">
-        <button v-for="item in compactItems" :key="item.url" type="button" :class="{ selected: selected?.url === item.url }" :aria-pressed="selected?.url === item.url" :title="item.url" @click="selected = item"><mediaHistoryThumbnail :file="item" /><span class="compactName">{{ item.url.split('/').at(-1) }}</span><span v-if="item.url === current?.url.replaceAll('\\', '/')" class="currentLabel">当前</span></button>
+        <button v-for="item in compactItems" :key="item.url" type="button" :class="{ selected: selected?.url === item.url }" :aria-pressed="selected?.url === item.url" :title="item.url" @click="selected = item"><mediaHistoryThumbnail v-if="mediaType === 'image'" :file="item" /><icon-music v-else :size="23" aria-hidden="true" /><span class="compactName">{{ item.url.split('/').at(-1) }}</span><span v-if="item.url === current?.url.replaceAll('\\', '/')" class="currentLabel">当前</span></button>
       </div>
-      <div v-if="selected" class="compactPreview" v-loading="!previewReady && !previewError"><span v-if="previewError" role="alert">{{ previewError }}</span><img v-else-if="mediaSrc" :src="mediaSrc" alt="所选历史图片预览" @load="readPreview" @error="previewFailed" /></div>
+      <div v-if="selected" class="compactPreview" v-loading="!previewReady && !previewError"><span v-if="previewError" role="alert">{{ previewError }}</span><audio v-else-if="mediaSrc && mediaType === 'audio'" ref="compactAudio" :src="mediaSrc" controls preload="auto" aria-label="所选历史音频试听" @loadeddata="readPreview" @error="previewFailed" /><img v-else-if="mediaSrc" :src="mediaSrc" alt="所选历史图片预览" @load="readPreview" @error="previewFailed" /></div>
       <footer><el-button text size="small" @click="showAll">查看全部</el-button><el-button size="small" :disabled="disabled || loading || !selected || !previewUrl || !previewReady || !!previewError" @click="selectOutput">设为当前</el-button></footer>
     </div>
   </el-popover>
   <el-button v-else :icon="IconHistory" :disabled="disabled" text title="历史记录" aria-label="历史记录" @click.stop="visible = true">历史记录</el-button>
-  <el-dialog v-model="visible" :title="`${mediaType === 'image' ? '图片' : '视频'}历史记录`" width="min(760px, calc(100vw - 32px))" appendToBody destroyOnClose>
+  <el-dialog v-model="visible" :title="`${mediaType === 'image' ? '图片' : mediaType === 'audio' ? '音频' : '视频'}历史记录`" width="min(760px, calc(100vw - 32px))" appendToBody destroyOnClose>
     <div v-loading="loading" class="mediaHistory nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop>
       <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" />
       <el-empty v-else-if="!loading && !items.length" description="暂无历史记录" />
@@ -35,6 +35,7 @@
           <div class="historyPreview" v-loading="!!selected && !previewReady && !previewError" :aria-busy="preparingPreview">
             <el-alert v-if="previewError" :title="previewError" type="error" :closable="false" />
             <img v-else-if="mediaSrc && mediaType === 'image'" :src="mediaSrc" alt="历史图片预览" @load="readPreview" @error="previewFailed" />
+            <audio v-else-if="mediaSrc && mediaType === 'audio'" ref="fullAudio" :src="mediaSrc" controls preload="auto" aria-label="历史音频试听" @loadeddata="readPreview" @error="previewFailed" />
             <video v-else-if="mediaSrc" :src="mediaSrc" controls playsinline preload="auto" aria-label="历史视频预览" @loadeddata="readPreview" @error="previewFailed" />
           </div>
         </div>
@@ -52,20 +53,22 @@
 import { computed, ref, watch } from "vue";
 import { useNode } from "@vue-flow/core";
 import { ElAlert, ElButton, ElDialog, ElEmpty, ElLoading, ElPagination, ElPopover } from "element-plus";
-import { IconHistory } from "@tabler/icons-vue";
+import { IconHistory, IconMusic } from "@tabler/icons-vue";
 import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
 import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
 import { useMediaPreview } from "../mediaPreview";
 import { getMediaMimeType } from "../mediaTypes";
 import mediaHistoryThumbnail from "./mediaHistoryThumbnail.vue";
 
-const props = defineProps<{ mediaType: "image" | "video"; current?: NodeMediaValue; disabled?: boolean; compact?: boolean }>();
-const emit = defineEmits<{ select: [value: NodeMediaValue] }>();
+const props = defineProps<{ mediaType: "image" | "video" | "audio"; current?: NodeMediaValue; disabled?: boolean; compact?: boolean }>();
+const emit = defineEmits<{ select: [value: NodeMediaValue]; open: [] }>();
 const vLoading = ElLoading.directive;
 const { id } = useNode();
 const files = useNodeFiles();
 const visible = ref(false);
 const compactVisible = ref(false);
+const compactAudio = ref<HTMLAudioElement>();
+const fullAudio = ref<HTMLAudioElement>();
 const open = computed(() => visible.value || compactVisible.value);
 const loading = ref(false);
 const loadError = ref("");
@@ -73,6 +76,7 @@ const previewReadError = ref("");
 const previewReady = ref(false);
 const items = ref<NodeMediaValue[]>([]);
 const selected = ref<NodeMediaValue>();
+watch([compactVisible, visible, selected], () => { compactAudio.value?.pause(); fullAudio.value?.pause(); });
 const page = ref(1);
 const pageSize = 20;
 const pageItems = computed(() => items.value.slice((page.value - 1) * pageSize, page.value * pageSize));
@@ -97,6 +101,7 @@ watch(open, async (open, _previous, onCleanup) => {
   loadError.value = "";
   page.value = 1;
   if (!open) return;
+  emit("open");
   loading.value = true;
   try {
     const { entries } = await files.getWorkspaceFiles().list(`assets/${id}`).catch((error: { response?: { data?: { data?: { code?: string } } } }) => {
@@ -159,7 +164,7 @@ function showAll() { visible.value = true; compactVisible.value = false; }
       .currentLabel { color: var(--el-color-primary); font-size: 11px; }
     }
   }
-  .compactPreview { display: grid; place-items: center; min-height: 80px; margin: 10px 0; border-radius: 8px; background: var(--el-fill-color-light); img { display: block; width: 100%; max-height: 150px; object-fit: contain; } span { padding: 10px; font-size: 12px; } }
+  .compactPreview { display: grid; place-items: center; min-height: 80px; margin: 10px 0; border-radius: 8px; background: var(--el-fill-color-light); img { display: block; width: 100%; max-height: 150px; object-fit: contain; } audio { width: 100%; min-width: 0; } span { padding: 10px; font-size: 12px; } }
   footer { margin-top: 10px; }
 }
 .mediaHistory {
@@ -202,7 +207,7 @@ function showAll() { visible.value = true; compactVisible.value = false; }
       background: var(--el-fill-color-light);
       border-radius: var(--el-border-radius-base);
 
-      img, video { width: 100%; max-height: 360px; object-fit: contain; }
+      img, video, audio { width: 100%; max-height: 360px; object-fit: contain; }
     }
   }
 

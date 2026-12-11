@@ -38,7 +38,7 @@
         <div class="playerIdentity"><strong>{{ selected?.name }}</strong><span>{{ selected ? [selected.lang, displayLabel(selected.gender), selected.origin].join(' · ') : '' }}</span></div>
         <div class="playerSteps"><el-button text circle aria-label="上一条音色" :disabled="!filtered.length" @click="step(-1)"><icon-player-track-prev :size="18" /></el-button><el-button text circle aria-label="下一条音色" :disabled="!filtered.length" @click="step(1)"><icon-player-track-next :size="18" /></el-button></div>
         <audio ref="audioElement" :src="visible && selected ? voiceAssetUrl(selected.file) : undefined" controls preload="none" :loop="loop" @play="playing = true" @pause="playing = false" @ended="ended" @error="audioError" />
-        <div class="playerOptions"><el-checkbox v-model="continuous">连续试听</el-checkbox><el-checkbox v-model="loop">单曲循环</el-checkbox></div>
+        <div class="playerOptions"><el-checkbox v-model="continuous">连续试听</el-checkbox><el-checkbox v-model="loop">单曲循环</el-checkbox><el-button v-if="selectable" type="primary" :loading="selecting" :disabled="!selected || selecting || !!(canSelect && selected && !canSelect(selected))" @click="useSelected">作为参考</el-button></div>
       </footer>
     </section>
   </workspaceLibraryPanel>
@@ -52,7 +52,8 @@ import { useVoiceLibraryStore, voiceAssetUrl, type LibraryVoice } from "@/stores
 import { copyAudioAsset } from "@/lib/audioClipboard";
 import workspaceLibraryPanel from "./workspaceLibraryPanel.vue";
 
-defineProps<{ embedded?: boolean }>();
+const props = defineProps<{ embedded?: boolean; selectable?: boolean; selecting?: boolean; canSelect?: (voice: LibraryVoice) => boolean }>();
+const emit = defineEmits<{ select: [voice: LibraryVoice] }>();
 const visible = defineModel<boolean>({ required: true });
 const library = useVoiceLibraryStore();
 type FacetKey = "lang" | "gender" | "age" | "origin";
@@ -92,6 +93,12 @@ function formatTime(seconds: number | null) { if (seconds === null) return "未�
 function clearFilters() { query.value = ""; for (const facet of facetDefinitions) filters[facet.key] = ""; }
 function loadMore(event: Event) { const element = event.currentTarget as HTMLElement; if (element.scrollHeight - element.scrollTop - element.clientHeight < 240) visibleLimit.value = Math.min(filtered.value.length, visibleLimit.value + 60); }
 function stop() { audioElement.value?.pause(); playing.value = false; }
+function useSelected() {
+  const voice = selected.value;
+  if (!voice || props.selecting || props.canSelect && !props.canSelect(voice)) return;
+  stop();
+  emit("select", voice);
+}
 function selectVoice(voice: LibraryVoice, event: Event) {
   if (selectedId.value !== voice.id) { stop(); selectedId.value = voice.id; }
   (event.currentTarget as HTMLElement).focus({ preventScroll: true });

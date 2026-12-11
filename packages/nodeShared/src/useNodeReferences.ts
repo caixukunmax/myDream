@@ -27,6 +27,7 @@ export function useNodeReferences(handleId = "in") {
   const flow = useVueFlow();
   const { findNode, removeEdges } = flow;
   const selectNodeAsset = inject<((targetId: string, targetHandleId: string) => Promise<{ source: string; sourceHandle: string } | undefined>) | undefined>("selectNodeAsset", undefined);
+  const selectNodeVoice = inject<typeof selectNodeAsset>("selectNodeVoice", undefined);
   let disposed = false;
   onScopeDispose(() => { disposed = true; });
   const inputValues = ref<NodeInputValue[]>([]);
@@ -101,6 +102,12 @@ export function useNodeReferences(handleId = "in") {
     await nextTick();
     if (!disposed && source) return referenceMentions.value.find(item => item.id === referenceKey(source));
   }
+  async function selectVoiceReference() {
+    if (disposed || findNode(id) !== node || !selectNodeVoice) return;
+    const source = await selectNodeVoice(id, handleId);
+    await nextTick();
+    if (!disposed && source) return referenceMentions.value.find(item => item.id === referenceKey(source));
+  }
 
   useNodeEvent().on(`input:${handleId}`, (values) => {
     inputValues.value = values;
@@ -120,7 +127,7 @@ export function useNodeReferences(handleId = "in") {
     ));
   }
 
-  return { refList, referenceMentions, materialMentions, selectMaterialReference, selectAssetReference, setReferencePreview, removeReference };
+  return { refList, referenceMentions, materialMentions, selectMaterialReference, selectAssetReference, selectVoiceReference, voiceLibraryAvailable: !!selectNodeVoice, setReferencePreview, removeReference };
 }
 
 function referenceKey(item: { source: string; sourceHandle: string }) {
