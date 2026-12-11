@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { basename, dirname, join, relative } from "node:path";
-import { lstat, mkdir, readFile, realpath, writeAtomic } from "@toonflow/file";
+import { lstat, mkdir, readFile, readdir, realpath, writeAtomic } from "@toonflow/file";
+import type { MediaTaskPage, MediaTaskSummary } from "@/types/mediaTasks";
 import type { ProviderTaskData } from "@toonflow/providers";
 import type { GeneratedMedia, MediaGenerationRequest } from "@toonflow/tools-scaffold/runtime";
 import type { AuthIdentity } from "@toonflow/multi-tenant-auth";
@@ -524,6 +525,31 @@ export async function start(cwd: string, taskId: string, mediaType: "image" | "v
     }
     return snapshot(task, owner);
   });
+}
+
+// 任务页只读磁盘和内存摘要，不调用 status：status 会恢复上次的任务。
+export async function list(cwd: string, offset: number, limit: number): Promise<MediaTaskPage> {
+  cwd = await realpath(cwd);
+  const directory = dirname(taskPath(cwd, "00000000-0000-4000-8000-000000000000"));
+  if (!await privateDirectory(directory, false)) return { items: [], total: 0, offset, limit, unreadable: 0 };
+  const candidates = (await readdir(directory, { withFileTypes: true })).filter(entry => entry.isFile() && /^task[a-f0-9]{32}\.json$/.test(entry.name));
+  const ordered = await Promise.all(candidates.map(async entry => ({ name: entry.name, at: (await lstat(join(directory, entry.name))).mtimeMs })));
+  ordered.sort((left, right) => right.at - left.at || left.name.localeCompare(right.name));
+  const items: MediaTaskSummary[] = [];
+  let unreadable = 0;
+  for (const entry of ordered.slice(offset, offset + limit)) {
+    try {
+      const key = join(directory, entry.name);
+      const cached = tasks.get(key);
+      const record = cached?.record ?? recordSchema.parse(JSON.parse((await readPrivateFile(key, maxRecordSize)).toString("utf8")));
+      if (identity(record.cwd) !== identity(cwd) || basename(taskPath(cwd, record.taskId)) !== entry.name || record.ownerUserId) { unreadable++; continue; }
+      const { taskId, state, createdAt, updatedAt, nodeId, canvasPath, mediaType, request, result } = record;
+      items.push({ taskId, state, active: cached?.active ?? false, createdAt, updatedAt, nodeId, canvasPath, mediaType,
+        modelId: request?.modelId, providerId: request?.providerId, message: state === "failed" || state === "interrupted" ? result?.message : undefined,
+        resultCount: result?.data?.length ?? 0 });
+    } catch { unreadable++; }
+  }
+  return { items, total: ordered.length, offset, limit, unreadable };
 }
 
 export async function status(cwd: string, taskIds: string[], resume = false, owner?: AuthIdentity | null) {

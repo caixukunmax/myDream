@@ -8,7 +8,7 @@ export type Project = {
   name: string;
   lastOpenedAt: number;
 };
-export type ProjectSession = { canvasIds: string[]; activeCanvasId: string; selections: Record<string, string[]>; panel: "canvas" | "document" | "materials" };
+export type ProjectSession = { canvasIds: string[]; activeCanvasId: string; selections: Record<string, string[]>; panel: "canvas" | "document" | "materials" | "assets" | "tasks" };
 
 export const useWorkspaceStore = defineStore("workspace", () => {
   const project = ref<Project | null>(null);
@@ -36,7 +36,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     if (!value || !Array.isArray(value.canvasIds)) return;
     return { canvasIds: [...new Set(value.canvasIds.filter(id => typeof id === "string"))], activeCanvasId: typeof value.activeCanvasId === "string" ? value.activeCanvasId : "",
       selections: Object.fromEntries(Object.entries(value.selections ?? {}).filter(([, ids]) => Array.isArray(ids)).map(([id, ids]) => [id, ids.filter(nodeId => typeof nodeId === "string")])),
-      panel: value.panel === "document" || value.panel === "materials" ? value.panel : "canvas" };
+      panel: value.panel === "document" || value.panel === "materials" || value.panel === "assets" || value.panel === "tasks" ? value.panel : "canvas" };
   }
   const projectLoading = ref(false);
   const projectLoadingDrawn = ref(false);

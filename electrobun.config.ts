@@ -45,6 +45,7 @@ export default {
         "build/desktop/linux/linuxLauncher.js": "linuxLauncher.js",
       } : {}),
       "build/web": "views/mainview",
+      "resources/voiceLibrary": "libraries/voiceLibrary",
       "build/mcp": "mcp",
       "build/tools": "tools",
       // ACT: 团队暂不打包，恢复时取消注释。

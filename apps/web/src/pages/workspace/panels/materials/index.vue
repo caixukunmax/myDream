@@ -23,8 +23,8 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, onScopeDispose, ref, watch } from "vue";
-import { ElMessage } from "element-plus";
+import { defineAsyncComponent, ref, watch } from "vue";
+import usePanelFullscreen from "@/lib/usePanelFullscreen";
 import { IconBooks, IconMaximize, IconMicrophone, IconMinimize, IconPalette } from "@tabler/icons-vue";
 const props = defineProps<{ active: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -35,42 +35,9 @@ const selectedLibrary = ref<"prompts" | "voices" | "lighting" | "directors">("pr
 const promptsLoaded = ref(false), voicesLoaded = ref(false);
 const handbookLoaded = ref(false);
 const directorsLoaded = ref(false);
-const fullscreen = ref(false), fullscreenBusy = ref(false);
-function syncFullscreen() {
-  if (document.fullscreenElement !== document.documentElement) fullscreen.value = false;
-}
-async function exitFullscreen() {
-  if (!fullscreen.value) return;
-  try {
-    if (document.fullscreenElement === document.documentElement) await document.exitFullscreen();
-    fullscreen.value = false;
-  } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "退出全屏失败");
-  }
-}
-async function toggleFullscreen() {
-  if (fullscreenBusy.value) return;
-  fullscreenBusy.value = true;
-  try {
-    if (fullscreen.value) await exitFullscreen();
-    else {
-      await document.documentElement.requestFullscreen();
-      fullscreen.value = document.fullscreenElement === document.documentElement;
-      if (!props.active) await exitFullscreen();
-    }
-  } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "无法进入全屏");
-  } finally {
-    fullscreenBusy.value = false;
-  }
-}
-document.addEventListener("fullscreenchange", syncFullscreen);
-onScopeDispose(() => {
-  document.removeEventListener("fullscreenchange", syncFullscreen);
-  void exitFullscreen();
-});
+const { fullscreen, fullscreenBusy, toggleFullscreen } = usePanelFullscreen(() => props.active);
 watch([() => props.active, selectedLibrary], ([active, library]) => {
-  if (!active) { void exitFullscreen(); return; }
+  if (!active) return;
   if (library === "prompts") promptsLoaded.value = true;
   else if (library === "voices") voicesLoaded.value = true;
   else if (library === "lighting") handbookLoaded.value = true;
@@ -80,9 +47,9 @@ watch([() => props.active, selectedLibrary], ([active, library]) => {
 
 <style scoped lang="scss">
 .materialsPanel {
-  position: absolute; inset: 60px 16px 16px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--el-border-color); border-radius: 14px; background: var(--el-bg-color); color: var(--el-text-color-primary);
+  position: absolute; inset: 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--el-border-color); border-radius: 14px; background: var(--el-bg-color); color: var(--el-text-color-primary);
   &.fullscreen { position: fixed; inset: 0; z-index: 100; border: 0; border-radius: 0; }
-  .materialsNavigation { display: flex; flex-shrink: 0; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--el-border-color-lighter);
+  .materialsNavigation { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--el-border-color-lighter);
     button { display: flex; align-items: center; gap: 7px; padding: 8px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--el-text-color-secondary); cursor: pointer; font: inherit; font-size: 13px; &:hover { background: var(--el-fill-color-light); } &.selected { background: var(--el-color-primary-light-9); color: var(--el-color-primary); } &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 1px; } }
     .fullscreenButton { margin-left: auto; flex-shrink: 0; &:disabled { cursor: wait; opacity: .6; } }
   }

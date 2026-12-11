@@ -24,6 +24,7 @@ export async function createApp({
   extRoot,
   skillsRoot,
   agentsRoot,
+  librariesRoot,
   pluginRevision,
   resolveModelRunner,
 }: {
@@ -35,12 +36,17 @@ export async function createApp({
   extRoot?: string;
   skillsRoot?: string;
   agentsRoot?: string;
+  librariesRoot?: string;
   pluginRevision?: string;
   resolveModelRunner?: ResolveModelRunner;
 }) {
   // conf 由下方的路由动态加载，必须先确定整个进程共用的数据目录。
   if (dataDirectory) process.env.TOONFLOW_DATA_DIR = resolve(dataDirectory);
   const { default: conf } = await import("@/utils/conf");
+  if (appProduct.localOnly && librariesRoot) {
+    const { default: initializeLibrary } = await import("@/utils/assets/initializeLibrary");
+    await initializeLibrary(resolve(librariesRoot, "voiceLibrary"), resolve(dirname(conf.path), "assets"));
+  }
   const { startResourcePolicy } = await import("@/utils/localEngines/control");
   startResourcePolicy();
   const providerDirectory = resolve(dirname(conf.path), "providers");

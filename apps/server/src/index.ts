@@ -14,6 +14,7 @@ const app = await createApp({
   webRoot: resolve(appDirectory, "build/web"),
   appVersion: config.app.version,
   dataDirectory,
+  librariesRoot: resolve(appDirectory, "resources"),
   toolsRoot: resolve(appDirectory, "build/tools"),
   nodesRoot: resolve(appDirectory, "build/nodes"),
   extRoot: resolve(appDirectory, "build/ext"),

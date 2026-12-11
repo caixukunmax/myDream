@@ -397,14 +397,15 @@ provide("selectionConnection", shallowRef<NodeConnectionFeedback>());
 const selectionLinkVisible = shallowRef(false);
 provide("selectionLinkVisible", selectionLinkVisible);
 // 素材菜单的「插入到画布」：代替触屏上不可用的原生拖放，放到当前视口中心。
-provide("insertCanvasAsset", async (path: string) => {
+async function insertCanvasAsset(path: string) {
   const directory = project.value?.directory;
   const rect = canvasElement.value?.getBoundingClientRect();
   if (!props.active || props.settingsVisible || !canvasId.value || !directory || !rect) return;
   const position = screenToFlowCoordinate({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   const context = { directory, availableNodes: availableNodes.value, signal: canvasController.signal, flow };
   await canvasHistory.batch(() => importCanvasSource(path, [], position, context));
-});
+}
+provide("insertCanvasAsset", insertCanvasAsset);
 provide("saveNodeToAssets", currentUser.value?.role === "user" ? undefined : (label: string, outputs: { label: string; output: NodeOutput }[]) => assetLibraryRef.value?.openSave([{ label, outputs }]));
 function saveSelectionToAssets(selection: GraphNode[]) {
   const nodes = getSelectionTree(selection, flow.getNodes.value).flatMap(node => {
@@ -623,7 +624,7 @@ provide("nodePersistence", () => {
     },
   };
 });
-defineExpose({ canvasId, canvasReady, assetsVisible, getCanvasContext, addNodeAtPointer, readDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, prepareCanvasDelete, flushSave: flushCanvasSave, cancelSave: cancelCanvasSave,
+defineExpose({ insertCanvasAsset, canvasId, canvasReady, assetsVisible, getCanvasContext, addNodeAtPointer, readDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, prepareCanvasDelete, flushSave: flushCanvasSave, cancelSave: cancelCanvasSave,
   openNodeSearch: () => nodeSearchRef.value?.open(),
   getCanvases: (signal?: AbortSignal) => {
     if (!canvasMenuRef.value) throw new Error("画布菜单尚未就绪");

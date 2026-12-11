@@ -6,6 +6,7 @@
     "./product": "./src/lib/product.ts",
     "./localProfile": "./src/lib/localProfile.ts",
     "./localEngines": "./src/types/localEngines.ts",
+    "./mediaTasks": "./src/types/mediaTasks.ts",
     "./app": "./src/app.ts",
     "./multiTenant": "./src/utils/multiTenant/index.ts",
     "./remoteConnection": "./src/remoteConnection.ts",
