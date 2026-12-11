@@ -153,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+import { getCreationNodes } from "@toonflow/server/nodeMenu";
 import { t, translate } from "@toonflow/i18n/vue";
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, onMounted, onScopeDispose, provide, ref, shallowReactive, shallowRef, watch } from "vue";
 import http from "@/lib/http";
@@ -637,7 +638,7 @@ defineExpose({ insertCanvasAsset, canvasId, canvasReady, assetsVisible, getCanva
   get canvasListReady() { return canvasMenuRef.value?.initialized ?? false; },
   get processing() { return processingNodes.size > 0; },
   getNodeItems: () => persistentNodes.value.map(node => ({ id: node.id, label: String(node.data?.label || node.type || node.id), selected: !!node.selected })),
-  getAvailableNodes: () => availableNodes.value,
+  getAvailableNodes: () => getCreationNodes(availableNodes.value),
   focusNode: async (id: string) => { const node = flow.findNode(id); if (!node) return; for (const item of flow.getNodes.value) item.selected = item === node; await flow.fitView({ nodes: [node.id], padding: .8, duration: 200 }); },
   addNodeType: (type: string) => { const rect = canvasElement.value?.getBoundingClientRect(); if (!rect || !props.active || props.settingsVisible || !canvasReady.value) return; return nodeMenuRef.value?.addNode(type, screenToFlowCoordinate({ x: rect.left + rect.width / 2 - 160, y: rect.top + rect.height / 2 - 100 })); },
   renameCanvas: (id: string, name: string) => canvasMenuRef.value?.renameCanvas(id, name),

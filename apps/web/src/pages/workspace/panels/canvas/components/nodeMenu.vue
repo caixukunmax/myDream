@@ -103,7 +103,8 @@ import selectionHandle from "./selectionHandle.vue";
 import cascadeMenuItems, { type CascadeMenuItem } from "@toonflow/node-shared/cascadeMenuItems";
 import { translate } from "@toonflow/i18n/vue";
 import { generalSettings } from "@/stores/settings";
-import { filterNodeMenu, resolveNodeMenu } from "@toonflow/server/nodeMenu";
+import { filterNodeMenu, getCreationNodes, resolveNodeMenu } from "@toonflow/server/nodeMenu";
+import { appProduct } from "@toonflow/server/product";
 import { getSelectionConnections } from "../selectionConnections";
 import { getSelectionRoots, getSelectionTree } from "../selectionNodes";
 import { arrangeSelection } from "../arrangeSelection";
@@ -184,8 +185,10 @@ const canArrangeSelection = computed(() => {
 });
 const canSaveSelection = computed(() => getSelectionTree(selectedNodes.value, flow.getNodes.value).some(node => getAssetOutputs(node.data ?? {}).length));
 const filteredNodes = computed(() => {
+  const labels = new Map(getCreationNodes(remoteNodes).map(node => [node.type, node.label]));
   const nodes = remoteNodes.map(node => ({
     ...node,
+    label: labels.get(node.type) ?? node.label,
     icon: (flow.nodeTypes?.value?.[node.type] as { icon?: Component } | undefined)?.icon ?? IconBox,
   }));
   if (pendingGroup.value.length) {
@@ -208,12 +211,13 @@ const filteredNodes = computed(() => {
 });
 
 const menuItems = computed(() => filterNodeMenu(
-  resolveNodeMenu(generalSettings.value.nodeMenu, remoteNodes),
+  appProduct.localOnly ? getCreationNodes(remoteNodes).map(node => ({ id: `node:${node.type}`, ...node, hidden: false }))
+    : resolveNodeMenu(generalSettings.value.nodeMenu, remoteNodes),
   new Set(filteredNodes.value.map(node => node.type)),
 ));
 
 const nodeIcons = computed(() => new Map(filteredNodes.value.map(node => [node.type, node.icon])));
-const creationMenu = computed<CascadeMenuItem[]>(() => [...menuItems.value, {
+const creationMenu = computed<CascadeMenuItem[]>(() => appProduct.localOnly ? menuItems.value : [...menuItems.value, {
   id: "upload", label: translate("上传"), type: "upload", icon: IconUpload, disabled: !uploadFiles, divided: true,
 }]);
 

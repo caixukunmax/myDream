@@ -1,3 +1,19 @@
+import { appProduct } from "./product";
+
+export const localCreationNodes = [
+  { type: "remote-imageGenerationNode", label: "图片" },
+  { type: "remote-videoGenerationNode", label: "视频" },
+  { type: "remote-audioGenerationNode", label: "音频" },
+  { type: "remote-textNode", label: "文本" },
+  { type: "remote-trumanMap", label: "白模预演" },
+];
+
+export function getCreationNodes(nodes: { type: string; label: string }[]) {
+  if (!appProduct.localOnly) return nodes;
+  const available = new Set(nodes.map(node => node.type));
+  return localCreationNodes.filter(node => available.has(node.type));
+}
+
 export type NodeMenuItem = {
   id: string;
   label: string;

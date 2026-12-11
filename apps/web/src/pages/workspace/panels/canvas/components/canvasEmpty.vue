@@ -24,10 +24,12 @@
 <script setup lang="ts">
 import { IconBox, IconClick } from "@tabler/icons-vue";
 import { getNodeIcon } from "../loadNodeComponent";
+import { localCreationNodes } from "@toonflow/server/nodeMenu";
+import { appProduct } from "@toonflow/server/product";
 
 defineProps<{ availableNodes: { type: string }[] }>();
 const emit = defineEmits<{ create: [type: string] }>();
-const actions = [
+const actions = appProduct.localOnly ? localCreationNodes : [
   { type: "remote-imageGenerationNode", label: "图片生成" },
   { type: "remote-videoGenerationNode", label: "视频生成" },
   { type: "remote-audioGenerationNode", label: "音频生成" },
