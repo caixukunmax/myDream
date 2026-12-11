@@ -1,0 +1,212 @@
+{
+  "239": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Qwen-Image-2.1\\rayQwen21编辑强化_turboV13Int8convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "240": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen-image-2.1\\qwen3vl_8b_w4a8.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "241": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "242": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "243",
+        0
+      ],
+      "vae": [
+        "241",
+        0
+      ]
+    }
+  },
+  "243": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "249",
+        0
+      ],
+      "positive": [
+        "284",
+        0
+      ],
+      "negative": [
+        "284",
+        1
+      ],
+      "latent_image": [
+        "284",
+        2
+      ],
+      "seed": 1,
+      "steps": 4,
+      "cfg": 1.1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1
+    }
+  },
+  "244": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "278",
+        0
+      ],
+      "device": "gpu",
+      "dtype": "default"
+    }
+  },
+  "246": {
+    "class_type": "CSGlideH3MediaRackCS",
+    "inputs": {
+      "rack_data": "{\"slots\":{\"images\":[],\"videos\":[],\"audios\":[]},\"fps\":0,\"audio_out\":0,\"segs\":{},\"cur\":\"\",\"shared\":false}"
+    }
+  },
+  "248": {
+    "class_type": "banzhangVideoCombine",
+    "inputs": {
+      "🖼️ 图像": [
+        "242",
+        0
+      ],
+      "⏱️ 帧率": 24,
+      "📼 视频格式": "MP4 (H264/通用)",
+      "🏷️ 文件前缀": "班长作品",
+      "💾 保存元数据": true,
+      "🔔 提示音文件": "🔇 不播放提示音",
+      "🧹 出片后自动净化": true,
+      "📂 自定义保存路径": ""
+    }
+  },
+  "249": {
+    "class_type": "BanZhang_LoRA_VramSafe",
+    "inputs": {
+      "模型": [
+        "244",
+        0
+      ],
+      "LoRA文件": "",
+      "LoRA配置": "[{\"on\":false,\"file\":\"qwen-image-2.1/V2_Qwen_image_2.1_B美丽版.safetensors\",\"strength\":1,\"note\":\"\"},{\"on\":false,\"file\":\"qwen-image-2.1/仙侠古风美学.safetensors\",\"strength\":0.55,\"note\":\"\"},{\"on\":false,\"file\":\"qwen-image-2.1/中国神话仙宫_Qwen 2.1.safetensors\",\"strength\":0.65,\"note\":\"\"},{\"on\":true,\"file\":\"qwen-image-2.1/lightx2v Lightning 4-step.safetensors\",\"strength\":1,\"note\":\"\"},{\"on\":true,\"file\":\"qwen-image-2.1/High quality高清修复.safetensors\",\"strength\":0.6,\"note\":\"\"}]",
+      "模型强度": "1.0"
+    }
+  },
+  "266": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "281",
+        0
+      ],
+      "vae": [
+        "241",
+        0
+      ]
+    }
+  },
+  "267": {
+    "class_type": "banzhangVideoCombine",
+    "inputs": {
+      "🖼️ 图像": [
+        "266",
+        0
+      ],
+      "⏱️ 帧率": 24,
+      "📼 视频格式": "MP4 (H264/通用)",
+      "🏷️ 文件前缀": "班长作品",
+      "💾 保存元数据": true,
+      "🔔 提示音文件": "🔇 不播放提示音",
+      "🧹 出片后自动净化": true,
+      "📂 自定义保存路径": ""
+    }
+  },
+  "278": {
+    "class_type": "BanZhang_VRAM_Guard",
+    "inputs": {
+      "🔣 任意输入": [
+        "239",
+        0
+      ],
+      "预留容量_GB": 0.2
+    }
+  },
+  "280": {
+    "class_type": "BanZhang_ImageHiResUpscale",
+    "inputs": {
+      "图片": [
+        "248",
+        0
+      ],
+      "VAE": [
+        "241",
+        0
+      ],
+      "放大模型": "OmniSR_X4_DIV2K.safetensors",
+      "放大模式": "按倍数",
+      "放大倍数": 2,
+      "目标宽度": 2048,
+      "目标高度": 2048,
+      "兆像素": 2,
+      "编码分块": "1024"
+    }
+  },
+  "281": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "249",
+        0
+      ],
+      "positive": [
+        "284",
+        0
+      ],
+      "negative": [
+        "284",
+        1
+      ],
+      "latent_image": [
+        "280",
+        0
+      ],
+      "seed": 1,
+      "steps": 3,
+      "cfg": 1.1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 0.25
+    }
+  },
+  "284": {
+    "class_type": "CSGlideImageCastCS",
+    "inputs": {
+      "clip": [
+        "240",
+        0
+      ],
+      "vae": [
+        "241",
+        0
+      ],
+      "refs": [
+        "246",
+        0
+      ],
+      "qwen_data": "{\"prompt\":\"\",\"negative_prompt\":\"畸形,畸形的手,色调艳丽，过曝，细节模糊不清，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，杂乱的背景，三条腿，\",\"canvas\":{\"w\":1376,\"h\":768},\"canvas_from_ref\":false,\"ref_long\":1024,\"ref_cap\":1024,\"alias\":true,\"rewrite\":false,\"rewrite_max_length\":512}"
+    }
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "251": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "音频VAE",
+      "ver": "0.30.0"
+    },
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "252": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "视频VAE",
+      "ver": "0.29.0"
+    },
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "253": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "模型注意力后端",
+      "ver": "0.33.0"
+    },
+    "class_type": "ModelAttentionBackend",
+    "inputs": {
+      "attention": "pytorch attention",
+      "model": [
+        "398",
+        0
+      ]
+    }
+  },
+  "254": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "MiniMax H3 Sigma Shift",
+      "ver": "0.36.0"
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": {
+      "model": [
+        "253",
+        0
+      ],
+      "shift_audio": 3,
+      "shift_video": 12
+    }
+  },
+  "256": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "加载CLIP",
+      "ver": "0.30.0"
+    },
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "MiniMax-h3\\qwen3vl_32b_h3_ultra_uncensored_heretic_w4a8_hq_convrot.safetensors",
+      "device": "default",
+      "type": "minimax"
+    }
+  },
+  "257": {
+    "_meta": {
+      "title": "🗂️ H3 媒体架 (H3 Media Rack)"
+    },
+    "class_type": "CSGlideH3MediaRackCS",
+    "inputs": {
+      "rack_data": "{\"slots\":{\"images\":[],\"videos\":[],\"audios\":[]},\"fps\":0,\"audio_out\":0,\"segs\":{\"clip_0001\":{\"slots\":{\"images\":[],\"videos\":[],\"audios\":[]},\"fps\":0,\"audio_out\":0},\"clip_0031\":{\"slots\":{\"images\":[],\"videos\":[],\"audios\":[]},\"fps\":0,\"audio_out\":0}},\"cur\":\"clip_0001\",\"shared\":false,\"chain\":{\"name\":\"\",\"clip\":\"clip_0001\"}}"
+    }
+  },
+  "258": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "UNet加载器",
+      "ver": "0.30.0"
+    },
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "MiniMax-H3\\minimax_h3_hybrid_fl2va_ref2va_b25-49.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "262": {
+    "_meta": {
+      "title": "🛡️ 多 LoRA 管理器 (实时融合)"
+    },
+    "class_type": "BanZhang_LoRA_VramSafe",
+    "inputs": {
+      "LoRA配置": "[{\"on\":true,\"file\":\"MiniMax-H3/4步电影高清化-v15.safetensors\",\"strength\":1,\"note\":\"\"}]",
+      "模型": [
+        "254",
+        0
+      ],
+      "模型强度": ""
+    }
+  },
+  "264": {
+    "_meta": {
+      "title": "🛡️ 显存守卫"
+    },
+    "class_type": "BanZhang_VRAM_Guard",
+    "inputs": {
+      "预留容量_GB": 0.2,
+      "🔣 任意输入": [
+        "258",
+        0
+      ]
+    }
+  },
+  "270": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "条件零化",
+      "ver": "0.36.0"
+    },
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "592",
+        1
+      ]
+    }
+  },
+  "276": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "VAE解码（音频）",
+      "ver": "0.29.0"
+    },
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "277",
+        0
+      ],
+      "vae": [
+        "251",
+        0
+      ]
+    }
+  },
+  "277": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "K采样器",
+      "ver": "0.30.0"
+    },
+    "class_type": "KSampler",
+    "inputs": {
+      "cfg": 1,
+      "denoise": 1,
+      "latent_image": [
+        "592",
+        3
+      ],
+      "model": [
+        "592",
+        0
+      ],
+      "negative": [
+        "270",
+        0
+      ],
+      "positive": [
+        "592",
+        1
+      ],
+      "sampler_name": "lcm",
+      "scheduler": "beta",
+      "seed": 1,
+      "sigmas": [
+        "629",
+        0
+      ],
+      "steps": 6
+    }
+  },
+  "398": {
+    "_meta": {
+      "title": "💾 H3 显存优化"
+    },
+    "class_type": "BanZhang_H3MemoryOptimizer",
+    "inputs": {
+      "SLA加速档位": "🚫 关闭（不加速）",
+      "分块触发长度": 4096,
+      "前馈分块": 1,
+      "模型": [
+        "264",
+        0
+      ],
+      "注意力头分组": 1,
+      "省显存档位": "③ 强力（省得多，画面基本不变）"
+    }
+  },
+  "467": {
+    "_meta": {
+      "title": "🎥 视频合并"
+    },
+    "class_type": "banzhangVideoCombine",
+    "inputs": {
+      "painter_preview": "",
+      "⏱️ 帧率": 24,
+      "🎵 音频": [
+        "276",
+        0
+      ],
+      "🏷️ 文件前缀": "一采",
+      "💾 保存元数据": true,
+      "📂 自定义保存路径": "",
+      "📼 视频格式": "MP4 (H264/通用)",
+      "🔔 提示音文件": "一采.mp3",
+      "🖼️ 图像": [
+        "492",
+        0
+      ],
+      "🧹 出片后自动净化": true
+    }
+  },
+  "492": {
+    "_meta": {
+      "title": "🎬 H3 VAE 快速解码"
+    },
+    "class_type": "BanZhang_H3VAEDecodeFast",
+    "inputs": {
+      "vae": [
+        "252",
+        0
+      ],
+      "帧流模式": "关",
+      "时间分块": "开",
+      "潜空间": [
+        "277",
+        0
+      ]
+    }
+  },
+  "507": {
+    "_meta": {
+      "title": "✍️ H3 文案台 (H3 Desk)"
+    },
+    "class_type": "CSGlideDeskCS",
+    "inputs": {
+      "desk_data": "{\"chain\":{\"name\":\"未命名工程 10\",\"clip\":\"clip_0001\",\"shot\":\"ppcww0o\"},\"global\":\"\",\"segs\":{\"clip_0001\":\"\",\"clip_0031\":\"\",\"clip_0032\":\"\"},\"alias\":false,\"presets\":[\"镜头缓慢推进，主体保持在画面中央\",\"手持感轻微晃动，环境光偏冷\",\"固定机位，人物从画面左侧入画\"],\"rewrite_system\":\"\",\"rewrite_model\":\"\"}",
+      "参考素材": [
+        "257",
+        0
+      ]
+    }
+  },
+  "592": {
+    "_meta": {
+      "title": "🎞️ H3 导演台 (H3 Studio) · 班长captain（🛰935489134）"
+    },
+    "class_type": "CSGlideCastCS",
+    "inputs": {
+      "audio_vae": [
+        "251",
+        0
+      ],
+      "clip": [
+        "256",
+        0
+      ],
+      "h3_data": "{\"mode\":\"ref2va\",\"width\":1024,\"height\":576,\"ratio\":\"16:9\",\"length\":362,\"pin_head\":0,\"pin_tail\":0,\"ref_image_size\":\"match\",\"ref_video_size\":768,\"ref_video_fps\":24,\"ref_scale_hd\":1,\"pace\":2.5,\"prompt\":\"\",\"slots\":{\"first\":{},\"last\":{},\"images\":[{},{},{},{},{},{},{},{},{}],\"videos\":[{},{},{}],\"audios\":[{},{},{}]},\"cont\":{\"mode\":\"latent\"},\"push_whole\":false,\"chain\":{\"name\":\"未命名工程 10\",\"clip\":\"\",\"shot\":\"ppcww0o\"},\"run_result\":null,\"stage_flow\":{\"stages\":[{\"kind\":\"latent\",\"enabled\":true,\"members\":[\"276\",\"277\",\"467\",\"492\"],\"archive\":false},{\"kind\":\"latent\",\"enabled\":false,\"members\":[\"701\",\"702\",\"705\"],\"archive\":false},{\"kind\":\"latent\",\"enabled\":false,\"members\":[\"282\",\"341\",\"391\",\"393\",\"468\",\"469\",\"491\"],\"archive\":false},{\"kind\":\"video\",\"enabled\":false,\"members\":[\"558\",\"636\",\"637\"],\"archive\":false},{\"kind\":\"video\",\"enabled\":false,\"members\":[\"805\",\"806\",\"807\"],\"archive\":false}]}}",
+      "model": [
+        "614",
+        0
+      ],
+      "prompt_text": [
+        "507",
+        1
+      ],
+      "refs": [
+        "507",
+        0
+      ],
+      "vae": [
+        "252",
+        0
+      ]
+    }
+  },
+  "614": {
+    "_meta": {
+      "title": "H3 风格旋钮（多路实时合成）"
+    },
+    "class_type": "BanZhang_H3_Dial",
+    "inputs": {
+      "dial_config": "[{\"on\":false,\"name\":\"冻结 ↔ 疾冲\",\"pct\":40},{\"on\":false,\"name\":\"克制 ↔ 癫狂\",\"pct\":45}]",
+      "model": [
+        "262",
+        0
+      ]
+    }
+  },
+  "629": {
+    "_meta": {
+      "cnr_id": "comfy-core",
+      "title": "4步",
+      "ver": "0.42.0"
+    },
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.000, 0.890, 0.699, 0.392, 0.0"
+    }
+  }
+}
