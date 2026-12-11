@@ -1,6 +1,7 @@
 <template>
   <main class="workspacePage" data-canvas-layout="desktop" :inert="workspaceStore.projectLoadingVisible || workspaceStore.projectOpening">
     <header class="workspaceHeader">
+      <span class="projectName" :title="workspaceStore.project?.directory">{{ workspaceStore.project?.name }}</span>
       <canvasTabs v-if="activePanel === 'canvas'" :canvases="canvasPanelRef?.openedCanvases ?? []" :activeId="canvasPanelRef?.canvasId ?? ''" :disabled="!canvasPanelRef?.canvasListReady" :busy="canvasActionBusy" :listCanvases="listCanvases" @select="selectCanvas" @close="closeCanvas" @rename="renameCanvas" @add="addCanvas" />
       <span v-else class="panelTitle">{{ panelTitles[activePanel] }}</span>
       <localUserMenu v-if="appProduct.localOnly" class="workspaceProfile" variant="workspace" @editingChange="profileEditing = $event" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
@@ -359,7 +360,8 @@ function saveDocumentNode(directory: string, canvasPath: string, nodeId: string,
 
 <style scoped lang="scss">
 .workspacePage { display: flex; flex-direction: column; position: relative; width: 100%; height: 100dvh; background: var(--el-bg-color); color: var(--el-text-color-primary); overflow: hidden;
-  .workspaceHeader { display: flex; align-items: center; gap: 12px; min-height: 44px; height: 44px; padding: 0 12px 0 62px; border-bottom: 1px solid var(--el-border-color-lighter); background: var(--el-bg-color); z-index: 10;
+  .workspaceHeader { display: flex; align-items: center; gap: 8px; min-height: 40px; height: 40px; box-sizing: border-box; padding: 0 8px 0 64px; border-bottom: 1px solid var(--el-border-color-lighter); background: var(--el-bg-color); z-index: 10;
+    .projectName { flex: 0 1 auto; min-width: 0; max-width: 150px; padding-inline-end: 12px; border-inline-end: 1px solid var(--el-border-color-lighter); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--el-text-color-secondary); }
     .panelTitle { flex: 1; font-size: 13px; color: var(--el-text-color-secondary); }
     .workspaceProfile { flex-shrink: 0; max-width: 170px; }
   }
@@ -379,6 +381,6 @@ function saveDocumentNode(directory: string, canvasPath: string, nodeId: string,
       .railItems { flex: 1; min-height: 0; .nodeEntry { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px; margin-bottom: 3px; border: 0; border-radius: 7px; color: var(--el-text-color-regular); background: transparent; text-align: start; cursor: pointer; font: inherit; font-size: 12px; span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } &:hover, &.selected { background: var(--el-fill-color); color: var(--el-text-color-primary); } } .panelHint { color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.8; } }
     }
   }
-  @media (max-width: 760px) { .workspaceHeader { gap: 5px; padding-inline: 6px; .workspaceProfile { max-width: 44px; :deep(.profileText), :deep(.menuChevron) { display: none; } } } }
+  @media (max-width: 760px) { .workspaceHeader { gap: 5px; padding-inline: 6px; .projectName { display: none; } .workspaceProfile { max-width: 32px; :deep(.profileText), :deep(.menuChevron) { display: none; } } } }
 }
 </style>

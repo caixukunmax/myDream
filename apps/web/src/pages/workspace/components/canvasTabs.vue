@@ -1,9 +1,5 @@
 <template>
   <div class="canvasTabs">
-    <el-dropdown trigger="click" :disabled="disabled || busy" @visibleChange="loadList" @command="id => emit('select', String(id))">
-      <button class="listButton" type="button" title="所有画布" aria-label="所有画布" :disabled="disabled || busy"><icon-list :size="17" /></button>
-      <template #dropdown><el-dropdown-menu class="allCanvases"><el-dropdown-item v-if="loading" disabled>正在读取画布…</el-dropdown-item><el-dropdown-item v-for="item in allCanvases" :key="item.id" :command="item.id" :title="item.id"><icon-check v-if="item.id === activeId" :size="14" /><span>{{ item.id.replace(/\.json$/i, '') }}</span></el-dropdown-item></el-dropdown-menu></template>
-    </el-dropdown>
     <div ref="strip" class="tabStrip" role="tablist" aria-label="项目内画布">
       <div v-for="(item, index) in canvases" :key="item.id" class="canvasTab" :class="{ active: item.id === activeId }">
         <button type="button" role="tab" class="tabSelect" :aria-selected="item.id === activeId" :title="`${item.id}，双击重命名`" :disabled="disabled || busy" @click="emit('select', item.id)" @dblclick="emit('rename', item.id)" @keydown="tabKey($event, index)"><icon-vector :size="14" /><span>{{ item.name }}</span></button>
@@ -11,6 +7,10 @@
       </div>
     </div>
     <button class="addCanvas" type="button" title="新增画布" aria-label="新增画布" :disabled="disabled || busy" @click="emit('add')"><icon-plus :size="17" /></button>
+    <el-dropdown trigger="click" :disabled="disabled || busy" @visibleChange="loadList" @command="id => emit('select', String(id))">
+      <button class="listButton" type="button" title="所有画布" aria-label="所有画布" :disabled="disabled || busy"><icon-list :size="17" /></button>
+      <template #dropdown><el-dropdown-menu class="allCanvases"><el-dropdown-item v-if="loading" disabled>正在读取画布…</el-dropdown-item><el-dropdown-item v-for="item in allCanvases" :key="item.id" :command="item.id" :title="item.id"><icon-check v-if="item.id === activeId" :size="14" /><span>{{ item.id.replace(/\.json$/i, '') }}</span></el-dropdown-item></el-dropdown-menu></template>
+    </el-dropdown>
   </div>
 </template>
 
@@ -38,12 +38,12 @@ function tabKey(event: KeyboardEvent, index: number) {
 </script>
 
 <style scoped lang="scss">
-.canvasTabs { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0;
+.canvasTabs { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0;
   button { display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: var(--el-text-color-regular); font: inherit; cursor: pointer; &:hover { background: var(--el-fill-color); } &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: -2px; } &:disabled { opacity: .45; cursor: wait; } }
   .listButton, .addCanvas { width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px; }
   .tabStrip { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: thin;
     .canvasTab { display: flex; align-items: center; flex-shrink: 0; border-radius: 6px; background: var(--el-fill-color-extra-light); &.active { background: var(--el-fill-color); .tabSelect { color: var(--el-text-color-primary); } }
-      .tabSelect { gap: 6px; padding: 6px 8px; max-width: 172px; font-size: 12px; span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
+      .tabSelect { gap: 5px; height: 28px; padding: 0 8px; max-width: 156px; font-size: 12px; span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
       .closeTab { width: 20px; height: 22px; margin-inline-end: 3px; border-radius: 4px; }
     }
   }

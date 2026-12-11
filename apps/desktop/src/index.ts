@@ -197,11 +197,13 @@ async function start() {
     const height = Math.min(960, workArea.height - 64);
     const mainWindow = new BrowserWindow({
       title: appProduct.name,
+      titleBarStyle: appProduct.localOnly && process.platform === "win32" ? "hiddenInset" : "default",
       url: getMainWindowUrl(connection.port, connection.remote, connection.hostMode),
       navigationRules: JSON.stringify(getNavigationRules(connection.port)),
       // ACT: Windows SDK 未接管普通新窗口请求，在创建 WebView 弹窗前交给宿主。
       preload: `
         (() => {
+          window.myDreamWindowChrome = ${appProduct.localOnly && process.platform === "win32"};
           window.toonflowHostReady = window !== window.top || location.protocol !== "http:" || location.hostname !== "127.0.0.1"
             || new URLSearchParams(location.search).get("remote") === "1" || new URLSearchParams(location.search).get("host") !== "1"
             ? Promise.resolve()
@@ -394,6 +396,13 @@ async function start() {
     Electrobun.events.on(`host-message-${mainWindow.webview.id}`, (event: { data: { detail: unknown } }) => {
       const detail = event.data.detail;
       if (!detail || typeof detail !== "object" || !("type" in detail)) return;
+      if (appProduct.localOnly && process.platform === "win32" && detail.type === "desktopWindow" && "action" in detail) {
+        if (detail.action === "minimize") mainWindow.minimize();
+        else if (detail.action === "toggleMaximize") {
+          if (mainWindow.isMaximized()) mainWindow.unmaximize();
+          else mainWindow.maximize();
+        } else if (detail.action === "close") requestQuit({});
+      }
       if (detail.type === "openExternal") openLink(detail);
       if (detail.type === "quitReady" && "ready" in detail && typeof detail.ready === "boolean") {
         quitReady = detail.ready;
