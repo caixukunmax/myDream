@@ -613,7 +613,7 @@ async function insertText(value: string, suffix = "") {
   updateModel(instance.getModel());
 }
 
-defineExpose({ insertText, openLibrary, libraryAvailable: computed(() => library.available), expand: () => { expanded.value = true; } });
+defineExpose({ insertText, openLibrary, focus: () => sender?.focus('mark'), libraryAvailable: computed(() => library.available), expand: () => { expanded.value = true; } });
 </script>
 
 <style scoped lang="scss">

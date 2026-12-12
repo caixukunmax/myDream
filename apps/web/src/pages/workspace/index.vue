@@ -6,7 +6,7 @@
       <span v-else class="panelTitle">{{ panelTitles[activePanel] }}</span>
       <localUserMenu v-if="appProduct.localOnly" class="workspaceProfile" variant="workspace" @editingChange="profileEditing = $event" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
     </header>
-    <div class="workspaceBody">
+    <div ref="workspaceOverlayTarget" class="workspaceBody">
       <aside class="toolRail" aria-label="工作区工具栏">
         <button v-for="item in railItems" :key="item.id" class="railButton" :class="{ active: railActive(item.id) }" type="button" :title="item.label" :aria-label="item.label" :aria-pressed="railActive(item.id)" @click="openRail(item.id)"><component :is="item.icon" :size="20" stroke="1.5" /><span>{{ item.label }}</span></button>
         <hr />
@@ -45,6 +45,7 @@ import { onBeforeRouteLeave } from "vue-router";
 import axios from "axios";
 import { IconVector, IconFileText, IconBooks, IconListDetails, IconPlus, IconFolders, IconSearch, IconX } from "@tabler/icons-vue";
 import type { PromptLibraryController, PromptLibraryRequest } from "@toonflow/node-shared/promptLibrary";
+import { usePromptLibraryStore } from "@/stores/promptLibrary";
 import { ElMessage, ElMessageBox } from "element-plus";
 import settings from "@/components/settings/index.vue";
 import modelInstallDialog from "@/components/settings/panels/pluginMarket/modelInstallDialog.vue";
@@ -81,7 +82,12 @@ function openPromptLibrary(request?: PromptLibraryRequest) {
   promptLibraryLoaded.value = true;
   promptLibraryVisible.value = true;
 }
-provide<PromptLibraryController>("promptLibrary", { open: openPromptLibrary });
+const workspaceOverlayTarget = ref<HTMLElement>();
+provide("workspaceOverlayTarget", workspaceOverlayTarget);
+const promptLibrary = usePromptLibraryStore();
+provide<PromptLibraryController>("promptLibrary", { open: openPromptLibrary, async save(request) {
+  await promptLibrary.save({ id: crypto.randomUUID(), title: request.title, prompt: request.text, kind: request.kind, category: "我的提示词", tags: [] });
+} });
 
 const activePanel = ref<"canvas" | "document" | "materials" | "assets" | "tasks">(initialSession?.panel ?? "canvas");
 const canvasActionBusy = ref(false);

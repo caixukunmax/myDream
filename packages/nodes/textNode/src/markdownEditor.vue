@@ -1,6 +1,19 @@
 <template>
-  <section class="nodeMarkdownEditor">
-    <div class="editorToolbar" role="toolbar" aria-label="Markdown 编辑工具">
+  <section class="nodeMarkdownEditor" :class="{ compact }">
+    <teleport :to="toolbarTarget || 'body'" :disabled="!toolbarTarget">
+    <div v-if="compact" class="compactToolbar" role="toolbar" aria-label="正文排版工具" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop>
+      <slot name="beforeTools" />
+      <el-popover v-model:visible="paragraphVisible" trigger="click" placement="bottom-start" :width="180" :showArrow="false" popperClass="textFormatPopup" :disabled="locked || sourceMode || !ready">
+        <template #reference><el-button class="paragraphButton" text :disabled="locked || sourceMode || !ready" aria-label="段落格式" @mousedown.prevent>{{ paragraphLabel }}<icon-chevron-down :size="12" /></el-button></template>
+        <div class="paragraphOptions" @pointerdown.stop @mousedown.prevent @keydown.stop><button v-for="item in paragraphOptions" :key="item.value" type="button" :aria-pressed="paragraphLabel === item.label" @click="formatParagraph(item.value)">{{ item.label }}<span v-if="paragraphLabel === item.label">✓</span></button></div>
+      </el-popover>
+      <el-button text :disabled="locked || sourceMode || !ready" :class="{ active: isActive('bold') }" :icon="IconBold" title="粗体" aria-label="粗体" :aria-pressed="isActive('bold')" @mousedown.prevent @click="run('bold')" />
+      <el-button text :disabled="locked || sourceMode || !ready" :class="{ active: isActive('italic') }" :icon="IconItalic" title="斜体" aria-label="斜体" :aria-pressed="isActive('italic')" @mousedown.prevent @click="run('italic')" />
+      <el-button text :disabled="locked || sourceMode || !ready" :icon="IconMinus" title="分割线" aria-label="插入分割线" @mousedown.prevent @click="run('rule')" />
+      <el-popover trigger="click" placement="bottom-end" :width="185" :showArrow="false" popperClass="textFormatPopup"><template #reference><el-button text :icon="IconDots" title="更多编辑操作" aria-label="更多编辑操作" @mousedown.prevent /></template><div class="editorExtra" @pointerdown.stop @mousedown.prevent @keydown.stop><el-button text :disabled="locked || sourceMode || !editor?.can().undo()" @click="run('undo')">撤销</el-button><el-button text :disabled="locked || sourceMode || !editor?.can().redo()" @click="run('redo')">重做</el-button><el-button text @click="copyText">复制正文</el-button><el-button text @click="sourceMode = !sourceMode">{{ sourceMode ? '切换到富文本' : '切换到原文' }}</el-button></div></el-popover>
+      <el-button text :icon="IconMaximize" title="展开编辑" aria-label="展开编辑正文" @mousedown.prevent @click="emit('expand')" />
+    </div>
+    <div v-else class="editorToolbar" role="toolbar" aria-label="Markdown 编辑工具">
       <div class="toolbarGroup">
         <el-button class="toolButton" :class="{ active: editor?.isActive('heading') }" text :disabled="locked || sourceMode || !ready" title="标题" aria-label="标题" :aria-pressed="!!editor?.isActive('heading')" @mousedown.prevent @click="run('heading')"><icon-heading :size="17" /></el-button>
         <el-button class="toolButton" :class="{ active: editor?.isActive('bold') }" text :disabled="locked || sourceMode || !ready" title="加粗" aria-label="加粗" :aria-pressed="!!editor?.isActive('bold')" @mousedown.prevent @click="run('bold')"><icon-bold :size="17" /></el-button>
@@ -17,10 +30,11 @@
         <el-button class="toolButton" :class="{ active: sourceMode }" text :title="sourceMode ? '富文本' : '原文'" :aria-label="sourceMode ? '切换到富文本' : '切换到原文'" :aria-pressed="sourceMode" @click="sourceMode = !sourceMode"><component :is="sourceMode ? IconFileText : IconFileCode" :size="17" /></el-button>
       </div>
     </div>
+    </teleport>
     <p v-if="error" class="editorError" role="alert">{{ error }}</p>
-    <textarea v-if="sourceMode" class="sourceEditor" :value="modelValue" :readonly="readonly" :disabled="disabled" :aria-label="ariaLabel || '编辑 Markdown 原文'" spellcheck="false" @input="updateSource" />
+    <textarea v-if="sourceMode" ref="sourceInput" class="sourceEditor" :value="modelValue" :readonly="readonly" :disabled="disabled" :aria-label="ariaLabel || '编辑 Markdown 原文'" spellcheck="false" @input="updateSource" />
     <editor-content v-if="editor && !sourceMode" :editor="editor" class="richHost" />
-    <p class="editorHint">富文本会规范化 Markdown；保留原始 HTML 写法请使用原文。</p>
+    <p v-if="!compact || sourceMode" class="editorHint">富文本会规范化 Markdown；保留原始 HTML 写法请使用原文。</p>
   </section>
 </template>
 
@@ -28,13 +42,20 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { Editor, EditorContent } from "@tiptap/vue-3";
 import { ElButton } from "element-plus";
-import { IconHeading, IconBold, IconItalic, IconList, IconArrowBackUp, IconArrowForwardUp, IconCopy, IconFileCode, IconFileText } from "@tabler/icons-vue";
+import { IconHeading, IconBold, IconItalic, IconList, IconArrowBackUp, IconArrowForwardUp, IconCopy, IconFileCode, IconFileText, IconChevronDown, IconMinus, IconDots, IconMaximize } from "@tabler/icons-vue";
+import { ElPopover } from "element-plus";
 import type { MarkdownProps } from "./markdownContent";
 import markdownExtensions, { parseMarkdownContent, serializeMarkdown } from "./markdownExtensions";
 
-const props = withDefaults(defineProps<MarkdownProps>(), { active: true });
-const emit = defineEmits<{ "update:modelValue": [value: string] }>();
+const props = withDefaults(defineProps<MarkdownProps & { compact?: boolean; toolbarTarget?: HTMLElement }>(), { active: true });
+const emit = defineEmits<{ "update:modelValue": [value: string]; expand: [] }>();
 const sourceMode = ref(false);
+const paragraphVisible = ref(false);
+const sourceInput = ref<HTMLTextAreaElement>();
+const selectionVersion = ref(0);
+const paragraphOptions = [{ value: "paragraph", label: "正文" }, { value: "h1", label: "标题" }, { value: "h2", label: "小标题" }, { value: "h3", label: "副标题" }, { value: "orderedList", label: "有序列表" }, { value: "bulletList", label: "无序列表" }];
+function isActive(type: string) { selectionVersion.value; return !!editor.value?.isActive(type); }
+const paragraphLabel = computed(() => { selectionVersion.value; const current = editor.value; return current?.isActive("orderedList") ? "有序列表" : current?.isActive("bulletList") ? "无序列表" : current?.isActive("heading", { level: 1 }) ? "标题" : current?.isActive("heading", { level: 2 }) ? "小标题" : current?.isActive("heading", { level: 3 }) ? "副标题" : "正文"; });
 const editor = shallowRef<Editor>();
 const ready = computed(() => !!editor.value);
 const error = ref("");
@@ -55,6 +76,7 @@ function rebuild() {
       extensions: markdownExtensions({ files: props.files, resource: { path: props.path || "" } }),
       content: parseMarkdownContent(props.modelValue),
       editable: !locked.value,
+      onTransaction() { selectionVersion.value++; },
       editorProps: {
         attributes: { class: "textNodeMarkdown", "aria-label": props.ariaLabel || "编辑文本内容", role: "textbox", "aria-multiline": "true" },
         transformPastedHTML: parseMarkdownContent,
@@ -89,16 +111,32 @@ watch(() => props.modelValue, value => {
 watch(locked, value => editor.value?.setEditable(!value, false));
 onBeforeUnmount(destroyEditor);
 
-function run(action: "heading" | "bold" | "italic" | "list" | "undo" | "redo") {
+function run(action: "heading" | "bold" | "italic" | "list" | "undo" | "redo" | "rule") {
   if (!editor.value || locked.value || !props.active) return;
   const chain = editor.value.chain().focus();
   if (action === "heading") chain.toggleHeading({ level: 2 }).run();
   else if (action === "bold") chain.toggleBold().run();
   else if (action === "italic") chain.toggleItalic().run();
   else if (action === "list") chain.toggleBulletList().run();
+  else if (action === "rule") chain.setHorizontalRule().run();
   else if (action === "undo") chain.undo().run();
   else chain.redo().run();
 }
+function formatParagraph(value: string) {
+  if (!editor.value || locked.value || sourceMode.value) return;
+  paragraphVisible.value = false;
+  const chain = editor.value.chain().focus();
+  if (value === "bulletList") chain.toggleBulletList().run();
+  else if (value === "orderedList") chain.toggleOrderedList().run();
+  else {
+    if (editor.value.isActive("bulletList")) chain.toggleBulletList();
+    if (editor.value.isActive("orderedList")) chain.toggleOrderedList();
+    if (value === "paragraph") chain.setParagraph().run();
+    else chain.setHeading({ level: Number(value.slice(1)) as 1 | 2 | 3 }).run();
+  }
+}
+function focus() { if (sourceMode.value) sourceInput.value?.focus(); else editor.value?.commands.focus(); }
+defineExpose({ focus, copyText });
 function updateSource(event: Event) {
   if (!locked.value && props.active) emit("update:modelValue", (event.target as HTMLTextAreaElement).value);
 }
@@ -129,5 +167,15 @@ async function copyText() {
     :deep(.ProseMirror-selectednode) { outline: 2px solid var(--el-color-primary); }
   }
   .editorHint { flex-shrink: 0; margin: 6px 0 0; color: var(--el-text-color-secondary); font-size: 11px; }
+  &.compact {
+    .richHost { border: 0; :deep(.ProseMirror) { min-height: 100%; padding: 14px 16px; font-size: 14px; line-height: 1.5; } }
+    .sourceEditor { padding: 14px 16px; border: 0; background: transparent; }
+    .editorHint, .editorError { padding: 0 12px; }
+  }
 }
+.compactToolbar { display: flex; align-items: center; gap: 1px; padding: 4px; border: 1px solid var(--el-border-color-lighter); border-radius: 12px; background: var(--el-bg-color-overlay); box-shadow: 0 4px 16px #0002;
+  :deep(.el-button) { height: 30px; min-width: 36px; padding: 0 8px; margin: 0; border-radius: 7px; &.paragraphButton { min-width: 80px; } &.active { background: var(--el-fill-color-darker); } }
+}
+.paragraphOptions { display: grid; gap: 2px; button { display: flex; justify-content: space-between; border: 0; border-radius: 6px; padding: 8px 10px; font: inherit; color: var(--el-text-color-primary); background: transparent; text-align: left; cursor: pointer; &:hover, &[aria-pressed="true"] { background: var(--el-fill-color); } } }
+.editorExtra { display: grid; :deep(.el-button) { justify-content: flex-start; margin: 0; } }
 </style>
