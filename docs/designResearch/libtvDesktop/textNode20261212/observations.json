@@ -1,0 +1,255 @@
+{
+  "collectedOn": "2026-12-12",
+  "source": "User-opened LibTV Windows desktop application",
+  "clientVersion": "Not rechecked in this collection",
+  "canvasZoom": "100%",
+  "windowPixels": [
+    1442,
+    901
+  ],
+  "myDreamBaseline": "b0c4b85",
+  "stateCount": 19,
+  "states": [
+    {
+      "id": "emptySelected",
+      "category": "空状态",
+      "title": "空节点选中",
+      "observation": "350px 方形空节点，四个尝试入口与下方生成器。",
+      "file": "emptySelected.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "inlineEditing",
+      "category": "正文编辑",
+      "title": "自己编写内容",
+      "observation": "切入节点内编辑，排版条出现，生成器收起。",
+      "file": "inlineEditing.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "bodyEditing",
+      "category": "正文编辑",
+      "title": "正文直接编辑",
+      "observation": "在画布内实际输入三行演示文字。",
+      "file": "bodyEditing.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "paragraphMenu",
+      "category": "正文编辑",
+      "title": "段落格式菜单",
+      "observation": "正文、H1/H2/H3、有序列表、无序列表。",
+      "file": "paragraphMenu.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "backgroundPalette",
+      "category": "尺寸外观",
+      "title": "背景色面板",
+      "observation": "两排十个圆形选项，当前选项描边。",
+      "file": "backgroundPalette.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "bodyExpanded",
+      "category": "正文编辑",
+      "title": "正文展开编辑",
+      "observation": "铺满画布工作区，保留应用导航，ESC 返回。",
+      "file": "bodyExpanded.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "bodyUnselected",
+      "category": "结果操作",
+      "title": "正文未选中",
+      "observation": "无浮动工具条和选中白边，正文保持可读。",
+      "file": "bodyUnselected.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "bodySelected",
+      "category": "结果操作",
+      "title": "正文选中",
+      "observation": "结果操作条：继续创作、保存预设与导出。",
+      "file": "bodySelected.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "nodeContextMenu",
+      "category": "结果操作",
+      "title": "节点右键菜单",
+      "observation": "评级、保存资产、导出、复制、副本和删除等入口。",
+      "file": "nodeContextMenu.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "presetSaved",
+      "category": "预设库",
+      "title": "预设直接保存",
+      "observation": "点击后提示已保存；没有命名弹窗。",
+      "file": "presetSaved.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "modelMenu",
+      "category": "生成器",
+      "title": "文字模型菜单",
+      "observation": "向上展开，图标、名称、副说明及部分耗时标识。",
+      "file": "modelMenu.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "presetLibrary",
+      "category": "预设库",
+      "title": "官方预设库",
+      "observation": "分类标签、搜索、视图管理与卡片网格。",
+      "file": "presetLibrary.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "myPresets",
+      "category": "预设库",
+      "title": "我的预设",
+      "observation": "本轮演示正文实际保存后出现在我的提示词。",
+      "file": "myPresets.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "promptFilled",
+      "category": "生成器",
+      "title": "提示词已输入",
+      "observation": "键盘输入后生成按钮启用；未提交生成。",
+      "file": "promptFilled.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "generatorExpanded",
+      "category": "生成器",
+      "title": "展开文字生成器",
+      "observation": "约 800px 居中大面板，提示词与底部控件保留。",
+      "file": "generatorExpanded.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "headingApplied",
+      "category": "正文编辑",
+      "title": "标题样式生效",
+      "observation": "实际应用 H1，工具条格式标签同步。",
+      "file": "headingApplied.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "backgroundApplied",
+      "category": "尺寸外观",
+      "title": "背景色生效",
+      "observation": "橙色选项对应淡深棕色节点底。",
+      "file": "backgroundApplied.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "nodeResized",
+      "category": "尺寸外观",
+      "title": "拖拽改变尺寸",
+      "observation": "约 550 × 310，工具条居中及连接点随节点更新。",
+      "file": "nodeResized.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    },
+    {
+      "id": "finalOverview",
+      "category": "尺寸外观",
+      "title": "最终采集状态",
+      "observation": "退出编辑后保留排版、底色与手动尺寸。",
+      "file": "finalOverview.jpg",
+      "width": 1442,
+      "height": 901,
+      "format": "JPEG"
+    }
+  ],
+  "measurements": {
+    "method": "Manual reading of captured screenshots; approximate, not extracted CSS",
+    "tolerancePixels": "2-4",
+    "emptyNode": [
+      350,
+      350
+    ],
+    "initialBodyNode": [
+      350,
+      200
+    ],
+    "resizedBodyNode": [
+      550,
+      310
+    ],
+    "inlineGenerator": [
+      660,
+      176
+    ],
+    "expandedGenerator": [
+      800,
+      594
+    ]
+  },
+  "verified": [
+    "Create dedicated collection canvas and two text nodes",
+    "Type body and prompt independently",
+    "Double-click body to edit",
+    "Open paragraph menu and apply heading",
+    "Open palette and apply orange background",
+    "Drag body resize handle",
+    "Expand body editor and exit with Escape",
+    "Open model and preset menus",
+    "Save own sample body as preset and confirm it in My Presets",
+    "Expand and collapse generator with prompt preserved"
+  ],
+  "notVerified": [
+    "Paid text generation or real task progress/cancel/failure",
+    "Generated-result-specific controls",
+    "Agent or character creation",
+    "Translation",
+    "Export, delete, clone or upload",
+    "Long-document scrolling, different display scales or offline persistence"
+  ],
+  "sideEffects": [
+    "Created canvas 文字节点设计采集 in the active LibTV project",
+    "Created two text nodes; first contains self-authored sample, second has an unsent prompt",
+    "Saved one self-authored sample preset; not deleted",
+    "Left LibTV open on collection canvas; original 画布 1 nodes were not edited"
+  ],
+  "repositoryScope": "UI research screenshots and documents only; no canvas JSON, runtime database, app source extraction or raw project media"
+}
