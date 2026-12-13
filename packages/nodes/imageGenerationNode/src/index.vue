@@ -75,6 +75,7 @@
         <div class="promptMeta">总字数 {{ promptCharacterCount }}</div>
         <div class="promptFooter">
           <modelSelect
+            media
             v-if="editor?.mode !== 'inpaint'"
             :empty="!models.length"
             :modelValue="selectedModel ? data.model : ''"
@@ -82,7 +83,7 @@
             filterable
             :loading="modelsLoading"
             :disabled="generating || deleting"
-            placeholder="选择模型"
+            :placeholder="data.model && !modelsLoading ? '模型不可用' : '选择模型'"
             aria-label="生成模型"
             noDataText="请先在设置中添加图片模型"
             placement="top-start"

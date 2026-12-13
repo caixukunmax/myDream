@@ -1,7 +1,7 @@
 <template>
   <div class="about">
     <div class="brand">
-      <div class="brandMark"><img class="brandLogo" :src="logoUrl" alt="Toonflow Logo" /></div>
+      <div class="brandMark"><dreamMark class="brandLogo" /></div>
       <div class="brandInfo">
         <h3>{{ appProduct.name }}</h3>
         <div class="brandMeta">
@@ -239,7 +239,7 @@ import {
   IconBrandWechat,
   IconQrcode,
 } from "@tabler/icons-vue";
-import logoUrl from "@toonflow/assets/logo.svg";
+import dreamMark from "@/components/dreamMark.vue";
 import type { Sponsor } from "@toonflow/server/channel";
 import http from "@/lib/http";
 import { saveSettings } from "@/stores/settings";
@@ -418,12 +418,7 @@ async function runUpdate(nextAction: "read" | "check" | "download" | "apply") {
 
       .brandLogo {
         width: 42px;
-        height: 42px;
-        object-fit: contain;
-
-        .dark & {
-          filter: invert(1);
-        }
+        height: 35px;
       }
     }
 

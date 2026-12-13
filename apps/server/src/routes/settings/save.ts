@@ -17,6 +17,9 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
   agentSystemPrompt: z.string().max(maxSystemPromptLength, { error: () => t`系统提示词不能超过 ${maxSystemPromptLength} 个字符` }).optional(),
   agentNodeTools: nodeToolPermissionsSchema.optional(),
   localProfile: localProfileSchema.optional(),
+  disabledMediaProviders: z.array(z.string().regex(/^[a-z][a-zA-Z0-9]{0,95}$/)).max(2000).optional(),
+  libtvProjectId: z.union([z.literal(""), z.uuid()]).optional(),
+  libtvMcpProjectId: z.union([z.literal(""), z.uuid()]).optional(),
   customProviders: z.array(providerSchema.extend({
     id: z.string().min(1).refine(value => value.toLowerCase() !== "toonflow", "toonflow 为账号供应商保留 ID"), label: z.string(),
   })).optional(),

@@ -6,7 +6,7 @@ import { aspectRatioPattern, getQuoteTotal, type Provider, type ProviderTaskData
 import type { GeneratedMedia, MediaGenerationRequest, MediaModel, MediaReference } from "@toonflow/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { getAccountProvider } from "@/utils/ai/provider";
-import { getMediaProvider, listMediaProviders, loadMediaProviderSource } from "@/utils/media/provider";
+import { getMediaProvider, listMediaProviders, loadMediaProviderSource, mediaProviderEnabled } from "@/utils/media/provider";
 import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
 import { beginGeneration, getProviderPrice } from "@/utils/media/billing";
 import { detectMimeType, readPriceReference } from "@/utils/media/priceReference";
@@ -63,7 +63,7 @@ function imageOptions(value: unknown, pattern: RegExp) {
 
 export async function listMediaModels(): Promise<MediaModel[]> {
   if (modelGateway.enabled()) return modelGateway.catalog(["image", "video", "audio"]);
-  const installedProviders = await listMediaProviders();
+  const installedProviders = await listMediaProviders(true);
   installedProviders.sort((left, right) => Number(right.id === "toonflow") - Number(left.id === "toonflow"));
   // ACT: 模型能力以已安装源码为准，读取目录不请求在线预设；旧源码需更新后才能获得新增能力。
   return installedProviders.filter(provider => provider.id !== "toonflow" || !!getAccountProvider()).flatMap(provider => provider.models.flatMap(model => {
@@ -75,7 +75,7 @@ export async function listMediaModels(): Promise<MediaModel[]> {
       promptProfile: typeof model.promptProfile === "string" ? model.promptProfile : undefined,
       rules: model.rules,
       mode: model.mode, videoModeOptions: model.videoModeOptions, durationResolutionMap: model.durationResolutionMap, videoDraft: model.videoDraft, audio: model.audio,
-      ...(model.type === "audio" ? { voices: model.voices } : {}),
+      ...(model.type === "audio" ? { voices: model.voices, audioPurpose: model.audioPurpose, audioOutput: model.audioOutput } : {}),
       ...(model.type === "image" ? {
         imageSizes: imageOptions(model.imageSizes, /^[^\u0000-\u001f\u007f]+$/),
         imageRatios: imageOptions(model.imageRatios, aspectRatioPattern),
@@ -96,9 +96,9 @@ export async function readReference(cwd: string, reference: MediaReference, medi
   return { type: "base64", data: bytes.toString("base64"), mimeType, name: reference.path };
 }
 
-async function downloadAsset(url: string, signal?: AbortSignal) {
+async function downloadAsset(url: string, signal?: AbortSignal, redirect: "error" | "follow" = "follow") {
   if (!/^https?:\/\//i.test(url)) invalid("生成结果必须使用 HTTP 或 HTTPS 地址");
-  const response = await fetch(url, { signal });
+  const response = await fetch(url, { signal, redirect });
   if (!response.ok) {
     await response.body?.cancel();
     throw Object.assign(new Error(t`下载生成结果失败（HTTP ${response.status}）`), {
@@ -126,12 +126,12 @@ async function downloadAsset(url: string, signal?: AbortSignal) {
   return { bytes: Buffer.concat(chunks, size), mimeType: response.headers.get("content-type") ?? "" };
 }
 
-async function assetBytes(asset: MediaAsset, mediaType: "image" | "video" | "audio", signal?: AbortSignal) {
+async function assetBytes(asset: MediaAsset, mediaType: "image" | "video" | "audio", signal?: AbortSignal, redirect?: "error" | "follow") {
   if (!asset || asset.mediaType !== mediaType) invalid("供应商返回的媒体类型不正确");
   let bytes: Uint8Array;
   let mimeType = asset.mimeType ?? "";
   if (asset.type === "url") {
-    const result = await downloadAsset(asset.url, signal);
+    const result = await downloadAsset(asset.url, signal, redirect);
     bytes = result.bytes;
     const responseMimeType = result.mimeType.split(";")[0].trim().toLowerCase();
     mimeType = responseMimeType && responseMimeType !== "application/octet-stream" ? result.mimeType : mimeType;
@@ -164,7 +164,7 @@ function resumableAssets(assets: MediaAsset[], mediaType: "image" | "video" | "a
 async function prepareRequest<T>(directory: string | undefined, mediaType: "image" | "video" | "audio", request: MediaGenerationRequest,
   read: (cwd: string, reference: MediaReference, type: string, signal?: AbortSignal) => Promise<T>, signal?: AbortSignal) {
   // ACT: 仅向已适配引用映射的内置供应商传递，其他第三方适配器仍接收原有公共参数。
-  const referenceOrder = mediaType === "video" && ["toonflow", "apiMart", "metaso", "compshare", "localEngines", "xiaoyunque"].includes(request.providerId) ? request.referenceOrder : undefined;
+  const referenceOrder = mediaType === "video" && ["toonflow", "apiMart", "metaso", "compshare", "localEngines", "xiaoyunque", "libtvMcp"].includes(request.providerId) ? request.referenceOrder : undefined;
   if (referenceOrder) {
     const media = { image: request.images, video: request.videos, audio: request.audios };
     for (const [index, reference] of referenceOrder.entries()) {
@@ -215,6 +215,7 @@ async function configuredProvider(request: MediaGenerationRequest, mediaType: "i
     const provider = await loadMediaProviderSource(upstream.source, upstream.config, signal, undefined, directory, saveTaskData, upstream.cloud);
     return { provider, request: { ...request, providerId: provider.id, modelId: upstream.upstreamModelId } };
   }
+  if (!resume && !mediaProviderEnabled(request.providerId)) invalid("该媒体渠道已停用，请在设置中启用或重新选择模型");
   const info = await getMediaProvider(request.providerId);
   if (!resume && !info.models.some(model => model.id === request.modelId && model.type === mediaType)) invalid("所选媒体模型不存在或类型不匹配，请重新选择");
   const configurations = record(conf.get("settings", {}).mediaProviderConfigs);
@@ -348,7 +349,8 @@ async function executeMedia(
       const existing = saved.get(index);
       if (existing) { result.push(existing); continue; }
       let content: Awaited<ReturnType<typeof assetBytes>>;
-      try { content = await assetBytes(assets[index]!, mediaType, signal); }
+      const redirect = request.providerId === "libtvMcp" ? "error" : "follow";
+      try { content = await assetBytes(assets[index]!, mediaType, signal, redirect); }
       catch (cause) {
         if (refreshed || !checkpoint?.providerData || (cause as { code?: string } | null)?.code !== "MEDIA_ASSET_URL_EXPIRED") throw cause;
         // 下载地址过期时只重新查询原任务一次，不重提生成，也不无限重试同一失效地址。
@@ -356,7 +358,7 @@ async function executeMedia(
         refreshed = true;
         if (!Array.isArray(assets) || assets.length !== checkpoint.assetCount) invalid("恢复任务的结果数量发生变化");
         await task!.save({ assets: resumableAssets(assets, mediaType) });
-        content = await assetBytes(assets[index]!, mediaType, signal);
+        content = await assetBytes(assets[index]!, mediaType, signal, redirect);
       }
       const { bytes, mimeType } = mediaType === "audio" && request.minimumAudioDuration
         ? await padAudio(content.bytes, content.mimeType, request.minimumAudioDuration, signal) : content;

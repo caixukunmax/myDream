@@ -31,6 +31,11 @@ export default {
       "build/desktop/node_modules": "bun/node_modules",
       "build/desktop/photon": "bun/node_modules/@silvia-odwyer/photon-node",
       "build/xyqCli": "bun/xyq",
+      // 本机显式准备的官方 CLI 与公开模型快照。始终排除用户配置和授权目录。
+      ...(process.platform === "win32" && process.arch === "x64" && process.env.MYDREAM_BUNDLE_LIBTV === "1" ? {
+        "build/server/libtv/libtv.exe": "bun/libtv/libtv.exe",
+        "build/server/libtv/catalog.json": "bun/libtv/catalog.json",
+      } : {}),
       ...(process.platform === "win32" ? {
         "build/desktop/protocol/startupLauncher.exe": "startupLauncher.exe",
         "build/desktop/protocol/protocolLauncher.exe": "protocolLauncher.exe",

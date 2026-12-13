@@ -1,4 +1,4 @@
-import { Client, SSEClientTransport, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { Client, SdkHttpError, SSEClientTransport, StreamableHTTPClientTransport, UnauthorizedError } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { z } from "zod";
 
@@ -47,7 +47,11 @@ export function getMcpError(error: unknown, server: McpServerConfig) {
   }).slice(0, 2000);
 }
 
-export async function connectMcpServer(server: McpServerConfig) {
+export function isMcpUnauthorized(error: unknown) {
+  return error instanceof UnauthorizedError || error instanceof SdkHttpError && error.data.status === 401;
+}
+
+export async function connectMcpServer(server: McpServerConfig, clientInfo = { name: "toonflow", version: "0.0.0" }) {
   const transport = server.transport === "stdio"
     ? new StdioClientTransport({ command: server.command, args: server.args, env: server.env, cwd: server.cwd || undefined, stderr: "pipe" })
     : server.transport === "sse"
@@ -57,7 +61,7 @@ export async function connectMcpServer(server: McpServerConfig) {
   if (transport instanceof StdioClientTransport) {
     transport.stderr?.on("data", chunk => { stderr = `${stderr}${String(chunk)}`.slice(-2000); });
   }
-  const client = new Client({ name: "toonflow", version: "0.0.0" });
+  const client = new Client(clientInfo);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const close = async () => {
     let closeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -84,7 +88,8 @@ export async function connectMcpServer(server: McpServerConfig) {
   } catch (error) {
     await client.close().catch(() => {});
     const message = getMcpError(error, server);
-    throw new Error(`${message}${stderr.trim() ? `\n${getMcpError(stderr.trim(), server)}` : ""}`);
+    throw Object.assign(new Error(`${message}${stderr.trim() ? `\n${getMcpError(stderr.trim(), server)}` : ""}`),
+      { mcpUnauthorized: isMcpUnauthorized(error) });
   } finally {
     clearTimeout(timer);
   }

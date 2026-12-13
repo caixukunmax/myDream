@@ -114,7 +114,7 @@ async function save() {
   }
   &.compact .profileTrigger { justify-content: center; padding: 6px 0; }
   @media (max-width: 900px) { &:not(.workspace) .profileTrigger { justify-content: center; padding: 6px 0; .profileText, .menuChevron { display: none; } } }
-  &.workspace { width: auto; max-width: 170px; .profileTrigger { gap: 6px; height: 28px; padding: 2px 6px; border-radius: 6px; .avatar { flex-basis: 22px; width: 22px; height: 22px; font-size: 12px; } .profileText strong { font-size: 12px; } } }
+  &.workspace { width: 32px; .profileTrigger { height: 32px; padding: 0; border-radius: 50%; .avatar { flex-basis: 24px; width: 24px; height: 24px; font-size: 12px; } } }
 }
 .profileEditor {
   .avatarEditor { display: flex; align-items: center; gap: 20px; margin: 8px 0 28px;

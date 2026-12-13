@@ -549,7 +549,7 @@ async function selectAsset(entry: PickedEntry) {
       try {
         [importedId] = await importCanvasFiles([new File([data], entry.name, { type: String(headers["content-type"] || "") })], position, {
           directory: selection.directory, availableNodes: availableNodes.value, signal: selection.signal, flow,
-        });
+        }, false);
         if (!importedId) return;
         created = findNode(importedId);
         await nextTick();
@@ -631,6 +631,31 @@ provide("nodePersistence", () => {
   };
 });
 defineExpose({ insertCanvasAsset, canvasId, canvasReady, assetsVisible, getCanvasContext, addNodeAtPointer, readDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, prepareCanvasDelete, flushSave: flushCanvasSave, cancelSave: cancelCanvasSave,
+  insertPlazaFile(file: File, expectedCanvas: string) {
+    const rect = canvasElement.value?.getBoundingClientRect();
+    if (!rect || !props.active || props.settingsVisible || !canvasReady.value || canvasId.value !== expectedCanvas) return false;
+    return importCanvasContent([file], screenToFlowCoordinate({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }), undefined, false);
+  },
+  async insertShelfFiles(files: File[], expectedCanvas: string) {
+    const rect = canvasElement.value?.getBoundingClientRect(), directory = project.value?.directory;
+    if (!directory || !rect || !props.active || props.settingsVisible || !canvasReady.value || canvasId.value !== expectedCanvas) throw new Error("当前画布已变化");
+    canvasGroups.assertIdle();
+    const signal = canvasController.signal;
+    const position = screenToFlowCoordinate({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+    let count = 0;
+    await canvasHistory.batch(async () => {
+      const parent = canvasGroups.groupAt(position)?.id;
+      const ids = await importCanvasFiles(files, position, { directory, availableNodes: availableNodes.value, signal, flow }, false);
+      count = ids.length;
+      for (const id of ids) {
+        const node = flow.findNode(id);
+        if (node) canvasGroups.created(id, node.position, parent);
+      }
+      await nextTick();
+      canvasGroups.reconcile();
+    });
+    return count;
+  },
   openNodeSearch: () => nodeSearchRef.value?.open(),
   getCanvases: (signal?: AbortSignal) => {
     if (!canvasMenuRef.value) throw new Error("画布菜单尚未就绪");
@@ -1272,7 +1297,7 @@ async function pasteNodeAtCenter(command?: string) {
   if (position) await pasteClipboardNode(position, command);
 }
 
-async function importCanvasContent(files: File[], position: { x: number; y: number }, target?: GraphNode) {
+async function importCanvasContent(files: File[], position: { x: number; y: number }, target?: GraphNode, recordUpload = true) {
   const directory = project.value?.directory;
   if (!directory) return false;
   const canvasSignal = canvasController.signal;
@@ -1288,7 +1313,7 @@ async function importCanvasContent(files: File[], position: { x: number; y: numb
     await canvasHistory.batch(async () => {
       const previous = new Set(flow.getNodes.value.map(node => node.id));
       const parentId = canvasGroups.groupAt(position)?.id;
-      await importCanvasFiles(files, position, { directory, availableNodes: availableNodes.value, signal: canvasSignal, flow });
+      await importCanvasFiles(files, position, { directory, availableNodes: availableNodes.value, signal: canvasSignal, flow }, recordUpload);
       for (const node of flow.getNodes.value.filter(node => !previous.has(node.id) && !node.parentNode)) canvasGroups.created(node.id, node.position, parentId);
       await nextTick();
       canvasGroups.reconcile();

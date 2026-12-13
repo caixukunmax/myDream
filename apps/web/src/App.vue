@@ -14,6 +14,15 @@
       </div>
       <generationCostDialog v-if="costPrompt" :key="costPrompt.key" :modelValue="true" v-bind="costPrompt.props"
         @update:modelValue="costPrompt.setVisible" @confirm="costPrompt.confirm" />
+      <el-dialog v-if="libtvProgress" :modelValue="true" title="LibTV · MCP" width="min(410px, 92vw)" alignCenter appendToBody
+        :closeOnClickModal="false" @update:modelValue="visible => !visible && cancelLibTvRequest()">
+        <div role="status">{{ libtvProgress.text }}</div>
+        <p v-if="libtvProgress.generate">验证通过后将继续本次视频生成，可能消耗 LibTV 积分。</p>
+        <template #footer>
+          <el-button @click="cancelLibTvRequest">取消本次操作</el-button>
+          <el-button v-if="libtvProgress.entry" type="primary" tag="a" :href="libtvProgress.entry" target="_blank" rel="noopener noreferrer">重新打开授权页</el-button>
+        </template>
+      </el-dialog>
       <loadingPage v-model:visible="workspaceStore.projectLoadingVisible" v-model:drawn="workspaceStore.projectLoadingDrawn" :active="workspaceStore.projectLoading" />
       <ffmpegRequired v-if="currentUser?.role !== 'user'" />
       <desktopQuit v-if="actualPlatform.isDesktop" />
@@ -49,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from "vue";
+import { computed, onBeforeUnmount, provide, ref, shallowRef, watch, watchEffect } from "vue";
 import { useZIndex } from "element-plus";
 import { elementLocales } from "@toonflow/i18n/elementPlus";
 import { ConfigProvider, type GlobalConfigProvider } from "tdesign-vue-next";
@@ -73,6 +82,7 @@ import { currentUser } from "@/stores/multiTenant";
 import loadingPage from "@/components/loadingPage.vue";
 import generationCostDialog from "@/components/generationCostDialog.vue";
 import { useMediaCostReminder } from "@/lib/mediaCostReminder";
+import { cancelLibTvRequest, libtvProgress, libtvVideo } from "@/lib/libtvSession";
 import { useMcpControl } from "@/lib/mcpControl";
 import { appProduct } from "@toonflow/server/product";
 import ffmpegRequired from "@/components/settings/ffmpegRequired.vue";
@@ -84,6 +94,8 @@ import "element-plus/theme-chalk/dark/css-vars.css";
 if (appProduct.agentEnabled && currentUser.value?.role !== "user") useMcpControl();
 const workspaceStore = useWorkspaceStore();
 const costPrompt = useMediaCostReminder();
+if (appProduct.localOnly) provide("libtvVideo", libtvVideo);
+onBeforeUnmount(cancelLibTvRequest);
 
 // ACT: TDesign 缺少的语言使用英语基底，聊天控件由应用字典补齐。
 const tdesignLocales = {

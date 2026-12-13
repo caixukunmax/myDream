@@ -14,6 +14,7 @@
     "./promptInput": "./src/components/promptInput.vue",
     "./promptText": "./src/promptText.ts",
     "./promptLibrary": "./src/promptLibrary.ts",
+    "./plazaSelection": "./src/plazaSelection.ts",
     "./namedPromptReferences": "./src/namedPromptReferences.ts",
     "./referenceItem": "./src/components/referenceItem.vue",
     "./referenceCard": "./src/components/referenceCard.vue",

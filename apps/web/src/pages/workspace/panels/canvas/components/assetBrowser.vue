@@ -6,6 +6,10 @@
         <span>全部素材</span>
         <span class="assetCount">{{ allFiles.length }}</span>
       </button>
+      <button v-if="appProduct.localOnly && !canSelect" class="allAssets" type="button" @click="emit('openPrompts')">
+        <icon-books :size="19" aria-hidden="true" />
+        <span>提示词库</span>
+      </button>
       <div class="directoryHeading"><span>文件夹</span><span>{{ allEntries.length - allFiles.length }}</span></div>
       <el-scrollbar class="directoryScroll">
         <el-tree class="directoryTree" :data="directoryTree" nodeKey="path" :props="{ label: 'name' }" :icon="IconChevronRight" :currentNodeKey="folder === '.' ? undefined : folder" :expandOnClickNode="false" :defaultExpandAll="generalSettings.assetFoldersExpanded" :defaultExpandedKeys="expandedFolders" :autoExpandParent="false" highlightCurrent emptyText="" @nodeClick="selectDirectory" @nodeExpand="(entry: DirectoryEntry) => emit('expandFolder', entry.path)" @nodeCollapse="(entry: DirectoryEntry) => emit('collapseFolder', entry.path)">
@@ -93,7 +97,8 @@ import { acceptsMediaFile, getMediaMimeType } from "@toonflow/node-shared/mediaT
 import { computed, nextTick, ref, watch } from "vue";
 import { t, translate } from "@toonflow/i18n/vue";
 import type { InputInstance } from "element-plus";
-import { IconChevronRight, IconDots, IconEye, IconFile, IconFolder, IconFolderOpen, IconFolderPlus, IconLayoutGrid, IconMusic, IconPhoto, IconPlayerPlay, IconSearch, IconUpload, IconVideo } from "@tabler/icons-vue";
+import { appProduct } from "@toonflow/server/product";
+import { IconBooks, IconChevronRight, IconDots, IconEye, IconFile, IconFolder, IconFolderOpen, IconFolderPlus, IconLayoutGrid, IconMusic, IconPhoto, IconPlayerPlay, IconSearch, IconUpload, IconVideo } from "@tabler/icons-vue";
 import { mentionAssetType } from "@toonflow/server/agent/mentionSources";
 import mentionThumbnail from "@/components/agent/mentionThumbnail.vue";
 import { generalSettings } from "@/stores/settings";
@@ -120,6 +125,7 @@ const folder = defineModel<string>("folder", { default: "." });
 const searchQuery = defineModel<string>("searchQuery", { default: "" });
 const newFolderName = defineModel<string>("newFolderName", { default: "" });
 const emit = defineEmits<{
+  openPrompts: [];
   upload: [];
   startFolder: [];
   saveFolder: [];

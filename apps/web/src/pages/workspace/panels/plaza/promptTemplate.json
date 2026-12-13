@@ -1,0 +1,20 @@
+[
+  { "title": "AI漫剧通用负面提示词", "prompt": "" },
+  { "title": "白模素材参考提示词", "prompt": "" },
+  { "title": "AI生图降噪去脏", "prompt": "" },
+  { "title": "影调参考", "prompt": "" },
+  { "title": "真实物理运动", "prompt": "" },
+  { "title": "深度视频参考", "prompt": "" },
+  { "title": "角色换装", "prompt": "" },
+  { "title": "产品/商品精准还原", "prompt": "" },
+  { "title": "背景音乐（纯音乐）", "prompt": "" },
+  { "title": "多角色特征不串", "prompt": "" },
+  { "title": "真实皮肤（去 AI 感）", "prompt": "" },
+  { "title": "空间透视正确", "prompt": "" },
+  { "title": "画幅推进", "prompt": "" },
+  { "title": "手部与肢体正常", "prompt": "" },
+  { "title": "画面文字准确", "prompt": "" },
+  { "title": "局部修改保持不变", "prompt": "" },
+  { "title": "角色设定提取", "prompt": "" },
+  { "title": "光影逻辑统一", "prompt": "" }
+]

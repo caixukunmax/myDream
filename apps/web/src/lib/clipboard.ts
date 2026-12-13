@@ -82,7 +82,7 @@ function blobBase64(blob: Blob) {
   });
 }
 
-async function imagePngBlob(image: Blob) {
+export async function imagePngBlob(image: Blob) {
   if (image.type === "image/png") return image;
   const bitmap = await createImageBitmap(image);
   try {
@@ -97,6 +97,33 @@ async function imagePngBlob(image: Blob) {
     bitmap.close();
   }
 }
+
+export async function copyPreviewImage(image: Promise<Blob>): Promise<"file" | "image"> {
+  const png = image.then(imagePngBlob);
+  if (actualPlatform.isLocalDesktop && actualPlatform.isWindows) {
+    const base64 = await blobBase64(await png);
+    try {
+      const { data } = await axios.post("/api/desktop/clipboard/write", { format: "imageFile", image: base64 }, { headers });
+      if (data.code === 200 && data.data?.asFile) return "file";
+    } catch {
+      // 旧版桌面后端或系统文件剪贴板不可用时，仍可复制像素。
+    }
+  }
+  if ((!actualPlatform.isDesktop || actualPlatform.isWindows) && navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      return "image";
+    } catch (error) {
+      if (!actualPlatform.isDesktop) {
+        await png;
+        throw error;
+      }
+    }
+  }
+  await writeClipboardImage(await png);
+  return "image";
+}
+
 export async function writeClipboardImage(image: Blob): Promise<void> {
   if (actualPlatform.isDesktop) {
     const { data } = await axios.post<{ code: number; message: string }>("/api/desktop/clipboard/write", {

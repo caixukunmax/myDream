@@ -1,0 +1,326 @@
+{
+  "date": "2026-12-12",
+  "imagesLocalOnly": true,
+  "files": [
+    {
+      "file": ".gitignore",
+      "bytes": 84,
+      "sha256": "8caf9d4ecf228fb24b557787bf8f220419d9d962b10583319e7188bf9cfa4013"
+    },
+    {
+      "file": "afterPaletteCancel.jpg",
+      "bytes": 87290,
+      "sha256": "f4a7db005575c09306c9aee6d1509533011d4c6711083c25268c23755c057979"
+    },
+    {
+      "file": "assetExpanded.jpg",
+      "bytes": 57329,
+      "sha256": "4d044bb63cec43ffdad98c46be068b78f93eb173281b46e38c4ce439fc150b7d"
+    },
+    {
+      "file": "assetList.jpg",
+      "bytes": 84480,
+      "sha256": "c95e61adaf59a354c5682876b4615786fb7d585b90152a8313e218b7c5711423"
+    },
+    {
+      "file": "assetRatings.jpg",
+      "bytes": 91809,
+      "sha256": "2aa321d510ddf6c4de1de8e33930e489d2f4ed0661da1c279194119cb39d32ab"
+    },
+    {
+      "file": "assetSidebar.jpg",
+      "bytes": 84753,
+      "sha256": "e77633d1fbc6721b2bc41451ba451c1b2caba1195e788ef09861b12fcb75672d"
+    },
+    {
+      "file": "assetSort.jpg",
+      "bytes": 90214,
+      "sha256": "cd4ffd030f4f8a52f0c178c61f3f196a90b324900aa1b6c29680bedf79e8ad00"
+    },
+    {
+      "file": "assetSortOptions.jpg",
+      "bytes": 92344,
+      "sha256": "7f48e067cd0d5f3cc49e26aeaa239895ae8b50fe14c872df0e069b9efd735c23"
+    },
+    {
+      "file": "complianceLibrary.jpg",
+      "bytes": 53782,
+      "sha256": "f9143276daa5e418eb3e9c05fd41ee9bdacd57320e1699f05a80c80af6ff7fc2"
+    },
+    {
+      "file": "complianceReady.jpg",
+      "bytes": 58213,
+      "sha256": "80bfd763a79a5efe4abbf3e846723b1e447b20519561f846ceb89944e9334119"
+    },
+    {
+      "file": "composition.jpg",
+      "bytes": 120002,
+      "sha256": "9a97e2f184ae429c6ec500172112b852f393db6e7cf424b71b64d07bf47a8a2d"
+    },
+    {
+      "file": "compositionReady.jpg",
+      "bytes": 132205,
+      "sha256": "40a40dc7119457a845f7cc905b8c1d43db6737a3879c645ddd97bc5a359e0eb9"
+    },
+    {
+      "file": "effects.jpg",
+      "bytes": 61812,
+      "sha256": "c998248bc259d4087f8fbe1a27ea681c452beb3f8cd604dfce8122d4e2f73843"
+    },
+    {
+      "file": "effectsReady.jpg",
+      "bytes": 168740,
+      "sha256": "5ade5e4948eded7203fc1e7206499ece99012e6277de51c1b327e53949948676"
+    },
+    {
+      "file": "filmDetails.jpg",
+      "bytes": 85401,
+      "sha256": "b69ca5f6b807eb0d9b9cc8a019b3e08e88ac8dfeaada9d82bd4f17340dd82a55"
+    },
+    {
+      "file": "filmGrid.jpg",
+      "bytes": 149459,
+      "sha256": "0f8296c21b8e25c02231042cbc3ba337fa049bb3530d3df9b84a37f1a6dde8dd"
+    },
+    {
+      "file": "filmStyles.jpg",
+      "bytes": 79803,
+      "sha256": "ec0e0c038770cf3f82834d68f7560e173e09249eea3af6a213cd9e1ef9053ef7"
+    },
+    {
+      "file": "filmViewMenu.jpg",
+      "bytes": 82368,
+      "sha256": "e51134bf866a23c4cb169c036303893b181fc1e70538923718a4bce2a9606f37"
+    },
+    {
+      "file": "folderMenu.jpg",
+      "bytes": 62429,
+      "sha256": "9032a9b0645536f5e28ce1b06063abdbb9b1e45e64499b733b9875676cf66eff"
+    },
+    {
+      "file": "historyAudio.jpg",
+      "bytes": 56936,
+      "sha256": "32feeda99e301241f84ef0ae2428b63a387feea0f8691c8c4eec594ab88cefac"
+    },
+    {
+      "file": "historyDay.jpg",
+      "bytes": 74846,
+      "sha256": "197e34ce27a5c673bda3b0097d3aacd7f75efdd52be8699953dd071792bd670f"
+    },
+    {
+      "file": "historyEmpty.jpg",
+      "bytes": 57144,
+      "sha256": "6fefd10c9ff232130e79adc24c7b0f5a5edd78af7f7f63b5ec438ff40f83871a"
+    },
+    {
+      "file": "historyExpanded.jpg",
+      "bytes": 67571,
+      "sha256": "6472f31bbe2f0e4f3f6848d0c3eae793680b3c975131a7671c1d87e103da5bb3"
+    },
+    {
+      "file": "historyImage.jpg",
+      "bytes": 83080,
+      "sha256": "8594c30f109fdd7284134527b36e9dc7cd424519d3575b8bb5df61ffe4a41d61"
+    },
+    {
+      "file": "historyList.jpg",
+      "bytes": 86582,
+      "sha256": "7940737a0f49543bc9a3d91eaeb93c4929e345c7d84e07e4d2996af3749bdec4"
+    },
+    {
+      "file": "historySelected.jpg",
+      "bytes": 74194,
+      "sha256": "0fceb1c92d8fe4cbd5d6e3a4e3cff4bcc7a43d884be83dd15b26045e3e0c3252"
+    },
+    {
+      "file": "historySidebar.jpg",
+      "bytes": 93882,
+      "sha256": "3b605c653aaa56eb374bca7cd65858a529f198f8481baab1c7d371a753cf2fe0"
+    },
+    {
+      "file": "historySidebarMenu.jpg",
+      "bytes": 92415,
+      "sha256": "44241d16155282d91be30dc3a8eff7451fb515cca5a0892dfbae6df5beb2f83c"
+    },
+    {
+      "file": "historyVideo.jpg",
+      "bytes": 88355,
+      "sha256": "b266e7d4a2516f4fc73ee9b8842869f90ef9a1e4bda68d7ed46b72f761de1066"
+    },
+    {
+      "file": "historyView.jpg",
+      "bytes": 71635,
+      "sha256": "537bfa1e7fba01608c4ed3dcd862a5f1de1ed75b8345a1ce00f7c88750b86548"
+    },
+    {
+      "file": "index.html",
+      "bytes": 25090,
+      "sha256": "e2fd6502ca6e038d7b8714638d193627dcbadddb7d170f46504600e2aee9ce5e"
+    },
+    {
+      "file": "localGrid.jpg",
+      "bytes": 57027,
+      "sha256": "bcb9b477ea3180cf67c51954379defe7be1bb9d61033d3af702c7ee1595c65ff"
+    },
+    {
+      "file": "observations.json",
+      "bytes": 16021,
+      "sha256": "0f8206b9b1d0f979934466ced06305b087742d7094978cea4c67fc3296ec2523"
+    },
+    {
+      "file": "officialPrompts.jpg",
+      "bytes": 202472,
+      "sha256": "c94913341aa51211f624dc5c4bfbdd7d440f5738953fb950f9f9ebd92d55e8d3"
+    },
+    {
+      "file": "officialRoles.jpg",
+      "bytes": 93813,
+      "sha256": "06f89ceadddcfe37218897820fd4c36728c94be06c60856cd7dc39d08b7d6bed"
+    },
+    {
+      "file": "paletteExpanded.jpg",
+      "bytes": 144774,
+      "sha256": "e042a5d1560261ecb6dc0e760edaabf15e8b5b0cb4ff4121a042ad90b83182c6"
+    },
+    {
+      "file": "paletteMenu.jpg",
+      "bytes": 142931,
+      "sha256": "25abe5720cac6ed1fa2730df8652e1769715469f96269519955c99b4376cecd9"
+    },
+    {
+      "file": "paletteMulti.jpg",
+      "bytes": 143586,
+      "sha256": "65ab3c91ab57b1dd3019903d0b80190e7ec254f603160290aa5a861969f51a58"
+    },
+    {
+      "file": "paletteResize.jpg",
+      "bytes": 114534,
+      "sha256": "e2b3b66f45852a1f7041ce7d71cbf82aaa7c2a2834c5760419c5246cc195155d"
+    },
+    {
+      "file": "paletteSelection.jpg",
+      "bytes": 143640,
+      "sha256": "33e916ac79952ede89456950228ac7d9bfaac8a740112f84a4db1639a1fc86c5"
+    },
+    {
+      "file": "paletteSidebar.jpg",
+      "bytes": 114523,
+      "sha256": "4ea11f0f1c44e3792e2ecbacfd7cad8a8398d0c7a1f92d81decd5d17d31042a9"
+    },
+    {
+      "file": "paletteWide.jpg",
+      "bytes": 114332,
+      "sha256": "245a1cd6265b3f44ac62cba24dee397d3acabeb207aefad4e7cad412045a1cae"
+    },
+    {
+      "file": "plazaSidebar.jpg",
+      "bytes": 85178,
+      "sha256": "a067c6562470436f3df2d1c48e57f751cabe0557a6a69b2108b7bbe6e60babef"
+    },
+    {
+      "file": "promptExpanded.jpg",
+      "bytes": 67584,
+      "sha256": "630d04a6cbd3212aed54a421b309c0b2c95fbd0ffdde14f1cfcefb1d9fc8c3f8"
+    },
+    {
+      "file": "promptSidebar.jpg",
+      "bytes": 128342,
+      "sha256": "ae3c0b637c6d0dbaccad1b7ec13a58de5869b08a85d07d7146e4a634fcbd2bf7"
+    },
+    {
+      "file": "readme.md",
+      "bytes": 9364,
+      "sha256": "adc277d7494dd040b021a02367da223f353b93b8172e39ff8581123b79b43fea"
+    },
+    {
+      "file": "rhythm.jpg",
+      "bytes": 84936,
+      "sha256": "7cada647c2c4ab2dc0b0f58c3e7919bd710b4ab4524f6b3c1c30b5cadaf60afb"
+    },
+    {
+      "file": "rhythmNext.jpg",
+      "bytes": 85321,
+      "sha256": "7bf7299d496bfbe5435c1167dd3a15490d9e9880760c906e961415a700786808"
+    },
+    {
+      "file": "roleDetails.jpg",
+      "bytes": 74121,
+      "sha256": "60baf2088aece221afeb4033ecc3c3986ca0a4e43fe9734bc34bde3347f9c471"
+    },
+    {
+      "file": "roleExpanded.jpg",
+      "bytes": 68051,
+      "sha256": "9468ccec1d41d7982a8c1c46a75edf47ebcaf0fe2bcaac7d9852ee55d87be29c"
+    },
+    {
+      "file": "roleFilter.jpg",
+      "bytes": 68798,
+      "sha256": "dd733e467107941c6a82b13e3c6af0a22a03c2e5521155582896a65661b1f04e"
+    },
+    {
+      "file": "roleFiltered.jpg",
+      "bytes": 85291,
+      "sha256": "d9529c5c128011c9c709fb7d95c488b6e12335b5b263e33b5745a20a57b74fa2"
+    },
+    {
+      "file": "roleSearch.jpg",
+      "bytes": 86866,
+      "sha256": "83a2604287403e433b8fb0536d255e29cfe068850db5f3afb4488c4890214126"
+    },
+    {
+      "file": "roleSearchPinned.jpg",
+      "bytes": 94657,
+      "sha256": "4e705db6998c7840a0a3fe20a58380d2229da581d7181e161e6cd396b9f86718"
+    },
+    {
+      "file": "roleSwitch.jpg",
+      "bytes": 89879,
+      "sha256": "986a5b49b328bd188e57731dda900f750821fbcb3f484525b883b0416622b81d"
+    },
+    {
+      "file": "savedCreate.jpg",
+      "bytes": 86479,
+      "sha256": "0b7211bf18ee0c16698e1fb80856ab3bb8dae09126964479f58df9ea439e93e3"
+    },
+    {
+      "file": "savedExpanded.jpg",
+      "bytes": 60697,
+      "sha256": "37c40e01feb4d701f6f916e55ad1dde8f179488f2a5453f2eb1842b05b70dadb"
+    },
+    {
+      "file": "savedScope.jpg",
+      "bytes": 88038,
+      "sha256": "266880dd1081513f4636c4ac44c9fa7df7d8f927c7ff69e95e75a0b97a52c414"
+    },
+    {
+      "file": "savedSidebar.jpg",
+      "bytes": 84812,
+      "sha256": "0f1d4a5c7788b257d474ef4da01450b3cab23fe641349e1b0457d42ab4aa6a0a"
+    },
+    {
+      "file": "styleExpanded.jpg",
+      "bytes": 223639,
+      "sha256": "f703a457f7ff682460ee0d0dbd6813286b960f6e5270d1054dbd9b6197fab588"
+    },
+    {
+      "file": "subjectLibrary.jpg",
+      "bytes": 59034,
+      "sha256": "d92909eea8f9cbe22bd3e1f4b429159e96fc5831bafd650788d9ebac02c3fa92"
+    },
+    {
+      "file": "uploadExpanded.jpg",
+      "bytes": 62876,
+      "sha256": "ebbd1f90ae97e9dabeee0cd6a41a1693830224b7c402eaec8df4e4405c05b044"
+    },
+    {
+      "file": "uploadReady.jpg",
+      "bytes": 67413,
+      "sha256": "82c4e728e669f37ae9b5f99bfba8ace9685656b0fb470293db93a974518ac198"
+    },
+    {
+      "file": "uploadSidebar.jpg",
+      "bytes": 96029,
+      "sha256": "273a8d17d250e22e4ea659487256ceb3ecea8819718950e01480cf4430c8e302"
+    }
+  ]
+}

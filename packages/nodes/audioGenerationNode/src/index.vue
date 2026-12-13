@@ -27,16 +27,16 @@
     </div>
     <template #bottom>
       <div class="audioCreation">
-      <nav class="purposeTabs" aria-label="音频创作用途"><button type="button" :class="{ selected: purpose === 'speech' }" :aria-pressed="purpose === 'speech'" :disabled="busy || pendingRecovery" @click="switchPurpose('speech')"><icon-microphone :size="16" />配音旁白</button><span title="音乐配乐：尚未接入对应模型"><button type="button" disabled><icon-music :size="16" />音乐配乐</button></span><span title="音效：尚未接入对应模型"><button type="button" disabled><icon-wave-sine :size="16" />音效</button></span><span :title="designAvailable ? '音色设计与试音台词' : '尚未启用音色设计模型'"><button type="button" :class="{ selected: purpose === 'design' }" :aria-pressed="purpose === 'design'" :disabled="busy || pendingRecovery || !designAvailable" @click="switchPurpose('design')"><icon-wave-square :size="16" />音色生成</button></span></nav>
+      <nav class="purposeTabs" aria-label="音频创作用途"><button type="button" :class="{ selected: purpose === 'speech' }" :aria-pressed="purpose === 'speech'" :disabled="busy || pendingRecovery" @click="switchPurpose('speech')"><icon-microphone :size="16" />配音旁白</button><span :title="musicAvailable ? '文字生成配乐' : '请在媒体模型中启用配乐模型'"><button type="button" :class="{ selected: purpose === 'music' }" :aria-pressed="purpose === 'music'" :disabled="busy || pendingRecovery || !musicAvailable" @click="switchPurpose('music')"><icon-music :size="16" />音乐配乐</button></span><span title="音效：尚未接入对应模型"><button type="button" disabled><icon-wave-sine :size="16" />音效</button></span><span :title="designAvailable ? '音色设计与试音台词' : '尚未启用音色设计模型'"><button type="button" :class="{ selected: purpose === 'design' }" :aria-pressed="purpose === 'design'" :disabled="busy || pendingRecovery || !designAvailable" @click="switchPurpose('design')"><icon-wave-square :size="16" />音色生成</button></span></nav>
       <div class="creationPanel">
-      <div class="voiceCards">
+      <div v-if="purpose !== 'music'" class="voiceCards">
         <button v-if="purpose === 'design'" type="button" :disabled="busy" @click="voiceDescriptionInput?.focus()"><icon-microphone :size="22" /><span><small>音色设定</small><strong>自定义声音</strong></span></button>
-        <button v-else type="button" :disabled="busy" @click="openVoicePicker"><icon-microphone :size="22" /><span><small>音色</small><strong>{{ voiceLabel }}</strong></span></button>
+        <button v-else type="button" :disabled="busy || libtv" @click="openVoicePicker"><icon-microphone :size="22" /><span><small>音色</small><strong>{{ voiceLabel }}</strong></span></button>
         <span :title="dramaMode ? '编辑本次演绎要求' : '当前模型未提供独立演绎设置'"><button type="button" :disabled="busy || !dramaMode" @click="performanceInput?.focus()"><icon-sparkles :size="22" /><span><small>表现力</small><strong>{{ performanceDirection ? '已设置' : '自然' }}</strong></span></button></span>
         <el-popover trigger="click" placement="top" :width="240" :disabled="busy"><template #reference><button type="button" :disabled="busy" aria-label="选择音频语言"><icon-world :size="22" /><span><small>语言</small><strong>{{ languageLabel }}</strong></span></button></template><el-select v-model="data.language" :disabled="busy" aria-label="音频语言"><el-option v-for="item in languageOptions" :key="item.value" :value="item.value" :label="item.label" /></el-select></el-popover>
       </div>
       <el-card class="promptCard" shadow="never" :bodyStyle="{ padding: '10px 12px 8px' }">
-        <div class="promptSources"><el-button text :icon="IconPlus" :disabled="busy || purpose === 'design' || mediaReferenceCount > 0 || !!data.voice" :loading="uploadingReference" title="上传参考音频，不替换当前结果" aria-label="上传参考音频" @click="referenceFileInput?.click()">上传参考</el-button><input ref="referenceFileInput" type="file" accept="audio/*" hidden @change="uploadReference" /><el-button text :icon="IconLayoutGrid" :disabled="busy" @mousedown.prevent @click="speechInput?.insertText('@')">画布参考</el-button><el-button text :icon="IconBooks" :disabled="busy || !speechInput?.libraryAvailable" @mousedown.prevent @click="speechInput?.openLibrary()">预设提示词</el-button><el-button class="expandPrompt" text :icon="IconMaximize" title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click="speechInput?.expand()" /></div>
+        <div class="promptSources"><el-button text :icon="IconPlus" :disabled="busy || libtv || purpose === 'design' || mediaReferenceCount > 0 || !!data.voice" :loading="uploadingReference" title="上传参考音频，不替换当前结果" aria-label="上传参考音频" @click="referenceFileInput?.click()">上传参考</el-button><input ref="referenceFileInput" type="file" accept="audio/*" hidden @change="uploadReference" /><el-button text :icon="IconLayoutGrid" :disabled="busy" @mousedown.prevent @click="speechInput?.insertText('@')">画布参考</el-button><el-button text :icon="IconBooks" :disabled="busy || !speechInput?.libraryAvailable" @mousedown.prevent @click="speechInput?.openLibrary()">预设提示词</el-button><el-button class="expandPrompt" text :icon="IconMaximize" title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click="speechInput?.expand()" /></div>
         <referenceItem v-if="refList.length" v-model="refList" @preview="setReferencePreview" @remove="removeReference" />
         <div v-if="dramaMode" class="speechFields nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop>
           <div v-if="dramaMode === 'design'" class="speechField">
@@ -63,17 +63,18 @@
             </el-dropdown>
           </div>
         </div>
-        <promptInput ref="speechInput" v-model="data.promptModel" v-model:text="data.prompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" :ariaLabel="dramaMode ? dramaMode === 'design' ? '试音台词' : '台词内容' : '生成提示词'" :placeholder="dramaMode ? '输入实际要说出的台词，可插入局部演绎标签' : '输入实际要朗读的文本，输入 @ 引用素材'" libraryKind="audio" :libraryLabel="node.data.label || '音频生成台词'" expandable hideControls />
+        <promptInput ref="speechInput" v-model="data.promptModel" v-model:text="data.prompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" :ariaLabel="dramaMode ? dramaMode === 'design' ? '试音台词' : '台词内容' : '生成提示词'" :placeholder="purpose === 'music' ? '描述音乐风格、乐器与节奏' : dramaMode ? '输入实际要说出的台词，可插入局部演绎标签' : '输入实际要朗读的文本，输入 @ 引用素材'" libraryKind="audio" :libraryLabel="node.data.label || '音频生成台词'" expandable hideControls />
         <div class="promptMeta">总字数 {{ Array.from(data.prompt).length }}</div>
         <div class="promptFooter">
           <modelSelect
-            :empty="!models.length"
+            media
+            :empty="!modelGroups.length"
             :modelValue="selectedModel ? data.model : ''"
             class="modelSelect"
             filterable
             :loading="modelsLoading"
             :disabled="busy"
-            placeholder="选择模型"
+            :placeholder="data.model && !modelsLoading ? '模型不可用' : '选择模型'"
             aria-label="音频生成模型"
             noDataText="请先在设置中添加音频模型"
             placement="top-start"
@@ -87,7 +88,8 @@
               </el-option>
             </el-option-group>
           </modelSelect>
-          <generationSettings v-model:language="data.language" v-model:sampleRate="data.sampleRate" v-model:format="data.format" v-model:other="data.other" :model="selectedModel" :promptFields="promptFields" :disabled="busy || !selectedModel" />
+          <span v-if="selectedModel?.audioOutput === 'automatic'" class="autoFormat">自动格式</span>
+          <generationSettings v-else v-model:language="data.language" v-model:sampleRate="data.sampleRate" v-model:format="data.format" v-model:other="data.other" :model="selectedModel" :promptFields="promptFields" :disabled="busy || !selectedModel" />
           <div class="generationActions">
             <mediaPrice v-if="generationInput" :quote="mediaQuote" />
             <el-button
@@ -158,7 +160,7 @@ defineOptions({
 const { id, node, nodeProps, nodeEvent, outputs, files, ai, updateNodeInternals } = useNode({ label: "音频生成", onModelsChanged: () => void refreshProviderModels() });
 const audioPadding = useAudioPadding();
 type PromptModel = NonNullable<InstanceType<typeof promptInput>["$props"]["modelValue"]>;
-type AudioPurpose = "speech" | "design";
+type AudioPurpose = "speech" | "design" | "music";
 type AudioWorkspace = { prompt: string; promptModel: PromptModel; model: string; language: string; sampleRate: number; format: string; other: Record<string, unknown>; voice: string };
 const data = computed(() => node.data as AudioWorkspace & { purpose: AudioPurpose; purposeDrafts?: Partial<Record<AudioPurpose, AudioWorkspace>> });
 data.value.prompt ??= "";
@@ -200,7 +202,9 @@ const selectedModel = useNodeModelSelection(models, computed({ get: () => data.v
 const dramaMode = computed(() => selectedModel.value?.providerId === "localEngines"
   ? selectedModel.value.modelId === "drama3Design" ? "design" : selectedModel.value.modelId === "drama3Clone" ? "clone" : undefined
   : undefined);
-function modelPurpose(model: NodeMediaModel): AudioPurpose { return model.providerId === "localEngines" && model.modelId === "drama3Design" ? "design" : "speech"; }
+function modelPurpose(model: NodeMediaModel): AudioPurpose { return model.providerId === "localEngines" && model.modelId === "drama3Design" ? "design" : model.audioPurpose ?? "speech"; }
+const musicAvailable = computed(() => purpose.value === "music" || models.value.some(model => modelPurpose(model) === "music"));
+const libtv = computed(() => selectedModel.value?.providerId === "libtv");
 const designAvailable = computed(() => purpose.value === "design" || models.value.some(model => modelPurpose(model) === "design"));
 const languageLabel = computed(() => languageOptions.find(item => item.value === data.value.language)?.label ?? data.value.language);
 const voiceLabel = computed(() => selectedModel.value?.voices?.find(item => item.voice === data.value.voice)?.title || (data.value.voice ? "音色暂不可用" : referenceMentions.value.find(item => item.dataType === "AUDIO")?.label || "自动"));
@@ -253,10 +257,10 @@ const generationInput = computed<Omit<NodeAudioRequest, "directory"> | undefined
   return {
     ...getNodeModelIdentity(choice),
     prompt: generationPrompt.value,
-    language: data.value.language,
-    sampleRate: data.value.sampleRate,
+    language: purpose.value === "music" ? undefined : data.value.language,
+    sampleRate: choice.audioOutput === "automatic" ? undefined : data.value.sampleRate,
     minimumAudioDuration: audioPadding.minimumDuration.value,
-    format: data.value.format,
+    format: choice.audioOutput === "automatic" ? undefined : data.value.format,
     voice: data.value.voice || undefined,
     other: Object.keys(data.value.other).length ? { ...data.value.other } : undefined,
     outputDirectory: `assets/${id}`,
@@ -363,9 +367,10 @@ async function startGeneration() {
   if (!input) throw new Error("请先选择音频模型");
   if (data.value.voice && !selectedModel.value?.voices?.some(voice => voice.voice === data.value.voice)) throw new Error("所选模型音色已不可用，请重新选择音色");
   if (data.value.voice && mediaReferenceCount.value) throw new Error("模型音色与参考素材不能同时使用，请选择一种音色来源");
+  if (libtv.value && mediaReferenceCount.value) throw new Error("当前 LibTV 音频模型仅支持文本输入");
   if (purpose.value === "design" && mediaReferenceCount.value) throw new Error("音色设计不使用参考素材，请先移除已连接的图片或音频参考");
   if (!generationPrompt.value) throw new Error("请输入生成提示词或待朗读文本");
-  if (input.minimumAudioDuration && data.value.format === "pcm") throw new Error("自动补静音请使用 WAV 等封装格式，或先关闭补静音再生成裸 PCM");
+  if (input.minimumAudioDuration && input.format === "pcm") throw new Error("自动补静音请使用 WAV 等封装格式，或先关闭补静音再生成裸 PCM");
   if (!referencesAllowed(refList.value)) throw new Error("图片和音频不能同时引用，且合计最多引用一个；文本数量不限");
   if (refList.value.some(item => item.value === undefined)) throw new Error("引用节点暂无内容，请先补充引用内容");
   if (!languageOptions.some(item => item.value === data.value.language) || !sampleRateOptions.includes(data.value.sampleRate) || !formatOptions.includes(data.value.format)) throw new Error("请重新选择有效的语种、采样率和输出格式");
@@ -557,6 +562,7 @@ nodeTools.register({
 }
 .audioCreation {
   display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; align-items: start;
+  .autoFormat { font-size: 12px; color: var(--el-text-color-secondary); }
   .purposeTabs { display: grid; gap: 4px; padding: 8px 6px; border: 1px solid var(--el-border-color-lighter); border-radius: 22px; background: var(--el-bg-color-overlay);
     button { display: flex; align-items: center; gap: 6px; width: 100%; height: 38px; padding: 0 10px; border: 0; border-radius: 18px; background: transparent; color: var(--el-text-color-secondary); font: inherit; font-size: 12px; cursor: pointer;
       &.selected { background: var(--el-fill-color-darker); color: var(--el-text-color-primary); }

@@ -484,8 +484,10 @@ const mentionSource: MentionCanvasSource = {
   },
 };
 
-defineExpose({ insertCanvasAsset: (path: string) => activeInstance.value?.insertCanvasAsset(path), getNodeItems: () => activeInstance.value?.getNodeItems() ?? [], getAvailableNodes: () => activeInstance.value?.getAvailableNodes() ?? [], focusNode: (id: string) => activeInstance.value?.focusNode(id), addNodeType: (type: string) => activeInstance.value?.addNodeType(type), renameCanvas: (id: string, name: string) => controller()?.renameCanvas(id, name), removeCanvas, openedCanvases, processing, getSession, activateCanvas, closeCanvas, addCanvas, getCanvases: () => controller()?.getCanvases() ?? Promise.resolve([]), canvasId, canvasIds, canvasReady, canvasListReady, assetsVisible, getCanvasContext, resolveCanvasContext, readDocumentNode, readDocumentNodes, focusDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, resolveDocumentNodeFile, performFileAction, flushSave, cancelSave,
+defineExpose({ insertPlazaFile: (file: File, canvasId: string) => activeInstance.value?.insertPlazaFile(file, canvasId), insertCanvasAsset: (path: string) => activeInstance.value?.insertCanvasAsset(path), getNodeItems: () => activeInstance.value?.getNodeItems() ?? [], getAvailableNodes: () => activeInstance.value?.getAvailableNodes() ?? [], focusNode: (id: string) => activeInstance.value?.focusNode(id), addNodeType: (type: string) => activeInstance.value?.addNodeType(type), renameCanvas: (id: string, name: string) => controller()?.renameCanvas(id, name), removeCanvas, openedCanvases, processing, getSession, activateCanvas, closeCanvas, addCanvas, getCanvases: () => controller()?.getCanvases() ?? Promise.resolve([]), canvasId, canvasIds, canvasReady, canvasListReady, assetsVisible, getCanvasContext, resolveCanvasContext, readDocumentNode, readDocumentNodes, focusDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, resolveDocumentNodeFile, performFileAction, flushSave, cancelSave,
   addNodeAtPointer: () => activeInstance.value?.addNodeAtPointer(),
+  readDocumentCanvases,
+  insertShelfFiles: (files: File[], id: string) => activeInstance.value?.insertShelfFiles(files, id),
   openNodeSearch: () => activeInstance.value?.openNodeSearch(),
   mentionSource,
   get saveBusy() { return fileActionBusy || [...instances.values()].some(panel => panel.saveBusy); },

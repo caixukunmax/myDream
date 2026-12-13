@@ -1,7 +1,12 @@
 <template>
   <header class="desktopProjectBar" :class="{ windowChrome }">
     <span class="brand">myDream</span>
-    <button class="homeTab" :class="{ active: homeActive }" type="button" title="首页" aria-label="首页" :aria-current="homeActive ? 'page' : undefined" :disabled="busy" @click="goHome"><icon-home :size="17" /></button>
+    <button class="homeTab" :class="{ active: homeActive }" type="button" title="首页" aria-label="首页" :aria-current="homeActive ? 'page' : undefined" :disabled="busy" @click="goHome">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
+        <path d="M2.5 9.5q0-1.7 1.3-2.9l4-3.5a3.3 3.3 0 0 1 4.4 0l4 3.5q1.3 1.2 1.3 2.9v5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3zM6.5 14h7" />
+      </svg>
+    </button>
+    <span class="tabDivider" aria-hidden="true" />
     <nav class="projectTabs" aria-label="已打开项目">
       <el-dropdown v-for="item in workspaceStore.openedProjects" :key="item.directory" trigger="contextmenu" placement="bottom-start" :showArrow="false" :disabled="busy" popperClass="desktopTabMenu" @command="command => projectCommand(String(command), item)">
         <div class="projectTab" :class="{ active: !homeActive && item.directory === workspaceStore.project?.directory }" @contextmenu.prevent>
@@ -103,9 +108,10 @@ function projectCommand(command: string, project: Project) {
 <style scoped lang="scss">
 .desktopProjectBar { display: flex; align-items: center; gap: 4px; height: 40px; min-height: 40px; box-sizing: border-box; padding: 0 8px; background: var(--el-bg-color); border-bottom: 1px solid var(--el-border-color-lighter); color: var(--el-text-color-regular); user-select: none;
   button { display: inline-flex; align-items: center; justify-content: center; color: inherit; background: transparent; border: 0; font: inherit; cursor: pointer; &:hover { background: var(--el-fill-color); } &:disabled { opacity: .5; cursor: wait; } &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: -2px; } }
-  .brand { font-size: 12px; font-weight: 650; padding-inline: 4px 8px; flex-shrink: 0; }
+  .brand { color: var(--el-text-color-primary); font-size: 12px; font-weight: 650; padding-inline: 4px 8px; flex-shrink: 0; }
   .homeTab, .newTab { width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px; &.active { background: var(--el-fill-color); color: var(--el-text-color-primary); } }
-  .homeTab { margin-inline-end: 6px; }
+  .homeTab { color: var(--el-text-color-primary); }
+  .tabDivider { flex: 0 0 1px; height: 14px; margin-inline: 8px; background: var(--el-border-color-lighter); }
   .projectTabs { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: thin; .projectTab { display: flex; align-items: center; flex-shrink: 0; border-radius: 6px; overflow: hidden; &.active { background: var(--el-fill-color); color: var(--el-text-color-primary); } .projectSelect { gap: 6px; height: 28px; padding: 0 8px; max-width: 200px; font-size: 12px; span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } } .closeTab { width: 20px; height: 22px; margin-inline-end: 3px; border-radius: 4px; } } }
   .switchStatus { margin-inline-start: auto; flex-shrink: 0; color: var(--el-text-color-secondary); font-size: 11px; }
   &.windowChrome { padding-inline-end: 0; -webkit-app-region: drag; app-region: drag; --electrobun-app-region: drag;

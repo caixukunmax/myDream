@@ -13,6 +13,7 @@ import conf from "@/utils/conf";
 import { generateMedia, isMediaNotSubmitted, type MediaGenerationCheckpoint } from "@/utils/media/generation";
 import { lockWorkspaceFiles, resolveWorkspacePath } from "@/utils/workspace/files";
 import { modelGateway } from "@/utils/multiTenant/gateway";
+import { mediaProviderEnabled } from "@/utils/media/provider";
 import { readPriceReference } from "@/utils/media/priceReference";
 
 const maxRecordSize = 16 * 1024 * 1024;
@@ -496,6 +497,7 @@ export async function start(cwd: string, taskId: string, mediaType: "image" | "v
       await reconcileCharge(current);
       return snapshot(current, owner);
     }
+    if (!modelGateway.enabled() && !mediaProviderEnabled(parsed.providerId)) invalid("该媒体渠道已停用，请在设置中启用或重新选择模型", 400);
     if (activeCount >= 1000) invalid("生成任务过多，请稍后重试", 429);
     const modelRouteCipher = modelGateway.enabled()
       ? await modelGateway.capture(mediaType, parsed.providerId, parsed.modelId, parsed) : undefined;
@@ -528,7 +530,7 @@ export async function start(cwd: string, taskId: string, mediaType: "image" | "v
 }
 
 // 任务页只读磁盘和内存摘要，不调用 status：status 会恢复上次的任务。
-export async function list(cwd: string, offset: number, limit: number): Promise<MediaTaskPage> {
+export async function list(cwd: string, offset: number, limit: number, includeHistory = false): Promise<MediaTaskPage> {
   cwd = await realpath(cwd);
   const directory = dirname(taskPath(cwd, "00000000-0000-4000-8000-000000000000"));
   if (!await privateDirectory(directory, false)) return { items: [], total: 0, offset, limit, unreadable: 0 };
@@ -544,9 +546,17 @@ export async function list(cwd: string, offset: number, limit: number): Promise<
       const record = cached?.record ?? recordSchema.parse(JSON.parse((await readPrivateFile(key, maxRecordSize)).toString("utf8")));
       if (identity(record.cwd) !== identity(cwd) || basename(taskPath(cwd, record.taskId)) !== entry.name || record.ownerUserId) { unreadable++; continue; }
       const { taskId, state, createdAt, updatedAt, nodeId, canvasPath, mediaType, request, result } = record;
+      // 仅返回预览所需字段，排除供应商凭据、检查点与自定义请求内容。
+      const media = includeHistory && state === "succeeded" && result?.data ? {
+        files: result.data.map(({ path, mimeType }) => ({ path, mimeType })),
+        prompt: request?.prompt,
+        parameters: request ? Object.entries(request).flatMap(([key, value]) =>
+          ["ratio", "size", "resolution", "duration", "language", "format", "sampleRate"].includes(key) && (typeof value === "string" || typeof value === "number")
+            ? [String(value) + (key === "duration" ? "s" : key === "sampleRate" ? "Hz" : "")] : []) : [],
+      } : undefined;
       items.push({ taskId, state, active: cached?.active ?? false, createdAt, updatedAt, nodeId, canvasPath, mediaType,
         modelId: request?.modelId, providerId: request?.providerId, message: state === "failed" || state === "interrupted" ? result?.message : undefined,
-        resultCount: result?.data?.length ?? 0 });
+        resultCount: result?.data?.length ?? 0, media });
     } catch { unreadable++; }
   }
   return { items, total: ordered.length, offset, limit, unreadable };

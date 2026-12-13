@@ -1,0 +1,19 @@
+myDream 影视指导预览
+
+rhythm01.mp4 – rhythm09.mp4
+Tears of Steel (2012), directed by Ian Hubert
+(CC) Blender Foundation | mango.blender.org
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+https://mango.blender.org/sharing/
+https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov
+
+Silent excerpts re-edited for myDream. Cropped, resized and re-encoded.
+Selected clips include speed changes, frame interpolation and motion trails.
+No original audio or music is included.
+
+风格、配色、构图与相机预览图由 AI 生成，仅供视觉参考。
+
+用户提供的影视风格视频
+styleXianxia.mp4　古偶仙侠风
+styleWuxia.mp4　武侠江湖风

@@ -1,0 +1,512 @@
+{
+  "date": "2026-12-12",
+  "source": "LibTV Desktop · Windows · 画布内",
+  "localImagesOnly": true,
+  "window": [
+    1442,
+    901
+  ],
+  "canvasZoom": 1,
+  "sidebarObservedWidths": [
+    320,
+    420
+  ],
+  "approximatePixels": {
+    "modal": [
+      121,
+      84,
+      1200,
+      780
+    ],
+    "navigationWidth": 180,
+    "detailWidth": 320,
+    "cardWidthSidebar": [
+      141,
+      191
+    ],
+    "gridGap": 16,
+    "historyGap": 12
+  },
+  "frames": [
+    {
+      "id": "plazaSidebar",
+      "title": "浮层 · 我的角色",
+      "note": "未固定。左侧亮青图标，创建角色占首格，画布保持原位。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "plazaSidebar.jpg"
+    },
+    {
+      "id": "roleSwitch",
+      "title": "切到官方角色",
+      "note": "先有角色名与暗色底板，封面仍在加载。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "roleSwitch.jpg"
+    },
+    {
+      "id": "officialRoles",
+      "title": "封面异常",
+      "note": "本次角色图未能显示。仅以卡片比例和名称为参考。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "officialRoles.jpg"
+    },
+    {
+      "id": "roleSearch",
+      "title": "浮层收起",
+      "note": "一次点击搜索区域后浮层已消失，触发原因未确定。固定后再次测试。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "roleSearch.jpg"
+    },
+    {
+      "id": "roleSearchPinned",
+      "title": "固定 · 搜索",
+      "note": "画布内容平移 320 px，搜索框接替第二行分类和操作。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "roleSearchPinned.jpg"
+    },
+    {
+      "id": "roleFiltered",
+      "title": "实时过滤",
+      "note": "输入「姜饼」后只余一张卡，未按回车。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "roleFiltered.jpg"
+    },
+    {
+      "id": "roleExpanded",
+      "title": "角色大窗",
+      "note": "五列，悬停显示选择、编辑和查看角色资产。当前封面加载异常。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "roleExpanded.jpg"
+    },
+    {
+      "id": "roleFilter",
+      "title": "年龄段",
+      "note": "儿童至老年五档，右侧为方框。未提交筛选。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "roleFilter.jpg"
+    },
+    {
+      "id": "roleDetails",
+      "title": "角色详情",
+      "note": "左侧分类仍能切换。右侧四个图位、音色、名称和底部操作。",
+      "group": "侧栏与角色",
+      "library": "素材广场",
+      "file": "roleDetails.jpg"
+    },
+    {
+      "id": "styleExpanded",
+      "title": "我的风格",
+      "note": "六列竖封面，收藏、适配模型、标题和作者分层呈现。",
+      "group": "风格",
+      "library": "素材广场",
+      "file": "styleExpanded.jpg"
+    },
+    {
+      "id": "filmStyles",
+      "title": "影视 · 画廊",
+      "note": "主卡像曲面屏，左右留出相邻预览。画面会变化。",
+      "group": "风格",
+      "library": "素材广场",
+      "file": "filmStyles.jpg"
+    },
+    {
+      "id": "filmViewMenu",
+      "title": "视图菜单",
+      "note": "右上角切换画廊与宫格，勾选标明当前视图。",
+      "group": "风格",
+      "library": "素材广场",
+      "file": "filmViewMenu.jpg"
+    },
+    {
+      "id": "filmGrid",
+      "title": "影视 · 宫格",
+      "note": "四列横卡，悬停出现查看风格、星标、更多。",
+      "group": "风格",
+      "library": "素材广场",
+      "file": "filmGrid.jpg"
+    },
+    {
+      "id": "filmDetails",
+      "title": "风格详情",
+      "note": "左侧宽幅预览，右侧描述与作者等信息，底部收藏和添加到画布。",
+      "group": "风格",
+      "library": "素材广场",
+      "file": "filmDetails.jpg"
+    },
+    {
+      "id": "paletteSidebar",
+      "title": "配色 · 320 px",
+      "note": "约 141 × 79 的双列横卡，底边五段色带，名称在外。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "paletteSidebar.jpg"
+    },
+    {
+      "id": "paletteResize",
+      "title": "固定 · 指针移出",
+      "note": "指针在画布上，固定侧栏保持可见，靠外拖动未命中手柄。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "paletteResize.jpg"
+    },
+    {
+      "id": "paletteWide",
+      "title": "配色 · 420 px",
+      "note": "从内侧拖宽后仍为双列，卡宽约 191，七个标签全部露出。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "paletteWide.jpg"
+    },
+    {
+      "id": "paletteExpanded",
+      "title": "官方配色",
+      "note": "四列卡片，五色带贴底，右上角创建配色。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "paletteExpanded.jpg"
+    },
+    {
+      "id": "paletteSelection",
+      "title": "选择第一张",
+      "note": "白色轮廓，底部渐变托盘出现预览、取消和添加到画布。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "paletteSelection.jpg"
+    },
+    {
+      "id": "paletteMulti",
+      "title": "改选第二张",
+      "note": "普通单击后选中框和托盘均换到第二张，未累加。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "paletteMulti.jpg"
+    },
+    {
+      "id": "paletteMenu",
+      "title": "更多操作",
+      "note": "添加到画布、编辑配色、收藏。Esc 关闭菜单后保留选择。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "paletteMenu.jpg"
+    },
+    {
+      "id": "afterPaletteCancel",
+      "title": "取消后",
+      "note": "点托盘取消回到画布。再开广场仍是固定配色侧栏。",
+      "group": "配色",
+      "library": "素材广场",
+      "file": "afterPaletteCancel.jpg"
+    },
+    {
+      "id": "composition",
+      "title": "构图 · 过渡帧",
+      "note": "展开过程中背景仍透出，边框略向内。尺寸以稳定帧为准。",
+      "group": "构图、节奏与特效",
+      "library": "素材广场",
+      "file": "composition.jpg"
+    },
+    {
+      "id": "compositionReady",
+      "title": "构图 · 稳定帧",
+      "note": "四列横图，构图线叠在示例上，名称在下。",
+      "group": "构图、节奏与特效",
+      "library": "素材广场",
+      "file": "compositionReady.jpg"
+    },
+    {
+      "id": "rhythm",
+      "title": "节奏 · 初始",
+      "note": "中心 16∶9 主卡，进度条在画面下沿，左右圆形切换键。",
+      "group": "构图、节奏与特效",
+      "library": "素材广场",
+      "file": "rhythm.jpg"
+    },
+    {
+      "id": "rhythmNext",
+      "title": "节奏 · 下一项",
+      "note": "点击右箭头后主卡切换，两侧缩小，底部出现查看和添加。",
+      "group": "构图、节奏与特效",
+      "library": "素材广场",
+      "file": "rhythmNext.jpg"
+    },
+    {
+      "id": "effects",
+      "title": "特效 · 加载",
+      "note": "方形占位先出现，维持六列。",
+      "group": "构图、节奏与特效",
+      "library": "素材广场",
+      "file": "effects.jpg"
+    },
+    {
+      "id": "effectsReady",
+      "title": "特效 · 完成",
+      "note": "方形预览右上角立方体角标，下方标题和作者。",
+      "group": "构图、节奏与特效",
+      "library": "素材广场",
+      "file": "effectsReady.jpg"
+    },
+    {
+      "id": "promptSidebar",
+      "title": "提示词 · 侧栏",
+      "note": "收起后分类条自动移到右端，保留官方提示词，双列正文卡。",
+      "group": "提示词",
+      "library": "素材广场",
+      "file": "promptSidebar.jpg"
+    },
+    {
+      "id": "officialPrompts",
+      "title": "官方提示词",
+      "note": "六列文字预览，下沿渐隐，预设名在卡外。",
+      "group": "提示词",
+      "library": "素材广场",
+      "file": "officialPrompts.jpg"
+    },
+    {
+      "id": "promptExpanded",
+      "title": "我的提示词",
+      "note": "个人卡带作者，右上角可创建提示词预设。",
+      "group": "提示词",
+      "library": "素材广场",
+      "file": "promptExpanded.jpg"
+    },
+    {
+      "id": "assetSidebar",
+      "title": "本地 · 侧栏",
+      "note": "四个来源并排。搜索、连接、视图、展开在第二行，计数贴底。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "assetSidebar.jpg"
+    },
+    {
+      "id": "assetSort",
+      "title": "视图菜单",
+      "note": "文件类型、排序、评级、视图和批量操作集中在一个菜单。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "assetSort.jpg"
+    },
+    {
+      "id": "assetSortOptions",
+      "title": "排序子菜单",
+      "note": "时间正倒序、名称正倒序，当前时间倒序。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "assetSortOptions.jpg"
+    },
+    {
+      "id": "assetRatings",
+      "title": "评级子菜单",
+      "note": "所有评级与一至五星，勾选标注当前项。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "assetRatings.jpg"
+    },
+    {
+      "id": "assetList",
+      "title": "本地 · 列表",
+      "note": "单行文件夹图标与名称，沿用上方工具条。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "assetList.jpg"
+    },
+    {
+      "id": "assetExpanded",
+      "title": "本地 · 大窗列表",
+      "note": "展开后仍是列表，悬停整行变亮，最右出现三点。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "assetExpanded.jpg"
+    },
+    {
+      "id": "folderMenu",
+      "title": "目录操作",
+      "note": "区分移除与删除，移动、重命名等项呈灰色。未执行。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "folderMenu.jpg"
+    },
+    {
+      "id": "localGrid",
+      "title": "本地 · 大窗宫格",
+      "note": "约 132 px 方形文件夹卡，名称在下方，计数不含文件夹。",
+      "group": "本地资产",
+      "library": "资产库",
+      "file": "localGrid.jpg"
+    },
+    {
+      "id": "historySidebar",
+      "title": "历史 · 侧栏",
+      "note": "按日分组，两列方卡，左上来源标记，左下媒体时长。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historySidebar.jpg"
+    },
+    {
+      "id": "historySidebarMenu",
+      "title": "历史 · 窄栏筛选",
+      "note": "类型、排序、评级及宫格和列表。此处未见本地目录的批量入口。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historySidebarMenu.jpg"
+    },
+    {
+      "id": "historyList",
+      "title": "历史 · 窄栏列表",
+      "note": "复选框、缩略图和媒体类型横排，仍按日分组。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyList.jpg"
+    },
+    {
+      "id": "historyExpanded",
+      "title": "历史 · 全部项目",
+      "note": "项目范围在上，下一行类型和数量，内容按日期分组。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyExpanded.jpg"
+    },
+    {
+      "id": "historyView",
+      "title": "历史 · 大窗视图",
+      "note": "连续密度滑杆、排序和评级。未改动滑杆。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyView.jpg"
+    },
+    {
+      "id": "historyEmpty",
+      "title": "历史 · 本项目",
+      "note": "保留四个零计数标签，中间显示暂无历史记录。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyEmpty.jpg"
+    },
+    {
+      "id": "historySelected",
+      "title": "单项勾选",
+      "note": "日期框与总框半选，底部左侧统计，右侧操作组。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historySelected.jpg"
+    },
+    {
+      "id": "historyDay",
+      "title": "整日勾选",
+      "note": "点日期复选框后同日两张同时选中，其他日保留未选。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyDay.jpg"
+    },
+    {
+      "id": "historyImage",
+      "title": "图片详情",
+      "note": "原比例图片，上下模糊铺底。右侧生成信息和底部两排操作。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyImage.jpg"
+    },
+    {
+      "id": "historyVideo",
+      "title": "视频详情",
+      "note": "跨日期点下一项进入视频，黑色播放器底部有时间轴和倍速。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyVideo.jpg"
+    },
+    {
+      "id": "historyAudio",
+      "title": "音频详情",
+      "note": "居中波形符号与原生播放条，右侧另有参考区。",
+      "group": "生成历史",
+      "library": "资产库",
+      "file": "historyAudio.jpg"
+    },
+    {
+      "id": "savedSidebar",
+      "title": "保存 · 侧栏",
+      "note": "个人资产下拉、搜索、加号、筛选及展开。空态带上传资产。",
+      "group": "我保存的",
+      "library": "资产库",
+      "file": "savedSidebar.jpg"
+    },
+    {
+      "id": "savedScope",
+      "title": "来源下拉",
+      "note": "个人资产、可灵主体库、Seedance 合规资产库。",
+      "group": "我保存的",
+      "library": "资产库",
+      "file": "savedScope.jpg"
+    },
+    {
+      "id": "savedCreate",
+      "title": "加号菜单",
+      "note": "新建文件夹、上传资产。没有执行任一操作。",
+      "group": "我保存的",
+      "library": "资产库",
+      "file": "savedCreate.jpg"
+    },
+    {
+      "id": "savedExpanded",
+      "title": "个人资产",
+      "note": "来源改横排，下方为分类、新建标签、搜索和新建。",
+      "group": "我保存的",
+      "library": "资产库",
+      "file": "savedExpanded.jpg"
+    },
+    {
+      "id": "subjectLibrary",
+      "title": "可灵主体库",
+      "note": "人物、场景、道具、特效、其他。空态操作为创建主体。",
+      "group": "我保存的",
+      "library": "资产库",
+      "file": "subjectLibrary.jpg"
+    },
+    {
+      "id": "complianceLibrary",
+      "title": "合规库 · 加载",
+      "note": "主区上方出现等待动画，保留左侧导航。",
+      "group": "我保存的",
+      "library": "资产库",
+      "file": "complianceLibrary.jpg"
+    },
+    {
+      "id": "complianceReady",
+      "title": "合规库 · 分类",
+      "note": "图片、视频、音频、真人人像。当前图片页显示上传图片。",
+      "group": "我保存的",
+      "library": "资产库",
+      "file": "complianceReady.jpg"
+    },
+    {
+      "id": "uploadSidebar",
+      "title": "上传 · 侧栏",
+      "note": "按日期分组，视频有时长，未见生成来源角标。",
+      "group": "我上传的",
+      "library": "资产库",
+      "file": "uploadSidebar.jpg"
+    },
+    {
+      "id": "uploadExpanded",
+      "title": "上传 · 载入",
+      "note": "本次大窗平铺两张卡，第二张尚未加载，暂未显示日期标题。",
+      "group": "我上传的",
+      "library": "资产库",
+      "file": "uploadExpanded.jpg"
+    },
+    {
+      "id": "uploadReady",
+      "title": "上传 · 悬停",
+      "note": "左上复选框，底部出现添加、导出、删除。只观察，未执行。",
+      "group": "我上传的",
+      "library": "资产库",
+      "file": "uploadReady.jpg"
+    }
+  ]
+}

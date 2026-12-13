@@ -1,4 +1,5 @@
 import axios from "axios";
+import { appProduct } from "@toonflow/server/product";
 import { ElMessage } from "element-plus";
 import type { useVueFlow } from "@vue-flow/core";
 import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
@@ -93,13 +94,13 @@ export async function importCanvasSource(path: string, droppedFiles: File[], pos
       const { data, headers } = await axios.get<ArrayBuffer>("/api/assets/read", { params: { path }, responseType: "arraybuffer", signal });
       droppedFiles = [new File([data], path.split("/").pop()!, { type: String(headers["content-type"] || "") })];
     }
-    await importCanvasFiles(droppedFiles, position, context);
+    await importCanvasFiles(droppedFiles, position, context, !path);
   } catch (error) {
     if (!signal.aborted) showError(error);
   }
 }
 
-export async function importCanvasFiles(droppedFiles: File[], position: { x: number; y: number }, context: CanvasFileContext) {
+export async function importCanvasFiles(droppedFiles: File[], position: { x: number; y: number }, context: CanvasFileContext, recordUpload = true) {
   const { signal, flow, availableNodes } = context;
   const files = useWorkspaceFiles(context.directory);
   const importedIds: string[] = [];
@@ -121,7 +122,8 @@ export async function importCanvasFiles(droppedFiles: File[], position: { x: num
       }
       signal.throwIfAborted();
       flow.addNodes({ id, type, position: { x: position.x + index * 32, y: position.y + index * 32 },
-        data: kind === "text" ? { label: file.name, textSnapshot } : { label: file.name, outputs: { [kind]: output } } });
+        data: kind === "text" ? { label: file.name, textSnapshot } : { label: file.name, outputs: { [kind]: output },
+          ...(appProduct.localOnly && recordUpload ? { assetUpload: { at: Date.now(), path: copiedPath, name: file.name } } : {}) } });
       importedIds.push(id);
     } catch (error) {
       if (copiedPath) await files.remove(copiedPath).catch(showError);

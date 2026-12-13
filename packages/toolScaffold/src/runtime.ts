@@ -84,6 +84,8 @@ export interface CanvasContext extends CanvasInfo {
 }
 
 export interface MediaModel {
+  audioPurpose?: "music" | "speech";
+  audioOutput?: "selectable" | "automatic";
   rules?: Rule[];
   associationSkills?: string;
   promptProfile?: string;

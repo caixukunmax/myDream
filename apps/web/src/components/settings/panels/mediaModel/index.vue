@@ -1,13 +1,34 @@
 <template>
   <div class="providerList">
     <div class="itemList">
-      <el-card v-if="!publicWeb" class="providerItem" shadow="never">
-        <div class="providerHeader"><div class="providerInfo"><el-text class="providerName" tag="strong">本地引擎</el-text><el-text size="small" type="info">ComfyUI · Drama3 Studio</el-text></div><localEngineControls /></div>
+      <div v-if="!publicWeb" class="channelSummary">
+        <strong>模型渠道</strong>
+        <el-text type="info" size="small">停用后保留配置和节点选择，已提交的任务仍可复查。</el-text>
+      </div>
+      <el-card v-for="item in nativeProviders" :key="item.id" class="providerItem" shadow="never">
+        <div class="providerHeader">
+          <div class="providerMark"><component :is="channelIcons[item.id]" :size="21" /></div>
+          <div class="providerInfo">
+            <el-text class="providerName" tag="strong">{{ item.label }}</el-text>
+            <el-text size="small" type="info">{{ summary(item) }}</el-text>
+          </div>
+          <localEngineControls v-if="item.id === 'localEngines'" />
+          <el-button v-else-if="item.id === 'xiaoyunque'" size="small" @click="$emit('openXyq')">配置与同步</el-button>
+          <el-button v-else size="small" :aria-expanded="expanded === item.id" @click="expanded = expanded === item.id ? '' : item.id">{{ expanded === item.id ? '收起配置' : '配置与同步' }}</el-button>
+          <el-switch :modelValue="enabled(item.id)" :aria-label="'启用' + item.label" :loading="changing === item.id" :disabled="busy" @change="toggle(item.id)" />
+        </div>
+        <el-alert v-if="item.loadError" :title="item.loadError" type="error" :closable="false" />
+        <libtvSettings v-if="item.id === 'libtv'" v-show="expanded === item.id" />
+        <libtvMcpSettings v-if="item.id === 'libtvMcp' && expanded === item.id" />
+        <details v-if="item.models.length" class="channelModels">
+          <summary>查看 {{ item.models.length }} 个模型</summary>
+          <div v-for="group in groups(item)" :key="group.type" class="modelRow">
+            <strong>{{ group.label }}</strong>
+            <div><el-tag v-for="model in group.models" :key="model.id" :title="model.id" type="info" size="small" effect="plain">{{ model.label }}</el-tag></div>
+          </div>
+        </details>
       </el-card>
-      <el-card v-if="!publicWeb" class="providerItem" shadow="never">
-        <div class="providerHeader"><div class="providerInfo"><el-text class="providerName" tag="strong">小云雀</el-text><el-text size="small" type="info">官方图片 · 视频模型</el-text></div><el-button size="small" @click="$emit('openXyq')">配置 Key</el-button></div>
-      </el-card>
-      <toonflowProviderCard scope="media" :provider="providers.find(item => item.id === 'toonflow')">
+      <toonflowProviderCard v-if="!appProduct.localOnly || providers.some(item => item.id === 'toonflow')" scope="media" :provider="providers.find(item => item.id === 'toonflow')">
         <template #actions><providerCostSettings providerId="toonflow" providerLabel="Toonflow" /></template>
       </toonflowProviderCard>
       <el-card v-for="item in visibleProviders" :key="item.fileName" class="providerItem" shadow="never">
@@ -21,6 +42,7 @@
             </div>
             <el-text class="providerId" size="small" type="info" :title="item.fileName">{{ item.fileName }}</el-text>
           </div>
+          <el-switch v-if="!publicWeb" :modelValue="enabled(item.id)" :aria-label="'启用' + item.label" :loading="changing === item.id" :disabled="busy" @change="toggle(item.id)" />
         </div>
         <el-alert v-if="item.loadError" :title="item.loadError" type="error" :closable="false" showIcon />
         <div class="providerFooter">
@@ -57,10 +79,13 @@ import { translate } from "@toonflow/i18n/vue";
 import axios from "axios";
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref, shallowRef, type Component } from "vue";
 import { ElMessage } from "element-plus";
-import { IconPlus, IconEdit, IconTrash, IconDownload, IconCode, IconArrowUp } from "@tabler/icons-vue";
+import { IconPlus, IconEdit, IconTrash, IconDownload, IconCode, IconArrowUp, IconCpu, IconFeather, IconMovie } from "@tabler/icons-vue";
 import type { MediaProvider } from "@toonflow/provider-web/types";
-import { saveSettings } from "@/stores/settings";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { saveSettings, settings } from "@/stores/settings";
+import { appProduct } from "@toonflow/server/product";
+import { invalidateNodeModels, subscribeNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import libtvSettings from "./libtvSettings.vue";
+import libtvMcpSettings from "./libtvMcpSettings.vue";
 import { getBuiltinSource, useBuiltinUpgrades } from "@/lib/builtinProviders";
 import { withTerminalConfirm } from "@/lib/pluginInstallConfirmation";
 import toonflowProviderCard from "../../toonflowProviderCard.vue";
@@ -74,7 +99,39 @@ const upgradeVersion = useBuiltinUpgrades("media");
 const mediaProviderDialog = shallowRef<Component>();
 const editProviderDialog = shallowRef<Component>();
 const providers = ref<MediaProvider[]>([]);
-const visibleProviders = computed(() => providers.value.filter(item => !["toonflow", "localEngines", "xiaoyunque"].includes(item.id)));
+const channelIcons: Record<string, Component> = { localEngines: IconCpu, xiaoyunque: IconFeather, libtv: IconMovie, libtvMcp: IconMovie };
+const nativeProviders = computed(() => publicWeb.value ? [] : providers.value.filter(item => Object.hasOwn(channelIcons, item.id)));
+const visibleProviders = computed(() => providers.value.filter(item => item.id !== "toonflow" && !Object.hasOwn(channelIcons, item.id)));
+const expanded = ref("");
+const changing = ref("");
+function groups(item: MediaProvider) {
+  return Object.entries({ image: "图片", video: "视频", audio: "音频" }).map(([type, label]) =>
+    ({ type, label, models: item.models.filter(model => model.type === type) })).filter(group => group.models.length);
+}
+function summary(item: MediaProvider) {
+  if (!enabled(item.id)) return "已停用";
+  if (item.id === "libtvMcp" && !item.models.length) return "同步视频模型时自动登录，首次生成时指定目标项目";
+  if (!item.models.length) return item.id === "localEngines" ? "ComfyUI · Drama3 Studio" : item.id === "xiaoyunque" ? "配置 Key 后同步图片、视频模型" : "同步图片、视频、音频模型";
+  return groups(item).map(group => group.label + " " + group.models.length).join(" · ");
+}
+function disabledIds(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
+}
+function enabled(id: string) { return !disabledIds(settings.value.disabledMediaProviders).includes(id); }
+async function toggle(id: string) {
+  if (busy.value) return;
+  changing.value = id;
+  const next = !enabled(id);
+  try {
+    await saveSettings(current => {
+      const ids = new Set(disabledIds(current.disabledMediaProviders));
+      if (next) ids.delete(id);
+      else ids.add(id);
+      return { disabledMediaProviders: [...ids] };
+    });
+  } catch { ElMessage.error("保存渠道状态失败，请重新打开设置后重试"); }
+  finally { changing.value = ""; }
+}
 const providerDialogVisible = ref(false);
 const editorVisible = ref(false);
 const editingProvider = ref<MediaProvider>();
@@ -82,19 +139,16 @@ const editingSourceProvider = ref<MediaProvider>();
 const deletingFile = ref("");
 const fetchingFile = ref("");
 const upgradingFile = ref("");
-const busy = computed(() => !!fetchingFile.value || !!deletingFile.value || !!upgradingFile.value);
+const busy = computed(() => !!changing.value || !!fetchingFile.value || !!deletingFile.value || !!upgradingFile.value);
 let loadRequest = 0;
 
-function refreshInstalled(event: WindowEventMap["toonflow:plugin-installed"]) {
-  if (event.detail.type === "provider") void loadProviders();
-}
+const unsubscribe = subscribeNodeModels(type => { if (type === "media" && !changing.value) void loadProviders(); });
 onMounted(() => {
   void loadProviders();
-  window.addEventListener("toonflow:plugin-installed", refreshInstalled);
 });
 onBeforeUnmount(() => {
   loadRequest++;
-  window.removeEventListener("toonflow:plugin-installed", refreshInstalled);
+  unsubscribe();
 });
 
 async function loadProviders() {
@@ -194,3 +248,16 @@ function saveProviderItem(provider: MediaProvider) {
 </script>
 
 <style lang="scss" scoped src="../../providerList.scss"></style>
+
+<style scoped lang="scss">
+.channelSummary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; }
+.providerMark { color: var(--el-text-color-regular); }
+.channelModels {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  summary { cursor: pointer; }
+  .modelRow { display: grid; grid-template-columns: 40px 1fr; margin-top: 10px; line-height: 20px; }
+  .modelRow > div { display: flex; flex-wrap: wrap; gap: 5px; }
+}
+</style>

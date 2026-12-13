@@ -20,6 +20,10 @@ import { localProviderSource } from "@/utils/localEngines/catalog";
 import { generateLocalMedia, resumeLocalMedia } from "@/utils/localEngines/media";
 import { xyqProviderSource } from "@/utils/xyq/catalog";
 import { generateXyqMedia, resumeXyqMedia } from "@/utils/xyq/media";
+import { libtvProviderSource } from "@/utils/libtv/catalog";
+import { videoProviderSource } from "@/utils/libtv/videoCatalog";
+import { generateVideo, resumeVideo } from "@/utils/libtv/video";
+import { generateLibTv, resumeLibTv } from "@/utils/libtv/media";
 
 type Expression = Extract<ReturnType<typeof parseExpression>, { type: "ParenthesizedExpression" }>["expression"];
 type ObjectExpression = Extract<Expression, { type: "ObjectExpression" }>;
@@ -35,6 +39,8 @@ export const mediaModelsSchema = z.array(z.object({
   id: z.string().min(1).max(200).refine(value => !!value.trim()),
   label: z.string().min(1).max(200).refine(value => !!value.trim()),
   type: z.enum(["text", "image", "video", "audio"]),
+  audioPurpose: z.enum(["music", "speech"]).optional(),
+  audioOutput: z.enum(["selectable", "automatic"]).optional(),
   rules: providerRulesSchema.optional(),
   videoDraft: z.object({ previewResolution: z.string().min(1).max(64), finalResolution: z.string().min(1).max(64) }).optional(),
   videoModeOptions: z.array(z.object({
@@ -443,14 +449,21 @@ async function readProvider(path: string, fileName: string) {
   return { fileName, id: fileName.slice(0, -3), source, revision: createHash("sha256").update(source).digest("hex") };
 }
 
+const nativeProviders = new Map([
+  ["localEngines", localProviderSource], ["xiaoyunque", xyqProviderSource], ["libtvMcp", videoProviderSource], ["libtv", libtvProviderSource],
+]);
+const nativeFiles = new Set([...nativeProviders.keys()].map(id => id.toLowerCase() + ".ts"));
+
+export function mediaProviderEnabled(id: string) {
+  const disabled = conf.get("settings", {}).disabledMediaProviders;
+  return !Array.isArray(disabled) || !disabled.includes(id);
+}
+
 export async function getMediaProvider(id: string) {
-  if (id === "xiaoyunque" && !isEnabled()) {
-    const source = await xyqProviderSource();
-    return { ...metadata("xiaoyunque.ts", source), source };
-  }
-  if (id === "localEngines" && !isEnabled()) {
-    const source = await localProviderSource();
-    return { ...metadata("localEngines.ts", source), source };
+  const native = nativeProviders.get(id);
+  if (native && !isEnabled()) {
+    const source = await native();
+    return { ...metadata(id + ".ts", source), source };
   }
   if (!providerIdSchema.safeParse(id).success) invalid("供应商 ID 无效");
   const path = await directory();
@@ -473,12 +486,19 @@ export async function getMediaProviderSource(fileName: string) {
   });
 }
 
-export async function listMediaProviders() {
-  const native = isEnabled() ? [] : [metadata("localEngines.ts", await localProviderSource()), metadata("xiaoyunque.ts", await xyqProviderSource())];
+export async function listMediaProviders(activeOnly = false) {
+  const native = isEnabled() ? [] : await Promise.all([...nativeProviders].filter(([id]) => !activeOnly || mediaProviderEnabled(id)).map(async ([id, load]) => {
+    const fileName = id + ".ts";
+    try { return metadata(fileName, await load()); }
+    catch (error) {
+      return { id, fileName, label: id, revision: "", version: "", readme: "", rules: [], models: [], loadError: error instanceof Error ? error.message : "渠道读取失败" };
+    }
+  }));
   const path = await directory();
   if (!path) return native;
   const files = await readdir(path, { withFileTypes: true });
-  return [...native, ...await Promise.all(files.filter(file => file.isFile() && !["localengines.ts", "xiaoyunque.ts"].includes(file.name.toLowerCase()) && mediaProviderFileSchema.safeParse(file.name).success)
+  return [...native, ...await Promise.all(files.filter(file => file.isFile() && !nativeFiles.has(file.name.toLowerCase()) && mediaProviderFileSchema.safeParse(file.name).success
+    && (!activeOnly || mediaProviderEnabled(file.name.slice(0, -3))))
     .sort((left, right) => left.name.localeCompare(right.name)).map(async file => {
       let current = { fileName: file.name, id: file.name.slice(0, -3), source: "", revision: "" };
       try {
@@ -496,6 +516,7 @@ export async function addMediaProvider(source: string, signal?: AbortSignal, all
   signal?.throwIfAborted();
   const result = validateMediaProviderSource(source);
   if (result.id.toLowerCase() === "xiaoyunque") invalid("小云雀供应商由设置 → 小云雀管理");
+  if (["libtv", "libtvmcp"].includes(result.id.toLowerCase())) invalid("LibTV 由媒体模型设置管理");
   if (result.id.toLowerCase() === "localengines") invalid("本地引擎供应商由本地引擎面板管理");
   if (result.id.toLowerCase() === "toonflow") invalid("Toonflow 供应商由账号与余额管理，请登录后刷新");
   if (result.terminal && !allowTerminal) requireTerminalConfirmation(result.label);
@@ -695,6 +716,26 @@ export async function loadMediaProviderSource(source: string, config: Record<str
     saveTaskData: typeof definition.resumeTask === "function" && saveTaskData
       ? async (data: ProviderTaskData) => { await saveTaskData(parseTaskData(data, providerConfig)); } : undefined,
     tool: {
+      libtvMcp: {
+        generateVideo: async request => {
+          if (id !== "libtvMcp" || isEnabled() || !mediaProviderEnabled(id) || source !== await videoProviderSource()) invalid("该供应商不能调用 LibTV MCP", 403);
+          return generateVideo(request, saveTaskData, signal);
+        },
+        resume: async data => {
+          if (id !== "libtvMcp" || isEnabled() || source !== await videoProviderSource()) invalid("该供应商不能复查 LibTV MCP 视频", 403);
+          return resumeVideo(data, signal);
+        },
+      },
+      libtv: {
+        generate: async (type, request) => {
+          if (id !== "libtv" || isEnabled() || !mediaProviderEnabled(id) || source !== await libtvProviderSource()) invalid("该供应商不能调用 LibTV", 403);
+          return generateLibTv(type, request, saveTaskData, signal);
+        },
+        resume: async data => {
+          if (id !== "libtv" || isEnabled() || source !== await libtvProviderSource()) invalid("该供应商不能调用 LibTV", 403);
+          return resumeLibTv(data, signal);
+        },
+      },
       xiaoyunque: {
         generate: async (type, request) => {
           if (id !== "xiaoyunque" || isEnabled() || source !== await xyqProviderSource()) invalid("该供应商不能调用小云雀", 403);

@@ -57,9 +57,16 @@
       </div>
     </mediaNodePreview>
     <template #bottom>
-      <div class="creationPanel">
-      <div class="creationStrip" role="group" aria-label="视频创作选项">
-        <span v-for="item in creativeOptions" :key="item.label" :title="`${item.label}预设：暂未支持`"><button type="button" disabled :aria-label="`${item.label}预设，暂未支持`"><component :is="item.icon" :size="22" /><span>{{ item.label }}</span></button></span>
+      <div class="creationPanel" :class="{ guidanceExpanded: guidanceOpen }">
+      <div :id="`videoGuidance-${id}`" class="creationStrip" role="group" aria-label="视频创作选项" :aria-hidden="!guidanceOpen">
+        <div v-for="item in creativeOptions" :key="item.label" class="option" :class="{ applied: !!chosenLabel(item.label) }">
+          <button type="button" :disabled="!guidanceOpen || editorLocked || (!plazaPicker && item.label !== '相机')"
+            :aria-label="'选择' + item.label" :title="chosenLabel(item.label) || item.label" @mousedown.prevent @click.stop="activeGuide = item.label">
+            <i :style="swatch(item.label)"><component :is="item.icon" :size="18" /></i>
+            <span>{{ item.label }}<b v-if="chosenLabel(item.label)">{{ chosenLabel(item.label) }}</b></span>
+          </button>
+          <button v-if="chosenLabel(item.label)" type="button" class="clear" :disabled="!guidanceOpen || editorLocked" :aria-label="'清除' + item.label" @mousedown.prevent @click.stop="applyGuide(item.label)">×</button>
+        </div>
       </div>
       <el-card class="promptCard" shadow="never" :bodyStyle="{ padding: '10px 12px 8px' }">
         <div class="promptSources">
@@ -69,6 +76,20 @@
           <el-button text :icon="IconFolder" :disabled="editorLocked" @click="selectAssetReference().catch(error => showNodeError(error, '引用素材失败'))">素材库</el-button>
           <el-button text :icon="IconBooks" :disabled="editorLocked || !promptEditor?.libraryAvailable" @mousedown.prevent @click="promptEditor?.openLibrary()">预设提示词</el-button>
           <el-dropdown trigger="click"><el-button text :icon="IconDots" aria-label="更多创作选项">更多</el-button><template #dropdown><el-dropdown-menu><el-dropdown-item disabled>标记 · 暂未支持</el-dropdown-item><el-dropdown-item disabled>角色库 · 暂未支持</el-dropdown-item><el-dropdown-item disabled>提示词润色 · 暂未支持</el-dropdown-item><el-dropdown-item disabled>提示词翻译 · 暂未支持</el-dropdown-item></el-dropdown-menu></template></el-dropdown>
+          <button
+            type="button"
+            class="guidanceToggle"
+            title="影视指导"
+            aria-label="影视指导"
+            :aria-expanded="guidanceOpen"
+            :aria-controls="`videoGuidance-${id}`"
+            @mousedown.prevent
+            @click.stop="guidanceOpen = !guidanceOpen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor" opacity=".32" />
+              <path d="m3 11-.8-4 17.6-3.6.8 4L3 11Zm3.5-5 3.7 3.3m2.5-4.5 3.7 3.3M3 15h18m-13-4-3 4m9-4-3 4m9-4-3 4" />
+            </svg>
+          </button>
           <el-button class="expandPrompt" text :icon="IconMaximize" :disabled="!promptEditor" title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click="promptEditor?.expand()" />
         </div>
         <div v-if="data.retake" class="retakeEditor nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop>
@@ -119,16 +140,21 @@
         </div>
         <div v-if="selectedModel?.videoDraft" class="xyqDraftNotice">生成 {{ selectedModel.videoDraft.previewResolution }} 样片；完成后停止，转 {{ selectedModel.videoDraft.finalResolution }} 成片需单独点击上方按钮。</div>
         <promptInput v-if="!data.retake || (sourceFile && trackClips.length)" ref="promptEditor" v-model="editorModel" :text="data.retake ? combinedPromptText : data.prompt" @update:text="value => { if (!data.retake) data.prompt = value; }" :references="promptReferences" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectFirstFrame="selectNamedFirstFrame" :setDuration="selectPromptDuration" :selectAsset="selectAssetReference" libraryKind="video" :libraryLabel="node.data.label || '视频生成提示词'" resolveNamedReferences expandable hideControls />
-        <div class="promptMeta">总字数 {{ promptCharacterCount }}</div>
+        <div class="promptMeta">
+          <button v-if="guideText" type="button" @click.stop="activeGuide = '预览'">影视指导 · {{ guideCount }}　查看生成提示词</button>
+          总字数 {{ promptCharacterCount }}
+        </div>
         <div class="promptFooter">
           <modelSelect
+            media
+            :loadLibTv="!data.retake && !models.some(item => item.providerId === 'libtvMcp')"
             :empty="!models.length"
             :modelValue="selectedModel ? data.model : ''"
             class="modelSelect"
             filterable
             :loading="modelsLoading"
             :disabled="generating || deleting"
-            placeholder="选择模型"
+            :placeholder="data.model && !modelsLoading ? '模型不可用' : '选择模型'"
             aria-label="生成模型"
             noDataText="请先在设置中添加视频模型"
             placement="top-start"
@@ -173,13 +199,31 @@
       </div>
     </template>
   </nodeSkeleton>
+  <el-dialog v-if="activeGuide" :modelValue="true" :title="activeGuide === '预览' ? '生成提示词预览' : '影视指导 · ' + activeGuide"
+    width="min(1020px, 94vw)" alignCenter appendToBody :showClose="false" :closeOnClickModal="false"
+    headerClass="guidanceHeader" :style="{ padding: '0', background: '#171717', borderRadius: '24px', overflow: 'hidden' }" @close="activeGuide = undefined">
+    <div class="guidePanel nodrag nopan nowheel" :class="{ camera: activeGuide === '相机' }" @pointerdown.stop @mousedown.stop @dblclick.stop @wheel.stop @keydown.stop @keydown.esc="activeGuide = undefined">
+      <cameraPicker v-if="activeGuide === '相机'" :initial="data.guidance?.相机" @choose="value => applyGuide('相机', value)" @close="activeGuide = undefined" />
+      <div v-else-if="activeGuide === '预览'" class="review">
+        <header>生成提示词预览<button @click="activeGuide = undefined">关闭</button></header>
+        <pre>{{ previewText }}</pre>
+        <footer><button :disabled="editorLocked" @click="clearGuidance">清空影视指导</button></footer>
+      </div>
+      <component v-else-if="activeGuide" :is="plazaPicker" :kind="activeGuide" expanded :picker="{ id: data.guidance?.[activeGuide]?.id }"
+        @choose="choosePreset" @close="activeGuide = undefined" />
+    </div>
+  </el-dialog>
   <video v-if="sourceUrl" :key="sourceUrl" hidden preload="metadata" :src="sourceUrl" @loadedmetadata="readSourceDuration" />
   <videoActions ref="actions" :file="outputFile" :src="previewUrl" :disabled="generating || deleting || uploading" />
 </template>
 
 <script setup lang="ts">
 import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
-import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { computed, inject, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch, type Component } from "vue";
+import { ElDialog } from "element-plus";
+import type { PlazaSelection } from "@toonflow/node-shared/plazaSelection";
+import { cameraLabel, guidanceText, type CameraSettings, type Guidance } from "./guidance";
+import cameraPicker from "./components/cameraPicker.vue";
 import { useVueFlow } from "@vue-flow/core";
 import { ElButton, ElCard, ElOption, ElOptionGroup, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
 import { IconCameraAi, IconSparkles, IconArrowUp, IconPlayerStop, IconPlayerPlay, IconPlayerPause, IconTrash, IconTransfer, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconChevronDown, IconUserScan, IconWorld, IconPalette, IconLayoutGrid, IconMetronome, IconCamera, IconMasksTheater, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize } from "@tabler/icons-vue";
@@ -233,7 +277,7 @@ type XyqDraftInfo = z.infer<typeof xyqDraftInfoSchema>;
 const xyqDraftTaskSchema = z.object({ xyqJobId: z.uuid(), stage: z.enum(["draft", "final"]), threadId: xyqId, runId: xyqId,
   draftOutputs: z.array(z.object({ index: z.number().int().min(0).max(19), draftTaskId: xyqId.optional(), draft: z.boolean().optional() })).max(20) });
 const isRetakeTime = (tag: PromptModel[number][number]) => tag.type === "Custom" && tag.html.startsWith('<span class="retakeTime">');
-const data = computed(() => node.data as { retake?: boolean; retakeClipId?: string; noRetakeClips?: boolean; otherClips?: RetakeClip[]; retakePromptInitialized?: boolean; clipStart?: number; clipLength?: number; prompt: string; promptModel: PromptModel; model: string; duration?: number; resolution: string; ratio: string; mode: string; frameReferences?: FrameAssignments; generateAudio: boolean; other: Record<string, unknown>; xyqDrafts?: Record<string, XyqDraftInfo> });
+const data = computed(() => node.data as { guidance?: Guidance; retake?: boolean; retakeClipId?: string; noRetakeClips?: boolean; otherClips?: RetakeClip[]; retakePromptInitialized?: boolean; clipStart?: number; clipLength?: number; prompt: string; promptModel: PromptModel; model: string; duration?: number; resolution: string; ratio: string; mode: string; frameReferences?: FrameAssignments; generateAudio: boolean; other: Record<string, unknown>; xyqDrafts?: Record<string, XyqDraftInfo> });
 const nodePersistence = useNodePersistence();
 const flow = useVueFlow();
 const promptEditor = ref<InstanceType<typeof promptInput>>();
@@ -241,7 +285,38 @@ const referenceFileInput = ref<HTMLInputElement>();
 const uploadingReference = ref(false);
 const editorLocked = computed(() => generating.value || deleting.value || uploading.value || uploadingReference.value || !!actions.value?.processing);
 const promptCharacterCount = computed(() => Array.from(data.value.retake ? combinedPromptText.value : data.value.prompt).length);
-const creativeOptions = [{ label: "风格", icon: IconMasksTheater }, { label: "配色", icon: IconPalette }, { label: "构图", icon: IconLayoutGrid }, { label: "节奏", icon: IconMetronome }, { label: "相机", icon: IconCamera }];
+const guidanceOpen = ref(false);
+const creativeOptions = [{ label: "风格", icon: IconMasksTheater }, { label: "配色", icon: IconPalette }, { label: "构图", icon: IconLayoutGrid }, { label: "节奏", icon: IconMetronome }, { label: "相机", icon: IconCamera }] as const;
+const plazaPicker = inject<Component | undefined>("plazaPicker", undefined);
+const activeGuide = ref<keyof Guidance | "预览">();
+const guideText = computed(() => guidanceText(data.value.guidance));
+const guideCount = computed(() => creativeOptions.filter(item => chosenLabel(item.label)).length);
+function chosenLabel(key: keyof Guidance) {
+  return key === "相机" ? cameraLabel(data.value.guidance?.相机) : data.value.guidance?.[key]?.title;
+}
+function swatch(key: keyof Guidance) {
+  const colors = key !== "相机" && data.value.guidance?.[key]?.colors;
+  if (colors && colors.length > 1 && colors.every(c => /^#[0-9a-f]{6}$/i.test(c))) return { background: "linear-gradient(120deg," + colors.join(",") + ")" };
+}
+function choosePreset(value: PlazaSelection) {
+  const key = activeGuide.value;
+  if (key && key !== "相机" && key !== "预览") applyGuide(key, value);
+}
+function applyGuide(key: keyof Guidance, value?: PlazaSelection | CameraSettings) {
+  if (editorLocked.value) return;
+  const next = { ...data.value.guidance };
+  if (value && key === "相机" && !("id" in value)) next.相机 = value;
+  else if (value && key !== "相机" && "id" in value) next[key] = value;
+  else delete next[key];
+  if (Object.keys(next).length) data.value.guidance = next;
+  else delete data.value.guidance;
+  activeGuide.value = undefined;
+}
+function clearGuidance() {
+  if (editorLocked.value) return;
+  delete data.value.guidance;
+  activeGuide.value = undefined;
+}
 
 async function uploadReference(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -702,12 +777,13 @@ watch([selectedModel, selectedMode, ratioOptions, () => data.value.duration, () 
 }, { flush: "sync" });
 const modelGroups = computed(() => groupNodeModels(models.value));
 function getGenerationPrompt(prompt: string, references = refList.value) {
-  return [
+  const original = [
     prompt.trim(),
     ...references.flatMap((item, index) => (item.dataType === "STRING" && item.value?.trim() ? [`参考 ${index + 1}：\n${item.value.trim()}`] : [])),
   ]
     .filter(Boolean)
     .join("\n\n");
+  return original && guideText.value ? original + "\n\n影视指导\n" + guideText.value : original;
 }
 const generationPrompt = computed(() => getGenerationPrompt(data.value.prompt));
 // 报价和提交都按稳定 ID 解析提示词引用，顺序变化后仍对应同一份请求。
@@ -725,6 +801,11 @@ function resolvePrompt(section: Pick<RetakeClip, "prompt" | "promptModel">, clip
   return valid ? prompt : undefined;
 }
 const resolvedPrompt = computed(() => resolvePrompt(data.value));
+const previewText = computed(() => {
+  const prompts = data.value.retake ? retakeInputs.value.map(input => input?.prompt) : [resolvedPrompt.value === undefined ? undefined : getGenerationPrompt(resolvedPrompt.value)];
+  const empty = "尚未填写主体提示词\n\n影视指导\n" + guideText.value;
+  return prompts.map(prompt => prompt === undefined ? "请检查素材引用和片段时长" : prompt || empty).join("\n\n——\n\n") || empty;
+});
 const generationInput = computed(() => resolvedPrompt.value === undefined ? undefined : getGenerationInput(resolvedPrompt.value));
 // 参考片段与生成结果都按四舍五入后的整秒计时，提示词的时间标签同样改写。
 const retakeInputs = computed(() => trackClips.value.map((clip, index) => {
@@ -1242,6 +1323,16 @@ nodeTools.register({
 </script>
 
 <style scoped lang="scss">
+:global(.guidanceHeader) { display: none; }
+.guidePanel {
+  height: min(720px, 90vh); display:flex; color:#eee; font-size:14px; line-height:1.5; text-align:left;
+  &.camera { height:min(660px,90vh); }
+  .review { flex:1; min-width:0; padding:24px; display:flex; flex-direction:column;
+    header, footer { display:flex; align-items:center; justify-content:space-between; font-size:16px; }
+    pre { flex:1; overflow:auto; padding:20px; background:#202020; border-radius:16px; font-family:inherit; font-size:14px; line-height:1.9; white-space:pre-wrap; overflow-wrap:anywhere; }
+    button { border:0; background:#343434; color:#eee; border-radius:8px; padding:8px 14px; cursor:pointer; font-size:13px; }
+  }
+}
 .videoStudio {
   :deep(.titleBar) { padding: 0 3px 6px; gap: 5px; font-size: 12px; color: var(--el-text-color-secondary); }
   :deep(.contentCard) { border-radius: 10px; background: var(--el-fill-color-light); }
@@ -1258,16 +1349,51 @@ nodeTools.register({
 }
 
 .creationPanel {
-  padding: 6px;
-  border: 1px solid var(--el-border-color-lighter);
+  --guidanceMotion: 240ms cubic-bezier(.22, .75, .3, 1);
+  @media (prefers-reduced-motion: reduce) {
+    --guidanceMotion: 0s;
+  }
+  margin-inline: -7px;
+  padding-inline: 7px;
   border-radius: 22px;
-  background: var(--el-bg-color-overlay);
-  box-shadow: 0 8px 28px #0002;
+  transition: padding-block var(--guidanceMotion), background-color var(--guidanceMotion), box-shadow var(--guidanceMotion);
+  &.guidanceExpanded {
+    padding-block: 7px;
+    background-color: var(--el-bg-color-overlay);
+    box-shadow: inset 0 0 0 1px var(--el-border-color-lighter), 0 8px 28px #0002;
+    .creationStrip {
+      height: 46px;
+      margin-bottom: 7px;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  }
   .creationStrip {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 7px;
-    > span { min-width: 0; }
-    button { display: flex; align-items: center; gap: 10px; width: 100%; height: 46px; padding: 0 12px; border: 0; border-radius: 15px; background: var(--el-fill-color); color: var(--el-text-color-placeholder); font: inherit; font-size: 12px; cursor: not-allowed;
-      svg { flex-shrink: 0; padding: 4px; border-radius: 7px; background: var(--el-fill-color-darker); }
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: height var(--guidanceMotion), margin-bottom var(--guidanceMotion), opacity var(--guidanceMotion), transform var(--guidanceMotion);
+    .option {
+      min-width:0; position:relative;
+      button { display:flex; align-items:center; gap:9px; width:100%; height:46px; padding:0 10px; border:0; border-radius:15px; background:var(--el-fill-color); color:var(--el-text-color-regular); font:inherit; font-size:12px; cursor:pointer;
+        &:hover:enabled { background:var(--el-fill-color-dark); color:var(--el-text-color-primary); }
+        &:disabled { cursor:default; }
+        i { display:grid; place-items:center; flex:none; width:32px; height:27px; border-radius:8px; background:#151515; color:#ceced1; box-shadow:inset 0 0 0 2px #0004; }
+        span { min-width:0; text-align:left; }
+        b { display:block; font-size:12px; color:var(--el-text-color-primary); text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+      }
+      &:nth-child(2) i { background:linear-gradient(130deg,#753552,#544078,#1f726b); color:white; }
+      &:nth-child(3) i { color:#b39ae6; }
+      &:nth-child(4) i { color:#e2c755; }
+      &:nth-child(5) i { color:#9ebed5; }
+      &.applied button:first-child { gap:5px; padding:0 19px 0 6px; font-size:10px; i { width:24px; } }
+      .clear { position:absolute; right:3px; top:5px; width:17px; height:17px; padding:0; justify-content:center; background:transparent; font-size:15px; }
     }
   }
 }
@@ -1310,11 +1436,33 @@ nodeTools.register({
     :deep(.el-button) { margin: 0; height: 24px; padding: 0 6px; border-radius: 6px; background: var(--el-fill-color); font-size: 11px; color: var(--el-text-color-secondary); }
     :deep(.el-button.is-disabled) { color: var(--el-text-color-placeholder); }
     :deep(.el-button .el-icon) { font-size: 13px; }
-    .expandPrompt { margin-left: auto; background: transparent; padding: 0 4px; }
+    .guidanceToggle {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 24px;
+      height: 24px;
+      margin-left: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--el-text-color-regular);
+      cursor: pointer;
+      transition: background-color var(--guidanceMotion), color var(--guidanceMotion);
+      &:hover, &[aria-expanded="true"] {
+        background: var(--el-fill-color-dark);
+        color: var(--el-text-color-primary);
+      }
+      &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 1px; }
+    }
+    .expandPrompt { background: transparent; padding: 0 4px; }
   }
   :deep(.promptInputWrap) { margin: 10px 2px 0; }
   :deep(.chat-rich-text > [contenteditable]) { min-height: 78px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.65; }
-  .promptMeta { margin: 3px 0 6px; text-align: right; color: var(--el-text-color-placeholder); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .promptMeta { margin: 3px 0 6px; text-align: right; color: var(--el-text-color-placeholder); font-size: 11px; font-variant-numeric: tabular-nums;
+    button { float:left; background:none; border:0; color:var(--el-text-color-regular); font-size:11px; cursor:pointer; &:hover { text-decoration:underline; } }
+  }
   :deep(.retakeTime) {
     padding: 2px 6px;
     border-radius: 4px;
