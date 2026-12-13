@@ -19,7 +19,8 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
   localProfile: localProfileSchema.optional(),
   disabledMediaProviders: z.array(z.string().regex(/^[a-z][a-zA-Z0-9]{0,95}$/)).max(2000).optional(),
   libtvProjectId: z.union([z.literal(""), z.uuid()]).optional(),
-  libtvMcpProjectId: z.union([z.literal(""), z.uuid()]).optional(),
+  libtvMcpProjectId: z.union([z.literal(""), z.uuid(), z.string().regex(/^[a-f\d]{32}$/i)]).optional(),
+  libtvMode: z.enum(["auto", "mcp", "cli"]).optional(),
   customProviders: z.array(providerSchema.extend({
     id: z.string().min(1).refine(value => value.toLowerCase() !== "toonflow", "toonflow 为账号供应商保留 ID"), label: z.string(),
   })).optional(),

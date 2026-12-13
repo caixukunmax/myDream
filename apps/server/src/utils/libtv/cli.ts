@@ -5,6 +5,13 @@ import { existsSync, mkdir } from "@toonflow/file";
 import conf from "@/utils/conf";
 
 export const libtvDirectory = join(dirname(conf.path), "libtv");
+const profile = join(libtvDirectory, "profile");
+export class CliLoginRequired extends Error {
+  constructor() { super("请先在媒体模型设置中授权 LibTV CLI"); }
+}
+export function hasCliCredentials() {
+  return existsSync(join(profile, "credentials.json"));
+}
 const executable = process.platform === "win32" ? "libtv.exe" : "libtv";
 export function libtvPath() {
   return [join(import.meta.dir, "libtv", executable), join(homedir(), ".libtv", executable)].find(path => existsSync(path));
@@ -19,13 +26,13 @@ export async function callLibTv(args: string[], signal?: AbortSignal, timeout = 
   return new Promise((resolve, reject) => {
     const child = execFile(file, args, {
       cwd: libtvDirectory, windowsHide: true, shell: false, timeout, signal, maxBuffer: 8 * 1024 * 1024,
-      env: { ...process.env, LIBTV_CONFIG_DIR: join(libtvDirectory, "profile") },
+      env: { ...process.env, LIBTV_CONFIG_DIR: profile },
     }, (error, stdout, stderr) => {
       if (!error) return resolve(stdout);
       if (signal?.aborted) return reject(signal.reason);
       // 不向日志和界面回传可能包含提示词、凭据或签名链接的命令行及诊断正文。
-      const message = /未登录|登录过期|unauthorized|401|login required/i.test(stderr) ? "请先在媒体模型设置中授权 LibTV"
-        : error.killed ? "LibTV 操作超时，请检查云端任务状态"
+      if (/未登录|登录过期|unauthorized|401|login required/i.test(stderr)) return reject(new CliLoginRequired());
+      const message = error.killed ? "LibTV 操作超时，请检查云端任务状态"
         : args.includes("--run") ? "LibTV 生成未确认，请先检查云端项目，避免重复扣费"
         : "LibTV 请求失败，请检查网络、授权、项目 ID 和模型参数";
       reject(new Error(message));

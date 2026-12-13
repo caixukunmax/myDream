@@ -20,17 +20,17 @@
       </aside>
       <section class="content" :aria-label="activePanel.label" tabindex="0">
         <h2 class="panelTitle">{{ activePanel.label }}</h2>
-        <div class="panelContent">
+        <div ref="panelContent" class="panelContent">
           <keep-alive include="personalization">
             <userAccount v-if="publicWeb && activePanel.id === 'account'" :request="http" :userName="currentUser?.userName ?? ''" :role="currentUser?.role" @loggedOut="loggedOut">
               <template #actions><providerCostSettings providerId="multiTenant" providerLabel="Toonflow" /></template>
             </userAccount>
+            <component v-else-if="activePanel.id === 'mediaModel'" :is="activePanel.component" v-model:expanded="expandedChannel" :visible="visible" />
             <component
               v-else
               :is="activePanel.component"
-              @openXyq="openPanel('xiaoyunque')"
               v-bind="
-                ['account', 'pluginMarket', 'languageModel', 'mediaModel', 'personalization', 'deviceLink'].includes(activePanel.id) ? { visible } : {}
+                ['account', 'pluginMarket', 'languageModel', 'personalization', 'deviceLink'].includes(activePanel.id) ? { visible } : {}
               " />
           </keep-alive>
         </div>
@@ -75,7 +75,6 @@ const allSettingsPanels = [
     component: defineAsyncComponent(() => import("./panels/languageModel/index.vue")),
   },
   { id: "mediaModel", label: "媒体模型", icon: IconPhotoVideo, component: defineAsyncComponent(() => import("./panels/mediaModel/index.vue")) },
-  { id: "xiaoyunque", label: "小云雀", icon: IconPhotoVideo, component: defineAsyncComponent(() => import("./panels/xiaoyunque/index.vue")) },
   {
     id: "pluginMarket",
     label: "插件市场",
@@ -100,14 +99,20 @@ const allSettingsPanels = [
 ];
 const publicAccountPanel = { ...allSettingsPanels[0]!, get label() { return translate("账号"); } };
 const settingsPanels = computed(() => allSettingsPanels.filter(item => {
-  if (appProduct.localOnly && !["general", "languageModel", "mediaModel", "xiaoyunque", "about"].includes(item.id)) return false;
-  if (item.id === "xiaoyunque" && (publicWeb.value || multiTenantEnabled.value)) return false;
+  if (appProduct.localOnly && !["general", "languageModel", "mediaModel", "about"].includes(item.id)) return false;
   if (publicWeb.value && currentUser.value?.role === "user") return ["account", "general", "about"].includes(item.id);
   if (publicWeb.value && ["multiTenant", "deviceLink", "mcp", "developer", "pluginMarket"].includes(item.id)) return false;
   return !multiTenantEnabled.value || !["languageModel", "mediaModel", "developer"].includes(item.id);
 }).map(item => publicWeb.value && item.id === "account" ? publicAccountPanel : item));
 const activePanel = shallowRef(settingsPanels.value[0]!);
 const visible = defineModel<boolean>({ default: false });
+
+const expandedChannel = shallowRef("");
+const panelContent = shallowRef<HTMLElement>();
+
+watch(activePanel, panel => {
+  if (panel.id !== "mediaModel") expandedChannel.value = "";
+});
 
 watch(settingsPanels, panels => {
   activePanel.value = panels.find(item => item.id === activePanel.value.id) ?? panels[0]!;
@@ -116,8 +121,14 @@ watch(settingsPanels, panels => {
 function loggedOut() { window.location.reload(); }
 
 function openPanel(id: string) {
-  const panel = settingsPanels.value.find(item => item.id === id);
+  const openXyq = id === "xiaoyunque";
+  if (openXyq && (publicWeb.value || multiTenantEnabled.value)) return false;
+  const panel = settingsPanels.value.find(item => item.id === (openXyq ? "mediaModel" : id));
   if (!panel) return false;
+  if (openXyq) {
+    expandedChannel.value = "xiaoyunque";
+    if (panelContent.value) panelContent.value.scrollTop = 0;
+  }
   activePanel.value = panel;
   visible.value = true;
   return true;

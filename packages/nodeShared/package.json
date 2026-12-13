@@ -5,6 +5,9 @@
   "type": "module",
   "exports": {
     "./cascadeMenuItems": "./src/components/cascadeMenuItems.vue",
+    "./guideArtwork": "./src/components/guideArtwork.vue",
+    "./mediaEmpty": "./src/components/mediaEmpty.vue",
+    "./mediaStudio": "./src/mediaStudio.ts",
     "./mediaCommands": "./src/mediaCommands.ts",
     "./mediaModelJob": "./src/mediaModelJob.ts",
     "./mediaPreview": "./src/mediaPreview.ts",
@@ -37,7 +40,8 @@
     "./useAudioTranscription": "./src/useAudioTranscription.ts",
     "./useAudioPadding": "./src/useAudioPadding.ts",
     "./audioPaddingSettings": "./src/components/audioPaddingSettings.vue",
-    "./groupNodeModels": "./src/groupNodeModels.ts"
+    "./groupNodeModels": "./src/groupNodeModels.ts",
+    "./libtvChannel": "./src/libtvChannel.ts"
   },
   "scripts": {
     "typecheck": "vue-tsc --noEmit"

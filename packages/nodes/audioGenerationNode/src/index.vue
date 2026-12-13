@@ -1,18 +1,21 @@
 <template>
   <nodeSkeleton
     v-bind="nodeProps"
-    class="audioStudio"
+    flushMedia
+    class="audioStudio mediaStudio"
     :titleDetail="player?.duration ? `${Math.floor(player.duration / 60)}:${String(Math.floor(player.duration % 60)).padStart(2, '0')}` : undefined"
-    :processing="running || uploading || uploadingReference"
-    :processingText="running ? `生成中 · 已用时 ${generationElapsed}` : undefined"
+    :processing="uploading || uploadingReference"
+    :progressSize="generationCard?.size"
     :topVisible="node.selected"
     :bottomVisible="node.selected"
     :bottomWidth="760"
     topWidth="max-content"
     :downloadUrl="previewUrl"
     :downloadName="outputFile?.url.split(/[\\/]/).at(-1)"
-    :fullscreenVisible="false"
-    style="width: 360px">
+    :fullscreenVisible="false">
+    <template #progress="{ readOnly }">
+      <mediaGenerationCard v-if="generationCard" :state="generationCard" :selected="node.selected" :readOnly="readOnly" />
+    </template>
     <template #topActions>
       <el-button :icon="IconTextRecognition" :loading="transcribing" :disabled="busy || !outputFile" text title="语音转文字" aria-label="语音转文字" @click.stop="transcribe">语音转文字</el-button>
       <el-button v-if="transcribing" :icon="IconPlayerStop" text title="取消转文字" aria-label="取消转文字" @click.stop="cancelTranscription">取消</el-button>
@@ -22,20 +25,39 @@
     </template>
     <div class="audioContent nopan">
       <div v-if="node.selected" class="previewCorner nodrag" @pointerdown.stop @mousedown.stop @dblclick.stop><el-button :icon="IconTransfer" :loading="uploading" :disabled="busy" text circle title="替换当前音频" aria-label="替换当前音频" @click.stop="toolMenu?.replaceSource('替换当前音频')" /><mediaHistory compact mediaType="audio" :current="outputFile" :disabled="busy" @open="player?.pause()" @select="selectHistoryAudio" /></div>
-      <audioPlayer v-if="previewUrl" ref="player" v-model:pcmOptions="pcmOptions" class="audioPreview" :src="previewUrl" :mimeType="outputFile?.mimeType" @loadedmetadata="updateNodeInternals" />
-      <div v-else class="audioEmpty" role="group" aria-label="暂无生成音频"><icon-music-bolt :size="48" stroke="1.25" aria-hidden="true" /><el-button text :icon="IconUpload" :disabled="busy" @click.stop="toolMenu?.replaceSource('导入当前音频')">导入当前音频</el-button></div>
+      <audioPlayer v-if="previewUrl" ref="player" v-model:pcmOptions="pcmOptions" class="audioPreview" compact seekOnWaveform :src="previewUrl" :mimeType="outputFile?.mimeType" @loadedmetadata="updateNodeInternals">
+        <template #time="{ current, total }">
+          <span class="currentTime">{{ current.padStart(5, '0') }}</span>
+          <span class="totalTime">{{ total.padStart(5, '0') }}</span>
+        </template>
+      </audioPlayer>
+      <mediaEmpty v-else class="audioEmpty" label="暂无生成音频">
+        <template #symbol>
+          <svg width="36" height="36" viewBox="0 0 36 36" stroke="currentColor" stroke-linecap="round" stroke-width="3">
+            <path d="M6 15v6m6-13v20m6-24v28m6-21v14m6-10v6" />
+          </svg>
+        </template>
+        <template v-if="node.selected" #default>
+          <button type="button" :disabled="busy" @click="toolMenu?.replaceSource('导入当前音频')">
+            <icon-upload :size="13" />导入当前音频
+          </button>
+          <button v-if="!libtv && purpose !== 'design' && !mediaReferenceCount && !data.voice" type="button" :disabled="busy" @click="referenceFileInput?.click()">
+            <icon-microphone :size="13" />上传参考音频
+          </button>
+        </template>
+      </mediaEmpty>
     </div>
     <template #bottom>
       <div class="audioCreation">
       <nav class="purposeTabs" aria-label="音频创作用途"><button type="button" :class="{ selected: purpose === 'speech' }" :aria-pressed="purpose === 'speech'" :disabled="busy || pendingRecovery" @click="switchPurpose('speech')"><icon-microphone :size="16" />配音旁白</button><span :title="musicAvailable ? '文字生成配乐' : '请在媒体模型中启用配乐模型'"><button type="button" :class="{ selected: purpose === 'music' }" :aria-pressed="purpose === 'music'" :disabled="busy || pendingRecovery || !musicAvailable" @click="switchPurpose('music')"><icon-music :size="16" />音乐配乐</button></span><span title="音效：尚未接入对应模型"><button type="button" disabled><icon-wave-sine :size="16" />音效</button></span><span :title="designAvailable ? '音色设计与试音台词' : '尚未启用音色设计模型'"><button type="button" :class="{ selected: purpose === 'design' }" :aria-pressed="purpose === 'design'" :disabled="busy || pendingRecovery || !designAvailable" @click="switchPurpose('design')"><icon-wave-square :size="16" />音色生成</button></span></nav>
       <div class="creationPanel">
-      <div v-if="purpose !== 'music'" class="voiceCards">
+      <div v-if="purpose !== 'music' && !mcpDesign" class="voiceCards">
         <button v-if="purpose === 'design'" type="button" :disabled="busy" @click="voiceDescriptionInput?.focus()"><icon-microphone :size="22" /><span><small>音色设定</small><strong>自定义声音</strong></span></button>
-        <button v-else type="button" :disabled="busy || libtv" @click="openVoicePicker"><icon-microphone :size="22" /><span><small>音色</small><strong>{{ voiceLabel }}</strong></span></button>
+        <button v-else type="button" :disabled="busy || (libtv && !requiresVoice)" @click="openVoicePicker"><icon-microphone :size="22" /><span><small>音色</small><strong>{{ voiceLabel }}</strong></span></button>
         <span :title="dramaMode ? '编辑本次演绎要求' : '当前模型未提供独立演绎设置'"><button type="button" :disabled="busy || !dramaMode" @click="performanceInput?.focus()"><icon-sparkles :size="22" /><span><small>表现力</small><strong>{{ performanceDirection ? '已设置' : '自然' }}</strong></span></button></span>
-        <el-popover trigger="click" placement="top" :width="240" :disabled="busy"><template #reference><button type="button" :disabled="busy" aria-label="选择音频语言"><icon-world :size="22" /><span><small>语言</small><strong>{{ languageLabel }}</strong></span></button></template><el-select v-model="data.language" :disabled="busy" aria-label="音频语言"><el-option v-for="item in languageOptions" :key="item.value" :value="item.value" :label="item.label" /></el-select></el-popover>
+        <el-popover v-if="!requiresVoice" trigger="click" placement="top" :width="240" :disabled="busy"><template #reference><button type="button" :disabled="busy" aria-label="选择音频语言"><icon-world :size="22" /><span><small>语言</small><strong>{{ languageLabel }}</strong></span></button></template><el-select v-model="data.language" :disabled="busy" aria-label="音频语言"><el-option v-for="item in languageOptions" :key="item.value" :value="item.value" :label="item.label" /></el-select></el-popover>
       </div>
-      <el-card class="promptCard" shadow="never" :bodyStyle="{ padding: '10px 12px 8px' }">
+      <el-card class="promptCard" shadow="never" :bodyStyle="{ padding: '0 8px' }">
         <div class="promptSources"><el-button text :icon="IconPlus" :disabled="busy || libtv || purpose === 'design' || mediaReferenceCount > 0 || !!data.voice" :loading="uploadingReference" title="上传参考音频，不替换当前结果" aria-label="上传参考音频" @click="referenceFileInput?.click()">上传参考</el-button><input ref="referenceFileInput" type="file" accept="audio/*" hidden @change="uploadReference" /><el-button text :icon="IconLayoutGrid" :disabled="busy" @mousedown.prevent @click="speechInput?.insertText('@')">画布参考</el-button><el-button text :icon="IconBooks" :disabled="busy || !speechInput?.libraryAvailable" @mousedown.prevent @click="speechInput?.openLibrary()">预设提示词</el-button><el-button class="expandPrompt" text :icon="IconMaximize" title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click="speechInput?.expand()" /></div>
         <referenceItem v-if="refList.length" v-model="refList" @preview="setReferencePreview" @remove="removeReference" />
         <div v-if="dramaMode" class="speechFields nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop>
@@ -63,42 +85,34 @@
             </el-dropdown>
           </div>
         </div>
-        <promptInput ref="speechInput" v-model="data.promptModel" v-model:text="data.prompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" :ariaLabel="dramaMode ? dramaMode === 'design' ? '试音台词' : '台词内容' : '生成提示词'" :placeholder="purpose === 'music' ? '描述音乐风格、乐器与节奏' : dramaMode ? '输入实际要说出的台词，可插入局部演绎标签' : '输入实际要朗读的文本，输入 @ 引用素材'" libraryKind="audio" :libraryLabel="node.data.label || '音频生成台词'" expandable hideControls />
-        <div class="promptMeta">总字数 {{ Array.from(data.prompt).length }}</div>
+        <promptInput ref="speechInput" v-model="data.promptModel" v-model:text="data.prompt" :references="referenceMentions" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectAsset="selectAssetReference" :ariaLabel="dramaMode ? dramaMode === 'design' ? '试音台词' : '台词内容' : '生成提示词'" :placeholder="mcpDesign ? '描述年龄感、音质、语气和节奏，生成中文试听片段，不会注册音色' : purpose === 'music' ? '描述音乐风格、乐器与节奏' : dramaMode ? '输入实际要说出的台词，可插入局部演绎标签' : '输入实际要朗读的文本，输入 @ 引用素材'" libraryKind="audio" :libraryLabel="node.data.label || '音频生成台词'" expandable hideControls />
+        <div v-if="data.prompt" class="promptMeta">总字数 {{ Array.from(data.prompt).length }}</div>
         <div class="promptFooter">
           <modelSelect
             media
-            :empty="!modelGroups.length"
+            :loadLibTv="!models.some(item => item.providerId === 'libtvMcp')"
+            :groups="modelGroups"
             :modelValue="selectedModel ? data.model : ''"
             class="modelSelect"
-            filterable
             :loading="modelsLoading"
             :disabled="busy"
             :placeholder="data.model && !modelsLoading ? '模型不可用' : '选择模型'"
             aria-label="音频生成模型"
             noDataText="请先在设置中添加音频模型"
-            placement="top-start"
             @update:modelValue="selectModel"
             @visibleChange="(visible: boolean) => visible && loadModels().catch(error => showNodeError(error, '模型读取失败'))">
             <template v-if="!selectedModel" #prefix><icon-music-bolt :size="17" /></template>
-            <template #label="{ label }"><modelLabel :label="label" :providerId="selectedModel?.providerId" :modelId="selectedModel?.modelId" /></template>
-            <el-option-group v-for="provider in modelGroups" :key="provider.id" :label="provider.label">
-              <el-option v-for="item in provider.models" :key="item.modelId" :label="item.label" :value="getNodeModelKey(item)">
-                <modelLabel :label="item.label" :providerId="item.providerId" :modelId="item.modelId" />
-              </el-option>
-            </el-option-group>
           </modelSelect>
           <span v-if="selectedModel?.audioOutput === 'automatic'" class="autoFormat">自动格式</span>
           <generationSettings v-else v-model:language="data.language" v-model:sampleRate="data.sampleRate" v-model:format="data.format" v-model:other="data.other" :model="selectedModel" :promptFields="promptFields" :disabled="busy || !selectedModel" />
           <div class="generationActions">
-            <mediaPrice v-if="generationInput" :quote="mediaQuote" />
-            <el-button
-              class="sendButton"
-              :icon="running ? IconPlayerStop : IconArrowUp"
+            <mediaPrice v-if="!generationCard && generationInput" :quote="mediaQuote" />
+            <mediaGenerationButton
+              :running="!!generationCard"
+              :pendingRecovery="pendingRecovery"
+              action="生成音频"
               :disabled="costBlocked || cancelling || deleting || uploading || uploadingReference || transcribing || actions?.processing || (!generating && !pendingRecovery && (!generationPrompt || !selectedModel))"
-              :title="running ? '停止生成' : pendingRecovery ? '复查任务' : '生成音频'"
-              :aria-label="running ? '停止生成' : pendingRecovery ? '复查任务' : '生成音频'"
-              @click="running ? generationState.cancel().catch(error => showNodeError(error, '停止生成失败')) : startGeneration().catch(error => showNodeError(error, '音频生成失败'))" />
+              @click="startGeneration().catch(error => showNodeError(error, '音频生成失败'))" />
           </div>
         </div>
       </el-card>
@@ -109,11 +123,11 @@
   <el-dialog v-model="voiceDialog" title="选择音色" width="min(640px, calc(100vw - 32px))" alignCenter appendToBody destroyOnClose>
     <div class="voicePicker nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @keydown.stop>
       <el-input v-model="voiceQuery" placeholder="搜索模型音色" aria-label="搜索模型音色" clearable />
-      <div class="voiceOptions"><label><input v-model="voiceChoice" type="radio" value="" :disabled="busy" />{{ mediaReferenceCount ? '使用已连接参考' : '自动音色' }}</label><label v-for="voice in filteredVoices" :key="voice.voice"><input v-model="voiceChoice" type="radio" :value="voice.voice" :disabled="busy || mediaReferenceCount > 0" />{{ voice.title }}</label></div>
+      <div class="voiceOptions"><label v-if="!requiresVoice"><input v-model="voiceChoice" type="radio" value="" :disabled="busy" />{{ mediaReferenceCount ? '使用已连接参考' : '自动音色' }}</label><label v-for="voice in filteredVoices" :key="voice.voice"><input v-model="voiceChoice" type="radio" :value="voice.voice" :disabled="busy || mediaReferenceCount > 0" />{{ voice.title }}</label></div>
       <p v-if="!selectedModel?.voices?.length">当前模型未提供预设音色。参考样音仅在模型支持时用于音色合成。</p>
-      <el-button :icon="IconFolder" :disabled="busy || mediaReferenceCount > 0 || !voiceLibraryAvailable" @click="voiceDialog = false; chooseVoiceReference()">从声音库选参考样音</el-button>
+      <el-button v-if="!libtv" :icon="IconFolder" :disabled="busy || mediaReferenceCount > 0 || !voiceLibraryAvailable" @click="voiceDialog = false; chooseVoiceReference()">从声音库选参考样音</el-button>
     </div>
-    <template #footer><el-button @click="voiceDialog = false">取消</el-button><el-button type="primary" :disabled="busy || !!voiceChoice && (mediaReferenceCount > 0 || !selectedModel?.voices?.some(voice => voice.voice === voiceChoice))" @click="data.voice = voiceChoice; voiceDialog = false">使用此音色</el-button></template>
+    <template #footer><el-button @click="voiceDialog = false">取消</el-button><el-button type="primary" :disabled="busy || (requiresVoice && !voiceChoice) || !!voiceChoice && (mediaReferenceCount > 0 || !selectedModel?.voices?.some(voice => voice.voice === voiceChoice))" @click="data.voice = voiceChoice; voiceDialog = false">使用此音色</el-button></template>
   </el-dialog>
   <audioActions ref="actions" v-model:pcmOptions="pcmOptions" :file="outputFile" :src="previewUrl" :disabled="generating || deleting || uploading || transcribing" @pause="player?.pause()" />
 </template>
@@ -121,13 +135,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { useVueFlow } from "@vue-flow/core";
-import { ElButton, ElCard, ElDropdown, ElDropdownItem, ElDropdownMenu, ElInput, ElOption, ElOptionGroup, ElPopover, ElSelect, ElDialog } from "element-plus";
-import { IconArrowUp, IconChevronDown, IconGauge, IconMusicBolt, IconPlayerStop, IconScissors, IconTransfer, IconTextRecognition, IconUpload, IconMicrophone, IconMusic, IconWaveSine, IconWaveSquare, IconWorld, IconSparkles, IconPlus, IconLayoutGrid, IconBooks, IconMaximize, IconFolder } from "@tabler/icons-vue";
+import { ElButton, ElCard, ElDropdown, ElDropdownItem, ElDropdownMenu, ElInput, ElOption, ElPopover, ElSelect, ElDialog } from "element-plus";
+import { IconChevronDown, IconGauge, IconMusicBolt, IconPlayerStop, IconScissors, IconTransfer, IconTextRecognition, IconUpload, IconMicrophone, IconMusic, IconWaveSine, IconWaveSquare, IconWorld, IconSparkles, IconPlus, IconLayoutGrid, IconBooks, IconMaximize, IconFolder } from "@tabler/icons-vue";
 import { findNodeModel, getNodeModelIdentity, getNodeModelKey, isTypeCompatible, nodeSkeleton, nodeTools, useNode, useNodeInputs, useNodeModelMemory, useNodeModelSelection, z, type NodeAudioRequest, type NodeHandle, type NodeInputValue, type NodeMediaModel, type NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
 import { useNodePersistence } from "@toonflow/nodes-scaffold/nodeDocument";
 import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
 import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import modelLabel from "@toonflow/node-shared/modelLabel";
 import modelSelect from "@toonflow/node-shared/modelSelect";
 import { showNodeError } from "@toonflow/node-shared/showNodeError";
 import { useNodeGeneration } from "@toonflow/node-shared/useNodeGeneration";
@@ -143,6 +156,8 @@ import audioActions from "@toonflow/node-audio/audioActions";
 import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
 import promptInput from "@toonflow/node-shared/promptInput";
 import referenceItem from "@toonflow/node-shared/referenceItem";
+import { mediaGenerationButton, mediaGenerationCard } from "@toonflow/node-shared/mediaStudio";
+import mediaEmpty from "@toonflow/node-shared/mediaEmpty";
 import mediaPrice from "@toonflow/node-shared/mediaPrice";
 import mediaHistory from "@toonflow/node-shared/mediaHistory";
 import { useMediaPrice } from "@toonflow/node-shared/useMediaPrice";
@@ -151,7 +166,7 @@ import { formatOptions, languageOptions, sampleRateOptions } from "./audioSettin
 
 defineOptions({
   inheritAttrs: false,
-  icon: IconMusicBolt,
+  icon: IconWaveSine,
   handles: [
     { id: "in", type: "target", dataType: ["IMAGE", "AUDIO", "STRING"], label: "图片或音频限1个，文本不限" },
     { id: "audio", type: "source", dataType: "AUDIO", label: "音频输出" },
@@ -202,12 +217,20 @@ const selectedModel = useNodeModelSelection(models, computed({ get: () => data.v
 const dramaMode = computed(() => selectedModel.value?.providerId === "localEngines"
   ? selectedModel.value.modelId === "drama3Design" ? "design" : selectedModel.value.modelId === "drama3Clone" ? "clone" : undefined
   : undefined);
-function modelPurpose(model: NodeMediaModel): AudioPurpose { return model.providerId === "localEngines" && model.modelId === "drama3Design" ? "design" : model.audioPurpose ?? "speech"; }
+function isVoiceDesign(model?: NodeMediaModel) {
+  return model?.providerId === "libtvMcp" && model.modelId === "minimax-voice-design";
+}
+const mcpDesign = computed(() => isVoiceDesign(selectedModel.value));
+const requiresVoice = computed(() => selectedModel.value?.providerId === "libtvMcp" && !!selectedModel.value.voices?.length);
+function modelPurpose(model: NodeMediaModel): AudioPurpose {
+  if (isVoiceDesign(model) || (model.providerId === "localEngines" && model.modelId === "drama3Design")) return "design";
+  return model.audioPurpose ?? "speech";
+}
 const musicAvailable = computed(() => purpose.value === "music" || models.value.some(model => modelPurpose(model) === "music"));
-const libtv = computed(() => selectedModel.value?.providerId === "libtv");
+const libtv = computed(() => selectedModel.value?.providerId === "libtv" || selectedModel.value?.providerId === "libtvMcp");
 const designAvailable = computed(() => purpose.value === "design" || models.value.some(model => modelPurpose(model) === "design"));
 const languageLabel = computed(() => languageOptions.find(item => item.value === data.value.language)?.label ?? data.value.language);
-const voiceLabel = computed(() => selectedModel.value?.voices?.find(item => item.voice === data.value.voice)?.title || (data.value.voice ? "音色暂不可用" : referenceMentions.value.find(item => item.dataType === "AUDIO")?.label || "自动"));
+const voiceLabel = computed(() => selectedModel.value?.voices?.find(item => item.voice === data.value.voice)?.title || (data.value.voice ? "音色暂不可用" : requiresVoice.value ? "选择系统音色" : referenceMentions.value.find(item => item.dataType === "AUDIO")?.label || "自动"));
 const filteredVoices = computed(() => (selectedModel.value?.voices ?? []).filter(voice => `${voice.title} ${voice.voice}`.toLowerCase().includes(voiceQuery.value.toLowerCase().trim())));
 function openVoicePicker() { if (busy.value) return; voiceChoice.value = data.value.voice; voiceQuery.value = ""; voiceDialog.value = true; player.value?.pause(); }
 async function chooseVoiceReference() {
@@ -238,7 +261,7 @@ async function insertDeliveryTag(id: string) {
 }
 const modelMemory = useNodeModelMemory("audio");
 useModelForm(data, selectedModel);
-const modelGroups = computed(() => groupNodeModels(models.value.filter(model => modelPurpose(model) === purpose.value)));
+const modelGroups = computed(() => groupNodeModels(models.value.filter(model => modelPurpose(model) === purpose.value), selectedModel.value));
 function switchPurpose(next: AudioPurpose) {
   if (busy.value || pendingRecovery.value || next === purpose.value || next === "design" && !designAvailable.value) return;
   const { prompt, promptModel, model, language, sampleRate, format, other, voice } = data.value;
@@ -257,7 +280,7 @@ const generationInput = computed<Omit<NodeAudioRequest, "directory"> | undefined
   return {
     ...getNodeModelIdentity(choice),
     prompt: generationPrompt.value,
-    language: purpose.value === "music" ? undefined : data.value.language,
+    language: purpose.value === "music" || mcpDesign.value || requiresVoice.value ? undefined : data.value.language,
     sampleRate: choice.audioOutput === "automatic" ? undefined : data.value.sampleRate,
     minimumAudioDuration: audioPadding.minimumDuration.value,
     format: choice.audioOutput === "automatic" ? undefined : data.value.format,
@@ -270,15 +293,9 @@ const generationInput = computed<Omit<NodeAudioRequest, "directory"> | undefined
 });
 const mediaQuote = useMediaPrice(ai, "audio", () => generationInput.value, () => selectedModel.value?.supportsPrice === true);
 const generationState = useNodeGeneration(outputs, () => generationController?.abort(), { ai, models, quote: mediaQuote });
-const { generating, running, costBlocked, pendingRecovery, cancelling } = generationState;
+const { generating, costBlocked, pendingRecovery, cancelling } = generationState;
+const generationCard = computed(() => generationState.generationCard("audio"));
 const busy = computed(() => generating.value || uploading.value || uploadingReference.value || deleting.value || transcribing.value || !!actions.value?.processing);
-const generationClock = ref(Date.now());
-const generationTimer = setInterval(() => { if (running.value) generationClock.value = Date.now(); }, 1000);
-onScopeDispose(() => clearInterval(generationTimer));
-const generationElapsed = computed(() => {
-  const seconds = Math.max(0, Math.floor((generationClock.value - (generationState.startedAt.value ?? generationClock.value)) / 1000));
-  return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
-});
 nodeEvent.on("paste", async (files, canCommit) => {
   if (files.length !== 1 || !getMediaMimeType(files[0]!).startsWith("audio/")) return false;
   if (busy.value || disposed) throw new Error("音频处理中，请稍后粘贴");
@@ -365,6 +382,7 @@ async function startGeneration() {
   }
   const input = generationInput.value;
   if (!input) throw new Error("请先选择音频模型");
+  if (requiresVoice.value && !data.value.voice) { openVoicePicker(); throw new Error("请先选择一个系统音色"); }
   if (data.value.voice && !selectedModel.value?.voices?.some(voice => voice.voice === data.value.voice)) throw new Error("所选模型音色已不可用，请重新选择音色");
   if (data.value.voice && mediaReferenceCount.value) throw new Error("模型音色与参考素材不能同时使用，请选择一种音色来源");
   if (libtv.value && mediaReferenceCount.value) throw new Error("当前 LibTV 音频模型仅支持文本输入");
@@ -552,7 +570,6 @@ nodeTools.register({
 .audioStudio {
   :deep(.titleBar) { padding: 0 3px 6px; gap: 5px; font-size: 12px; color: var(--el-text-color-secondary); }
   :deep(.contentCard) { border-radius: 12px; background: var(--el-fill-color-light); }
-  :deep(.contentCard > .el-card__body) { padding: 0 !important; }
   :deep(.topSlot) { bottom: calc(100% + 36px); }
   :deep(.mediaToolbar) { border-radius: 12px; background: var(--el-bg-color-overlay); box-shadow: 0 6px 20px #0002;
     > .el-card__body { padding: 4px !important; }
@@ -561,7 +578,7 @@ nodeTools.register({
   :deep(.el-loading-mask) { border-radius: 12px; }
 }
 .audioCreation {
-  display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; align-items: start;
+  display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 4px; align-items: start;
   .autoFormat { font-size: 12px; color: var(--el-text-color-secondary); }
   .purposeTabs { display: grid; gap: 4px; padding: 8px 6px; border: 1px solid var(--el-border-color-lighter); border-radius: 22px; background: var(--el-bg-color-overlay);
     button { display: flex; align-items: center; gap: 6px; width: 100%; height: 38px; padding: 0 10px; border: 0; border-radius: 18px; background: transparent; color: var(--el-text-color-secondary); font: inherit; font-size: 12px; cursor: pointer;
@@ -587,7 +604,49 @@ nodeTools.register({
     :deep(.el-button > span:not(.el-icon)) { display: none; }
     :deep(.el-button .el-icon) { margin: 0; font-size: 14px; }
   }
-  .audioPreview { padding-top: 25px; box-sizing: border-box; }
+  .audioPreview {
+    box-sizing: border-box;
+    padding: 11px;
+    :deep(.waveformPanel) {
+      border-radius: 12px;
+      padding: 4px 12px;
+      .waveformTrack { height: 72px; }
+      .waveform { fill: var(--el-text-color-placeholder); }
+      .waveform.played { fill: var(--el-text-color-primary); }
+      .playhead { background: #ea473d; &::before { display: none; } }
+    }
+    :deep(.playerControls) {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      padding: 10px 10px 0;
+      position: relative;
+      .playButton {
+        grid-area: 1 / 2;
+        color: var(--el-text-color-primary);
+        background: transparent;
+        border: 0;
+        font-size: 18px;
+        &:hover { background: var(--el-fill-color-dark); }
+      }
+      .timeLabel { display: contents; }
+      .currentTime { grid-area: 1 / 1; }
+      .totalTime { grid-area: 1 / 3; justify-self: end; }
+      .volumeControl {
+        position: absolute;
+        right: 0;
+        bottom: 2px;
+        border-radius: 12px;
+        background: var(--el-bg-color);
+        opacity: 0;
+        .volumeInput { width: 42px; }
+      }
+      &:hover, &:focus-within {
+        .totalTime { opacity: 0; }
+        .volumeControl { opacity: 1; }
+      }
+    }
+  }
   position: relative;
   min-height: 144px;
   display: flex;
@@ -598,11 +657,11 @@ nodeTools.register({
     min-height: 0;
     align-items: flex-start;
 
-    .audioEmpty { height: 100%; min-height: 0; }
+    .audioEmpty { height: 100%; }
   }
 
   .audioPreview { display: block; width: 100%; border-radius: var(--el-border-radius-base); }
-  .audioEmpty { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; width: 100%; min-height: 180px; color: var(--el-text-color-placeholder); }
+  .audioEmpty { height: 230px; }
 }
 .promptCard {
   border-radius: 17px;
@@ -614,7 +673,6 @@ nodeTools.register({
     .expandPrompt { margin-left: auto; background: transparent; padding: 0 4px; }
   }
   :deep(.promptInputWrap) { margin: 10px 2px 0; }
-  :deep(.chat-rich-text > [contenteditable]) { min-height: 78px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.65; }
   :deep(.settingsButton) { height: 28px; padding: 4px 6px; font-size: 11px; }
   .promptMeta { margin: 3px 0 6px; text-align: right; color: var(--el-text-color-placeholder); font-size: 11px; font-variant-numeric: tabular-nums; }
   .speechFields {
@@ -637,30 +695,12 @@ nodeTools.register({
     gap: 5px;
     flex-wrap: wrap;
 
-    .modelSelect {
-      width: 165px;
-      min-width: 0;
-      &:deep(.el-select__wrapper) { gap: 6px; padding: 0; box-shadow: none; background: transparent; }
-    }
+    .modelSelect { width: 200px; min-width: 0; }
     .generationActions {
       display: flex;
       align-items: center;
       gap: 8px;
       margin-left: auto;
-
-      .sendButton {
-        width: 38px;
-        height: 32px;
-        margin-left: 0;
-        padding: 0;
-        border-radius: 10px;
-        --el-button-bg-color: var(--el-text-color-primary);
-        --el-button-border-color: transparent;
-        --el-button-text-color: var(--el-bg-color);
-        --el-button-hover-bg-color: var(--el-text-color-regular);
-        --el-button-hover-border-color: transparent;
-        --el-button-hover-text-color: var(--el-bg-color);
-      }
     }
   }
 }

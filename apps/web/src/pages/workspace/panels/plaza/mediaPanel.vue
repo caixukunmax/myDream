@@ -48,7 +48,7 @@
           <footer>
             <button @click="star(detail)">{{ starred(detail) ? '取消收藏' : '收藏' }}</button>
             <button v-if="!detail.id.startsWith('director/')" @click="edit(detail)">{{ detail.files?.[0] || detail.colors ? '编辑' : '导入' }}{{ kind }}</button>
-            <button v-if="picker" class="primary" :disabled="busy" @click="confirmChoice(detail)">确定</button>
+            <button v-if="picker" class="primary" :disabled="busy" :title="kind === '风格' ? '只应用风格描述，不添加预览图' : undefined" @click="confirmChoice(detail)">{{ kind === "风格" ? "应用风格" : "确定" }}</button>
             <button v-else class="primary" :disabled="!canInsert(detail)" @click="add(detail)">添加到画布</button>
           </footer>
         </aside>
@@ -124,7 +124,7 @@
           <button v-if="gallery && !candidate.files?.[0]" @click="edit(candidate)">导入预览</button>
         </template>
         <button :disabled="busy" @click="emit('close')">取消</button>
-        <button class="primary" :disabled="busy || !candidate" @click="candidate && confirmChoice(candidate)">确定</button>
+        <button class="primary" :disabled="busy || !candidate" @click="candidate && confirmChoice(candidate)">{{ kind === "风格" ? "应用风格" : "确定" }}</button>
       </div>
       <div v-else-if="batch.length" class="tray">
         <span>将引用 {{ batch.length }} 组角色，共 {{ batch.length * roleViews.length }} 张图片。已有角色和不完整组已跳过。</span>

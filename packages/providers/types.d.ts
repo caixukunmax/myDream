@@ -96,10 +96,7 @@ interface FfmpegRequiredError extends Error {
 }
 
 interface ProviderTools {
-  libtvMcp: {
-    generateVideo(request: VideoRequest & { referenceOrder?: { type: string; index?: number }[] }): Promise<MediaAsset[]>;
-    resume(data: ProviderTaskData): Promise<MediaAsset[]>;
-  };
+  libtvMcp: ProviderTools["localEngine"];
   /** 仅宿主内置的 LibTV 渠道可访问本机 CLI。 */
   libtv: ProviderTools["localEngine"];
   /** 宿主管理的小云雀，仅内置 xiaoyunque 供应商可调用。 */

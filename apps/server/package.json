@@ -4,8 +4,10 @@
   "type": "module",
   "exports": {
     "./product": "./src/lib/product.ts",
+    "./projectData": "./src/lib/projectData.ts",
     "./localProfile": "./src/lib/localProfile.ts",
     "./localEngines": "./src/types/localEngines.ts",
+    "./mediaRuntime": "./src/utils/media/tasks.ts",
     "./mediaTasks": "./src/types/mediaTasks.ts",
     "./app": "./src/app.ts",
     "./multiTenant": "./src/utils/multiTenant/index.ts",

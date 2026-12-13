@@ -1,9 +1,9 @@
 <template>
-  <div class="home" :class="{ sidebarCollapsed }" :inert="creating || opening || workspaceStore.projectLoadingVisible">
+  <div class="home" :class="{ sidebarCollapsed, localHome: appProduct.localOnly }" :inert="creating || opening || workspaceStore.projectLoadingVisible">
     <bg v-if="!appProduct.localOnly" class="pageBackground" :scrollTop="backgroundScrollTop" />
     <homeAdvertisementCarousel v-if="!appProduct.localOnly" class="topPromotion" :advertisements="advertisements.banners" placement="banner" :mode="advertisements.bannerMode" :interval="advertisements.bannerInterval" @activate="activateAdvertisement" />
     <aside id="homeSidebar" class="homeSidebar" aria-label="首页侧栏">
-      <div class="sidebarHeader">
+      <div v-if="!appProduct.localOnly" class="sidebarHeader">
         <div class="sidebarBrand">
           <span class="sidebarLogo"><dreamMark /></span>
           <span class="brandName">myDream</span>
@@ -15,8 +15,19 @@
       </div>
       <nav class="sidebarNav" aria-label="首页导航">
         <button v-for="section in homeSections" :key="section.id" class="sidebarItem" :class="{ active: activeSection === section.id }" type="button" :aria-current="activeSection === section.id ? 'page' : undefined" :aria-label="translate(section.label)" :title="translate(section.label)" @click="showSection(section.id)">
-          <component :is="section.icon" :size="18" aria-hidden="true" />
+          <svg v-if="appProduct.localOnly && section.id === 'home'" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path :fill="activeSection === 'home' ? 'currentColor' : 'none'" d="M2.5 9.5q0-1.7 1.3-2.9l4-3.5a3.3 3.3 0 0 1 4.4 0l4 3.5q1.3 1.2 1.3 2.9v5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" />
+            <path d="M6.5 14h7" :stroke="activeSection === 'home' ? 'var(--tabHover)' : 'currentColor'" />
+          </svg>
+          <svg v-else-if="appProduct.localOnly && section.id === 'projects'" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path :fill="activeSection === 'projects' ? 'currentColor' : 'none'" d="M6 2.5h8M4 5.5h12M4 8.5h12a2 2 0 0 1 2 2.4l-.9 4.3a3 3 0 0 1-3 2.3H5.9a3 3 0 0 1-3-2.3L2 10.9a2 2 0 0 1 2-2.4Z" />
+          </svg>
+          <component v-else :is="section.icon" :size="18" aria-hidden="true" />
           <span class="sidebarText">{{ translate(section.label) }}</span>
+        </button>
+        <button v-if="appProduct.localOnly && currentUser?.role !== 'user'" class="sidebarItem" :class="{ active: activeSection === 'shelf' }" type="button" :aria-current="activeSection === 'shelf' ? 'page' : undefined" aria-label="资产库" title="资产库" @click="showSection('shelf')">
+          <icon-folder-open :size="18" stroke="1.6" :fill="activeSection === 'shelf' ? 'currentColor' : 'none'" aria-hidden="true" />
+          <span class="sidebarText">资产库</span>
         </button>
         <button v-if="currentUser?.role !== 'user'" class="sidebarItem" :class="{ active: activeSection === 'assets' }" type="button" :aria-current="activeSection === 'assets' ? 'page' : undefined" aria-label="素材库" title="素材库" @click="showSection('assets')">
           <icon-library-photo :size="18" aria-hidden="true" />
@@ -26,24 +37,29 @@
           <icon-building-store :size="18" aria-hidden="true" />
           <span class="sidebarText">插件市场</span>
         </button>
-        <hr v-if="currentUser?.role !== 'user'" class="sidebarDivider" />
+        <hr v-if="!appProduct.localOnly && currentUser?.role !== 'user'" class="sidebarDivider" />
         <button class="sidebarItem" :class="{ active: activeSection === 'trumanMap' }" type="button" :aria-current="activeSection === 'trumanMap' ? 'page' : undefined" aria-label="白模预演 TrumanMap" title="白模预演 TrumanMap" @click="showSection('trumanMap')">
-          <icon-cube :size="18" aria-hidden="true" />
+          <icon-cube :size="18" stroke="1.6" aria-hidden="true" />
           <span class="sidebarText">白模预演</span>
         </button>
       </nav>
       <div class="sidebarFooter">
-        <localEngineControls v-if="!publicWeb" :compact="sidebarCollapsed" />
+        <div v-if="appProduct.localOnly" class="sidebarControls">
+          <localUserMenu :compact="sidebarCollapsed" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
+          <button class="collapseControl" type="button" :aria-label="sidebarCollapsed ? '展开侧栏' : '收起侧栏'" :title="sidebarCollapsed ? '展开侧栏' : '收起侧栏'" :aria-expanded="!sidebarCollapsed" aria-controls="homeSidebar" @click="sidebarCollapsed = !sidebarCollapsed">
+            <icon-layout-sidebar-left-expand v-if="sidebarCollapsed" :size="17" aria-hidden="true" />
+            <icon-layout-sidebar-left-collapse v-else :size="17" aria-hidden="true" />
+          </button>
+        </div>
         <homeAdvertisementCarousel v-if="!appProduct.localOnly" class="sidebarPromotion" :advertisements="advertisements.sidebar" @activate="activateAdvertisement" />
-        <localUserMenu v-if="appProduct.localOnly" :compact="sidebarCollapsed" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
-        <homeAccount v-else :collapsed="sidebarCollapsed" @openSettings="settingsVisible = true" @openAccount="settingsDialog?.openPanel('account')" @openUpdate="settingsDialog?.openPanel('about')" @openDeviceLink="mobileConnectVisible = true" />
+        <homeAccount v-if="!appProduct.localOnly" :collapsed="sidebarCollapsed" @openSettings="settingsVisible = true" @openAccount="settingsDialog?.openPanel('account')" @openUpdate="settingsDialog?.openPanel('about')" @openDeviceLink="mobileConnectVisible = true" />
       </div>
     </aside>
-    <el-scrollbar v-show="activeSection !== 'assets'" ref="pageScroll" class="pageScroll" @scroll="backgroundScrollTop = $event.scrollTop">
+    <el-scrollbar v-show="activeSection !== 'assets' && activeSection !== 'shelf'" ref="pageScroll" class="pageScroll" @scroll="backgroundScrollTop = $event.scrollTop">
       <div class="pageBody">
-        <el-main class="pageContent">
-          <homePage v-show="activeSection === 'home'" :disabled="creating || opening || !!relocationPicker?.selecting" :loading="creating || opening" @create="chooseProject('create')" @browse="chooseProject('open')" @open="openProject" @showSection="showSection" />
-          <projectsPage v-show="activeSection === 'projects'" :disabled="creating || opening || !!relocationPicker?.selecting" :loading="creating || opening" @create="chooseProject('create')" @browse="chooseProject('open')" @open="openProject" />
+        <el-main class="pageContent" :class="{ projectContent: activeSection === 'home' || activeSection === 'projects' }">
+          <homePage v-show="activeSection === 'home'" :disabled="creating || opening || workspaceStore.projectOpening || !!relocationPicker?.selecting" :loading="creating || opening" @create="chooseProject('create')" @browse="chooseProject('open')" @open="openProject" />
+          <projectsPage v-show="activeSection === 'projects'" :disabled="creating || opening || workspaceStore.projectOpening || !!relocationPicker?.selecting" :loading="creating || opening" @create="chooseProject('create')" @browse="chooseProject('open')" @open="openProject" />
           <explorePage v-if="!appProduct.localOnly" v-show="activeSection === 'explore'" :scrollElement="pageScroll?.wrapRef" />
           <section v-if="!publicWeb && activeSection === 'pluginMarket'" class="marketPage" aria-labelledby="marketTitle">
             <h2 id="marketTitle">插件市场</h2>
@@ -53,7 +69,7 @@
         </el-main>
       </div>
     </el-scrollbar>
-    <!-- 素材库自带内部滚动，需要确定高度，所以与滚动区占同一格，而不放进滚动区。 -->
+    <assetShelf v-if="appProduct.localOnly && currentUser?.role !== 'user' && activeSection === 'shelf'" ref="shelfRef" embedded class="homeShelf" />
     <assetsPage v-if="currentUser?.role !== 'user'" v-show="activeSection === 'assets'" :active="activeSection === 'assets'" />
     <settings ref="settingsDialog" v-model="settingsVisible" />
     <mobileConnect v-if="!appProduct.localOnly && !publicWeb" v-model="mobileConnectVisible" />
@@ -68,7 +84,7 @@ import { appProduct } from "@toonflow/server/product";
 import { defineAsyncComponent, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox, type ScrollbarInstance } from "element-plus";
-import { IconHome, IconCompass, IconFolder } from "@tabler/icons-vue";
+import { IconHome, IconCompass, IconFolder, IconFolderOpen } from "@tabler/icons-vue";
 import type { HomeAdvertisement, HomeAdvertisements } from "@toonflow/server/channel";
 import dreamMark from "@/components/dreamMark.vue";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
@@ -77,7 +93,6 @@ import useWorkspaceFiles from "@/lib/workspaceFiles";
 import http from "@/lib/http";
 import { waitForControlValue } from "@/lib/mcpControl";
 import settings from "@/components/settings/index.vue";
-import localEngineControls from "@/components/localEngineControls.vue";
 import localUserMenu from "@/components/localUserMenu.vue";
 import bg from "./bg.vue";
 import workspacePicker from "./workspacePicker.vue";
@@ -103,6 +118,8 @@ const homeSections = [
   { id: "projects", label: "项目", icon: IconFolder },
   ...(!appProduct.localOnly ? [{ id: "explore", label: "探索", icon: IconCompass }] : []),
 ];
+const assetShelf = defineAsyncComponent(() => import("../workspace/panels/assetShelf/index.vue"));
+const shelfRef = ref<InstanceType<typeof assetShelf>>();
 const mobileConnect = defineAsyncComponent(() => import("@/components/mobileConnect.vue"));
 const pluginMarket = defineAsyncComponent(() => import("@/components/settings/panels/pluginMarket/index.vue"));
 const router = useRouter();
@@ -128,9 +145,9 @@ watch([creating, opening], ([creating, opening]) => {
     workspaceStore.projectLoading = false;
   }
 }, { flush: "sync" });
-// 在设置里切换为子账号后素材库入口会隐藏，停留在素材库会让右侧空白。
+// 切换为子账号后，离开无权访问的页面。
 watch(() => currentUser.value?.role, role => {
-  if (role === "user" && activeSection.value === "assets") showSection("home");
+  if (role === "user" && ["assets", "shelf"].includes(activeSection.value)) showSection("home");
 });
 
 async function loadAdvertisements() {
@@ -237,6 +254,10 @@ async function activateAdvertisement(advertisement: HomeAdvertisement) {
 }
 
 function showSection(section: string) {
+  if (shelfRef.value?.busy && currentUser.value?.role !== "user") {
+    ElMessage.info("请等待资产操作完成后再切换页面");
+    return;
+  }
   activeSection.value = section;
   pageScroll.value?.setScrollTop(0);
 }
@@ -316,6 +337,42 @@ async function chooseProject(mode: "create" | "open") {
 
   @media (prefers-reduced-motion: reduce) { transition: none; }
 
+  &.localHome {
+    background: var(--shellSurface);
+    .homeSidebar {
+      padding: 16px;
+      border-color: var(--shellLine);
+      .sidebarItem {
+        min-height: 36px; padding: 7px 9px; gap: 9px; border-radius: 8px;
+        color: var(--el-text-color-primary); font-weight: 500; line-height: 20px;
+        > svg { width: 18px; height: 18px; }
+        &.active, &.active:hover { background: var(--tabHover); font-weight: 600; }
+        &:hover:not(.active) { background: var(--el-fill-color-light); }
+      }
+      .sidebarControls {
+        display: flex; align-items: center; justify-content: space-between; gap: 4px;
+        .localUserMenu { flex: 1; min-width: 0; }
+        .collapseControl {
+          display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+          background: transparent; color: var(--el-text-color-secondary); border: 0; border-radius: 7px;
+          &:hover { background: var(--tabHover); color: var(--el-text-color-primary); }
+          &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
+          &:dir(rtl) svg { transform: scaleX(-1); }
+        }
+      }
+    }
+    &.sidebarCollapsed .homeSidebar {
+      .sidebarItem { justify-content: center; padding-inline: 0; gap: 0; }
+      .sidebarControls { flex-direction: column-reverse; }
+    }
+    @media (max-width: 900px) {
+      .homeSidebar {
+        .sidebarItem { justify-content: center; padding-inline: 0; gap: 0; }
+        .sidebarControls .collapseControl { display: none; }
+      }
+    }
+    .pageScroll .pageBody .pageContent.projectContent { padding: 24px 24px 48px; }
+  }
   .topPromotion { grid-column: 1 / -1; grid-row: 1; z-index: 1; }
 
   .pageBackground {
@@ -521,6 +578,8 @@ async function chooseProject(mode: "create" | "open") {
       }
     }
   }
+
+  .homeShelf { grid-column: 2; grid-row: 2; }
 
   .assetsPanel {
     position: relative;

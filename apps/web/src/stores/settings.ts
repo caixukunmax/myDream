@@ -11,6 +11,7 @@ import { nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
 import type { ReasoningEfforts, ThinkingLevel } from "@toonflow/server/modelReasoning";
 import type { ProviderSources } from "@toonflow/server/channel";
 import http from "@/lib/http";
+import { deviceSettings, loadProjectFile, loadProjectFiles, saveProjectFiles } from "./projectFiles";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import "element-plus/es/components/message/style/css";
 
@@ -221,6 +222,7 @@ export async function loadSettings() {
   if (data.code !== 200 || !data.data || typeof data.data !== "object" || Array.isArray(data.data)) {
     throw new Error("读取设置失败");
   }
+  await loadProjectFiles(data.data);
   settings.value = data.data;
   settingsRevision = headers["x-toonflow-settings-revision"] === undefined ? undefined : Number(headers["x-toonflow-settings-revision"]);
   await refreshModelChoices();
@@ -230,6 +232,29 @@ export async function loadSettings() {
   void refreshToonflowProvider();
 }
 
+export async function prepareProject(directory: string) {
+  await flushProjectFiles();
+  const stores = JSON.parse(JSON.stringify(settings.value.stores ?? {}));
+  const data = await loadProjectFile(directory, stores);
+  if (!data) return;
+  applyingSettings = true;
+  try {
+    const key = "toonflow:documentLayout:" + directory;
+    const current = { ...(settings.value.stores as Record<string, unknown>), assetShelf: stores.assetShelf } as Record<string, unknown>;
+    if (stores[key]) current[key] = stores[key];
+    else delete current[key];
+    settings.value.stores = current;
+  } finally { applyingSettings = false; }
+  return data;
+}
+
+export async function flushProjectFiles() {
+  await nextTick();
+  const saving = saveQueue.then(() => saveProjectFiles(settings.value));
+  saveQueue = saving.catch(() => {});
+  await saving;
+}
+
 export function saveSettings(update?: (current: Record<string, unknown>) => Record<string, unknown> | undefined, signal?: AbortSignal) {
   // ACT: 队列内读取最新配置再计算变更，确认成功后发布；仅协调当前页面的保存。
   const saving = saveQueue.then(async () => {
@@ -237,12 +262,13 @@ export function saveSettings(update?: (current: Record<string, unknown>) => Reco
     const patch = update?.(settings.value);
     if (update && !patch) return false;
     const requestedSettings = { ...settings.value, ...patch };
+    await saveProjectFiles(requestedSettings);
     const requestedMultiTenantVersion = multiTenantVersion;
     const providerFields = ["customProviders", "mediaProviderConfigs", "toonflowProvider"] as const;
     const requestedProviders = providerFields.map(field => JSON.stringify(requestedSettings[field]));
     const requestedNodeMenu = JSON.stringify(((patch?.general ?? settings.value.general) as { nodeMenu?: unknown } | undefined)?.nodeMenu);
     const { data, headers } = await axios.put<{ code: number; data: { customProviders?: CustomProvider[]; mediaProviderConfigs?: Record<string, unknown>; toonflowProvider?: CustomProvider | null; nodeMenu?: StoredNodeMenuItem[] | null; aiModels?: ResolvedAiModel[]; multiTenantEnabled?: boolean } | null }>(
-      "/api/settings/save", { settings: requestedSettings, ...(settingsRevision === undefined ? {} : { expectedRevision: settingsRevision }) }, { signal, headers: { "x-toonflow-workspace": "1" } },
+      "/api/settings/save", { settings: deviceSettings(requestedSettings), ...(settingsRevision === undefined ? {} : { expectedRevision: settingsRevision }) }, { signal, headers: { "x-toonflow-workspace": "1" } },
     );
     signal?.throwIfAborted();
     if (data.code !== 200) throw new Error("保存设置失败");

@@ -11,10 +11,12 @@ import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/
 import { beginGeneration, getProviderPrice } from "@/utils/media/billing";
 import { detectMimeType, readPriceReference } from "@/utils/media/priceReference";
 import { modelGateway } from "@/utils/multiTenant/gateway";
+import { consumptionPatch, type Consumption } from "./consumption";
 import { padAudio } from "./audioPadding";
 
 const maxMediaSize = 100 * 1024 * 1024;
 export type MediaGenerationCheckpoint = {
+  consumption?: Consumption;
   providerData?: ProviderTaskData;
   assets?: Extract<MediaAsset, { type: "url" }>[];
   assetCount?: number;
@@ -342,7 +344,7 @@ async function executeMedia(
     if (!Array.isArray(assets) || !assets.length) invalid("供应商未返回生成结果");
     if (checkpoint?.assetCount !== undefined && checkpoint.assetCount !== assets.length) invalid("恢复任务的结果数量发生变化");
     // ACT: 只持久化下载地址；二进制直接落盘，避免把大媒体复制进任务 JSON。未落盘部分由 resumeTask 重新取回。
-    await task?.save({ assetCount: assets.length, assets: resumableAssets(assets, mediaType) });
+    await task?.save({ assetCount: assets.length, assets: resumableAssets(assets, mediaType), ...consumptionPatch(assets) });
     let refreshed = false;
     for (let index = 0; index < assets.length; index++) {
       signal?.throwIfAborted();
@@ -357,7 +359,7 @@ async function executeMedia(
         assets = await resumeAssets();
         refreshed = true;
         if (!Array.isArray(assets) || assets.length !== checkpoint.assetCount) invalid("恢复任务的结果数量发生变化");
-        await task!.save({ assets: resumableAssets(assets, mediaType) });
+        await task!.save({ assets: resumableAssets(assets, mediaType), ...consumptionPatch(assets) });
         content = await assetBytes(assets[index]!, mediaType, signal, redirect);
       }
       const { bytes, mimeType } = mediaType === "audio" && request.minimumAudioDuration

@@ -36,6 +36,8 @@ registerSheet("官方构图", "composeB", 2, 3, 6);
 // 风格视频与同一条目的静态参考图共存，导入的本地素材仍有优先权。
 clips.set("影视风格/古偶仙侠风", base + "guidance/styleXianxia.mp4");
 clips.set("影视风格/武侠江湖风", base + "guidance/styleWuxia.mp4");
+clips.set("影视风格/新中式美学风", base + "guidance/styleNewChinese.mp4");
+clips.set("影视风格/民国谍战风", base + "guidance/styleRepublicSpy.mp4");
 presets.filter(item => item.source === "官方节奏").forEach((entry, index) => {
   clips.set(entry.id, base + "guidance/rhythm" + String(index + 1).padStart(2, "0") + ".mp4");
 });

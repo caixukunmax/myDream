@@ -40,6 +40,11 @@ type FrameRole = "first" | "last";
 const props = defineProps<{ items: NodeInputValue[]; assignments: Partial<Record<FrameRole, string | null>>; choices: { id: string; name: string; disabled?: boolean }[]; disabled?: boolean; firstOnly?: boolean }>();
 const emit = defineEmits<{ select: [role: FrameRole, referenceId: string]; asset: [role: FrameRole]; remove: [role: FrameRole]; swap: []; preview: [item: NodeInputValue, url: string] }>();
 const activeRole = ref<FrameRole>();
+defineExpose({
+  openPicker(role: FrameRole) {
+    activeRole.value = role;
+  },
+});
 const dragRole = ref<FrameRole>();
 const { id: canvasRuntimeId } = useVueFlow();
 const slots = computed(() => (props.firstOnly ? ["first"] as const : ["first", "last"] as const).map(role => ({

@@ -5,6 +5,8 @@
 
 <script setup lang="ts">
 import { ElDrawer } from "element-plus";
+// 首页可直接打开资源库，不能依赖工作区路由先加载抽屉样式。
+import "element-plus/es/components/drawer/style/css";
 defineOptions({ inheritAttrs: false });
 defineProps<{ embedded?: boolean; title: string }>();
 const visible = defineModel<boolean>({ required: true });

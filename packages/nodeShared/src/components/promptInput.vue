@@ -3,7 +3,7 @@
     <el-button v-if="library.available && !hideControls" class="libraryButton" :class="{ besideExpand: expandable }" :icon="IconBooks" text circle title="从提示词库选用" aria-label="从提示词库选用" @mousedown.prevent @click.stop="openLibrary" />
     <el-button v-if="expandable && !hideControls" class="expandButton" :icon="IconMaximize" text circle title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click.stop="expanded = true" />
     <teleport :to="expandedTarget || 'body'" :disabled="!expanded || !expandedTarget">
-      <div ref="senderElement" class="promptInput nodrag nopan nowheel" :class="{ expandedInput: expanded }" @keydown.capture="handleMentionKey" @click.capture="previewReference" />
+      <div ref="senderElement" class="promptInput nodrag nopan nowheel" :class="{ expandedInput: expanded }" @paste.capture="pasteReferences" @keydown.capture="handleMentionKey" @click.capture="previewReference" />
     </teleport>
   </div>
   <el-dialog v-if="expandable" v-model="expanded" class="promptEditorDialog" title="生成提示词" width="80%" alignCenter appendToBody :closeOnClickModal="false" @opened="sender?.focus('mark')" @close="expanded = false" @closed="sender?.focus('mark')">
@@ -30,13 +30,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, inject, nextTick, ref, watch } from "vue";
 import { ElButton, ElDialog, ElImageViewer, ElMessage, useZIndex } from "element-plus";
 import { IconBooks, IconMaximize } from "@tabler/icons-vue";
 import { usePromptLibrary, type PromptLibraryKind } from "../promptLibrary";
 import xSender, { type AnyTagProps, type MentionItem } from "x-sender";
 import "x-sender/lib/XSender.css";
 import type { MaterialMention, ReferenceMention } from "../useNodeReferences";
+import { getMediaMimeType } from "../mediaTypes";
 import { getPromptText } from "../promptText";
 import { findNamedPromptReferences } from "../namedPromptReferences";
 import promptReferenceMenu from "./promptReferenceMenu.vue";
@@ -45,6 +46,7 @@ type Reference = ReferenceMention;
 const props = defineProps<{
   references: Reference[];
   materials?: MaterialMention[];
+  pasteImages?: (images: File[]) => Promise<void>;
   selectMaterial?: (id: string) => Promise<Reference | undefined>;
   selectFirstFrame?: (id: string) => Promise<Reference | undefined>;
   setDuration?: (seconds: number) => Promise<void>;
@@ -76,6 +78,31 @@ function openLibrary() {
 }
 const senderElement = ref<HTMLElement>();
 const expanded = ref(false);
+const clipboardFiles = inject<((event: ClipboardEvent) => Promise<File[]> | undefined) | undefined>("getPromptClipboardFiles", undefined);
+
+// 在 XSender 消费 paste 前区分图片和文字。展开编辑时同一元素会随 teleport 移动。
+async function pasteReferences(event: ClipboardEvent) {
+  const paste = props.pasteImages;
+  const element = senderElement.value;
+  const transfer = event.clipboardData;
+  if (!paste || !element || event.defaultPrevented || transfer?.types.includes("application/chat-nodes")) return;
+  const files = Array.from(transfer?.files ?? []);
+  const image = (file: File) => getMediaMimeType(file).startsWith("image/");
+  if (!files.some(image) && transfer?.getData("text/plain")) return;
+  try {
+    const pending = files.length ? Promise.resolve(files) : clipboardFiles?.(event);
+    if (!pending) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const images = (await pending).filter(image);
+    if (senderElement.value !== element || !element.isConnected) return;
+    if (!images.length) return void ElMessage.warning("未读取到图片，请复制图片或使用上传按钮");
+    await paste(images);
+    if (expanded.value && element.isConnected) ElMessage.success(`已添加 ${images.length} 张参考图`);
+  } catch (error) {
+    if (element.isConnected) ElMessage.error(error instanceof Error ? error.message : "粘贴参考图失败");
+  }
+}
 const expandedTarget = ref<HTMLElement>();
 const { nextZIndex } = useZIndex();
 const mentionMenu = ref<InstanceType<typeof promptReferenceMenu>>();

@@ -82,5 +82,15 @@ export function useMediaPrice(
     return ai.getMediaPrice(request, signal);
   }
 
-  return { state, blocked, visible, getQuote };
+  // 历史估算仅供展示，不参与官方报价缓存、扣款确认或生成拦截。
+  const historyKey = computed(() => {
+    if (!requestKey.value || state.value.price || state.value.loading) return;
+    const keys: string[] = JSON.parse(requestKey.value);
+    if (keys.length !== 1) return;
+    const { directory, mediaType, videoDurations, ...request } = JSON.parse(keys[0]!);
+    if (!directory || !["libtvMcp", "libtv", "xiaoyunque"].includes(request.providerId)) return;
+    if (mediaType !== "audio") request.prompt = "";
+    return JSON.stringify({ directory, mediaType, request });
+  });
+  return { state, blocked, visible, getQuote, historyKey };
 }

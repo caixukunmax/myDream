@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, nextTick, ref } from "vue";
 import axios from "axios";
+import { flushProjectFiles, prepareProject } from "./settings";
 import type { AgentAttachment } from "@/components/agent/types";
 
 export type Project = {
@@ -8,11 +9,37 @@ export type Project = {
   name: string;
   lastOpenedAt: number;
 };
+type ProjectDetails = { favorite?: boolean; folder?: string; cover?: string };
 export type ProjectSession = { canvasIds: string[]; activeCanvasId: string; selections: Record<string, string[]>; panel: "canvas" | "document" | "materials" | "assets" | "tasks" };
 
 export const useWorkspaceStore = defineStore("workspace", () => {
   const project = ref<Project | null>(null);
   const projectList = ref<Project[]>([]);
+  const projectDetails = ref<Record<string, ProjectDetails>>({});
+  const removedProjects = ref<Project[]>([]);
+  const folderNames = ref<string[]>([]);
+  // 兼容旧版仅在项目上记录的分组，移出最后一个项目后也保留空文件夹。
+  const projectFolders = computed(() => [...new Set(folderNames.value.concat(projectList.value.flatMap(({ directory }) => {
+    const folder = projectDetails.value[directory]?.folder;
+    return folder ? [folder] : [];
+  })))].sort((a, b) => a.localeCompare(b)));
+  function changeFolder(previous: string, name: string) {
+    if (previous === name) return;
+    const next = projectFolders.value.filter(item => item !== previous);
+    if (name && !next.includes(name)) next.push(name);
+    folderNames.value = next;
+    if (previous) {
+      for (const details of Object.values(projectDetails.value)) {
+        if (details.folder === previous) details.folder = name;
+      }
+    }
+  }
+  function updateProjectDetails(directory: string, patch: ProjectDetails) {
+    if (projectList.value.some(item => item.directory === directory)) {
+      if ("folder" in patch) folderNames.value = projectFolders.value;
+      projectDetails.value[directory] = { ...projectDetails.value[directory], ...patch };
+    }
+  }
   const openedDirectories = ref<string[]>([]);
   const projectSessions = ref<Record<string, ProjectSession>>({});
   const projectOpening = ref(false);
@@ -69,9 +96,22 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     signal?.throwIfAborted();
     if (data.code !== 200 || !data.data?.directory) throw new Error(data.message || "工作目录校验失败");
     const checkedDirectory = data.data.directory;
+    const saved = await prepareProject(checkedDirectory);
+    signal?.throwIfAborted();
     const existing = projectList.value.find(project => project.directory === previousDirectory)
-      ?? projectList.value.find(project => project.directory === checkedDirectory);
-    const added = { directory: checkedDirectory, name: name?.trim() || existing?.name || checkedDirectory.split(/[\\/]/).filter(Boolean).at(-1) || checkedDirectory, lastOpenedAt: Date.now() };
+      ?? projectList.value.find(project => project.directory === checkedDirectory)
+      ?? removedProjects.value.find(project => project.directory === checkedDirectory);
+    removedProjects.value = removedProjects.value.filter(item => item.directory !== checkedDirectory);
+    if (previousDirectory !== checkedDirectory && projectDetails.value[previousDirectory]) {
+      projectDetails.value[checkedDirectory] ??= projectDetails.value[previousDirectory];
+      delete projectDetails.value[previousDirectory];
+    }
+    if (saved) {
+      projectDetails.value[checkedDirectory] = saved.details;
+      if (saved.session) projectSessions.value[checkedDirectory] = saved.session;
+      else delete projectSessions.value[checkedDirectory];
+    }
+    const added = { directory: checkedDirectory, name: name?.trim() || saved?.name || existing?.name || checkedDirectory.split(/[\\/]/).filter(Boolean).at(-1) || checkedDirectory, lastOpenedAt: Date.now() };
     projectList.value = [
       added,
       ...projectList.value.filter(item => item.directory !== previousDirectory && item.directory !== checkedDirectory),
@@ -79,7 +119,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     return added;
   }
 
-  async function flushProject() { await beforeProjectChange?.(); }
+  async function flushProject() { await beforeProjectChange?.(); await flushProjectFiles(); }
 
   async function openProject(path: string, previousDirectory = path, signal?: AbortSignal, refresh = false) {
     if (projectOpening.value) throw new Error("正在切换项目，请稍候");
@@ -113,15 +153,26 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   }
 
   function removeProject(path: string) {
+    const item = projectList.value.find(entry => entry.directory === path);
+    if (!item) return;
+    folderNames.value = projectFolders.value;
+    removedProjects.value.unshift(item);
     closeProjectTab(path);
     projectList.value = projectList.value.filter(item => item.directory !== path);
     if (project.value?.directory === path) project.value = null;
   }
 
-  return { getProjectSession, project, projectList, openedProjects, openedDirectories, projectSessions, projectOpening, projectSwitching, registerBeforeProjectChange, flushProject, rememberSession, closeProjectTab, sceneList, projectLoading, projectLoadingDrawn, projectLoadingVisible, pendingAgentMessage, addProject, addScene, renameScene, removeScene, openProject, closeProject, renameProject, removeProject };
+  function restoreProject(path: string) {
+    const item = removedProjects.value.find(entry => entry.directory === path);
+    if (!item) return;
+    if (!projectList.value.some(entry => entry.directory === path)) projectList.value.unshift(item);
+    removedProjects.value = removedProjects.value.filter(entry => entry.directory !== path);
+  }
+
+  return { folderNames, changeFolder, removedProjects, restoreProject, getProjectSession, project, projectList, projectDetails, projectFolders, updateProjectDetails, openedProjects, openedDirectories, projectSessions, projectOpening, projectSwitching, registerBeforeProjectChange, flushProject, rememberSession, closeProjectTab, sceneList, projectLoading, projectLoadingDrawn, projectLoadingVisible, pendingAgentMessage, addProject, addScene, renameScene, removeScene, openProject, closeProject, renameProject, removeProject };
 }, {
   persist: {
     key: "toonflow.projectList",
-    pick: ["project", "projectList", "sceneList", "openedDirectories", "projectSessions"],
+    pick: ["project", "projectList", "projectDetails", "folderNames", "removedProjects", "sceneList", "openedDirectories", "projectSessions"],
   },
 });

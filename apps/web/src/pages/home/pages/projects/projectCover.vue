@@ -1,6 +1,9 @@
 <template>
   <span ref="element" class="projectCover" aria-hidden="true">
     <img v-if="coverUrl && !failed" :src="coverUrl" alt="" draggable="false" decoding="async" @error="failed = true" />
+    <svg v-else-if="imagePlaceholder" width="48" height="36" viewBox="0 0 48 36" fill="currentColor">
+      <path d="M1 31 16 8q2-3 4 0l10 15 5-7q1.5-2 3 0l9 15q1 2-2 2H3q-3 0-2-2" /><circle cx="32" cy="8" r="4" />
+    </svg>
     <icon-folder v-else :size="36" />
   </span>
 </template>
@@ -10,7 +13,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { IconFolder } from "@tabler/icons-vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 
-const props = defineProps<{ directory: string }>();
+const props = defineProps<{ directory: string; imagePlaceholder?: boolean }>();
 const element = ref<HTMLElement>();
 const visible = ref(false);
 const coverUrl = ref("");

@@ -1,18 +1,22 @@
 <template>
   <nodeSkeleton
     v-bind="nodeProps"
-    class="videoStudio"
+    flushMedia
+    class="videoStudio mediaStudio"
     :titleDetail="resolution"
-    :processing="nodeProcessing"
-    :processingText="running ? `生成中 · 已用时 ${generationElapsed}` : undefined"
+    :processing="uploading || uploadingReference"
+    :progressSize="generationCard?.size"
     v-model:bottomVisible="node.selected"
     :topVisible="node.selected"
     topWidth="max-content"
     :downloadUrl="previewUrl"
     :downloadName="outputFile?.url.split(/[\\/]/).at(-1)"
     @fullscreen="player?.enterFullscreen()"
-    :bottomWidth="660"
+    :bottomWidth="654"
     :mediaAspect="displayUrl ? videoAspect : 0">
+    <template #progress="{ readOnly }">
+      <mediaGenerationCard v-if="generationCard" :state="generationCard" :selected="node.selected" :readOnly="readOnly" />
+    </template>
     <template #topActions>
       <el-button v-if="currentXyqResult?.stage === 'draft'" text :disabled="generating || deleting || uploading || pendingRecovery || cancelling || actions?.processing || !currentXyqResult.draftTaskId || currentXyqResult.draft === false || !draftFinalModel" title="手动提交单独计费的成片任务，继承当前样片" aria-label="手动转成片" @click.stop="startDraftFinal().catch(error => showNodeError(error, '样片转成片失败'))">转成片（单独计费）</el-button>
       <el-button :icon="IconMovie" text :disabled="!outputFile || generating || deleting || uploading || actions?.processing || actions?.creatingAnalysis" @click.stop="actions?.createRetake()">片段重拍</el-button>
@@ -52,20 +56,34 @@
         :label="previewMode === 'clip' ? '重拍选区预览' : '视频预览'"
         @ready="value => value && startPreview()"
         @loadedmetadata="resizeVideo" />
-      <div v-else class="videoEmpty" role="img" aria-label="暂无生成视频">
-        <icon-camera-ai :size="48" stroke="1.25" aria-hidden="true" />
-      </div>
+      <mediaEmpty v-else class="videoEmpty" label="暂无生成视频">
+        <template #symbol><icon-player-play-filled :size="42" /></template>
+        <template v-if="node.selected && !data.retake" #default>
+          <button v-if="frameShortcuts.pair" type="button" :disabled="editorLocked" @click="openFramePicker(true)">
+            <icon-layers-subtract :size="13" />首尾帧生视频
+          </button>
+          <button v-if="frameShortcuts.first" type="button" :disabled="editorLocked" @click="openFramePicker(false)">
+            <icon-sparkles :size="13" />首帧生视频
+          </button>
+          <button v-else type="button" :disabled="editorLocked" @click="referenceFileInput?.click()">
+            <icon-upload :size="13" />上传参考素材
+          </button>
+          <button v-if="!frameShortcuts.pair" type="button" :disabled="editorLocked" @click="toolMenu?.replaceSource('导入当前视频')">
+            <icon-movie :size="13" />导入当前视频
+          </button>
+        </template>
+      </mediaEmpty>
     </mediaNodePreview>
     <template #bottom>
       <div class="creationPanel" :class="{ guidanceExpanded: guidanceOpen }">
       <div :id="`videoGuidance-${id}`" class="creationStrip" role="group" aria-label="视频创作选项" :aria-hidden="!guidanceOpen">
-        <div v-for="item in creativeOptions" :key="item.label" class="option" :class="{ applied: !!chosenLabel(item.label) }">
-          <button type="button" :disabled="!guidanceOpen || editorLocked || (!plazaPicker && item.label !== '相机')"
-            :aria-label="'选择' + item.label" :title="chosenLabel(item.label) || item.label" @mousedown.prevent @click.stop="activeGuide = item.label">
-            <i :style="swatch(item.label)"><component :is="item.icon" :size="18" /></i>
-            <span>{{ item.label }}<b v-if="chosenLabel(item.label)">{{ chosenLabel(item.label) }}</b></span>
+        <div v-for="label in creativeOptions" :key="label" class="option" :class="{ applied: !!chosenLabel(label) }">
+          <button type="button" :disabled="!guidanceOpen || editorLocked || (!plazaPicker && label !== '相机')"
+            :aria-label="'选择' + label" :title="chosenLabel(label) || label" @mousedown.prevent @click.stop="activeGuide = label">
+            <guideArtwork :label="label" :swatch="swatch(label)" />
+            <span>{{ label }}<b v-if="chosenLabel(label)">{{ chosenLabel(label) }}</b></span>
           </button>
-          <button v-if="chosenLabel(item.label)" type="button" class="clear" :disabled="!guidanceOpen || editorLocked" :aria-label="'清除' + item.label" @mousedown.prevent @click.stop="applyGuide(item.label)">×</button>
+          <button v-if="chosenLabel(label)" type="button" class="clear" :disabled="!guidanceOpen || editorLocked" :aria-label="'清除' + label" @mousedown.prevent @click.stop="applyGuide(label)">×</button>
         </div>
       </div>
       <el-card class="promptCard" shadow="never" :bodyStyle="{ padding: '10px 12px 8px' }">
@@ -116,6 +134,7 @@
           </template>
         </div>
         <frameReferences
+          ref="framePicker"
           v-if="frameRole === 'either' || optionalFirstFrame"
           :firstOnly="optionalFirstFrame"
           :items="refList"
@@ -139,38 +158,27 @@
           <strong>当前为样片</strong><span v-if="currentXyqResult.draftTaskId">样片任务 ID：<code>{{ currentXyqResult.draftTaskId }}</code></span><span v-else>服务端未返回样片任务 ID；已保留预览和原任务，暂不能转成片。</span>
         </div>
         <div v-if="selectedModel?.videoDraft" class="xyqDraftNotice">生成 {{ selectedModel.videoDraft.previewResolution }} 样片；完成后停止，转 {{ selectedModel.videoDraft.finalResolution }} 成片需单独点击上方按钮。</div>
-        <promptInput v-if="!data.retake || (sourceFile && trackClips.length)" ref="promptEditor" v-model="editorModel" :text="data.retake ? combinedPromptText : data.prompt" @update:text="value => { if (!data.retake) data.prompt = value; }" :references="promptReferences" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectFirstFrame="selectNamedFirstFrame" :setDuration="selectPromptDuration" :selectAsset="selectAssetReference" libraryKind="video" :libraryLabel="node.data.label || '视频生成提示词'" resolveNamedReferences expandable hideControls />
-        <div class="promptMeta">
+        <promptInput v-if="!data.retake || (sourceFile && trackClips.length)" ref="promptEditor" placeholder="描述你想生成的画面，输入 @ 引用素材" :pasteImages="pasteImages" v-model="editorModel" :text="data.retake ? combinedPromptText : data.prompt" @update:text="value => { if (!data.retake) data.prompt = value; }" :references="promptReferences" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectFirstFrame="selectNamedFirstFrame" :setDuration="selectPromptDuration" :selectAsset="selectAssetReference" libraryKind="video" :libraryLabel="node.data.label || '视频生成提示词'" resolveNamedReferences expandable hideControls />
+        <div v-if="promptCharacterCount || guideText" class="promptMeta">
           <button v-if="guideText" type="button" @click.stop="activeGuide = '预览'">影视指导 · {{ guideCount }}　查看生成提示词</button>
           总字数 {{ promptCharacterCount }}
         </div>
         <div class="promptFooter">
           <modelSelect
             media
+            :showXyqSetup="!data.retake"
             :loadLibTv="!data.retake && !models.some(item => item.providerId === 'libtvMcp')"
-            :empty="!models.length"
+            :groups="modelGroups"
             :modelValue="selectedModel ? data.model : ''"
             class="modelSelect"
-            filterable
             :loading="modelsLoading"
             :disabled="generating || deleting"
             :placeholder="data.model && !modelsLoading ? '模型不可用' : '选择模型'"
             aria-label="生成模型"
             noDataText="请先在设置中添加视频模型"
-            placement="top-start"
             @update:modelValue="selectModel"
             @visibleChange="(visible: boolean) => visible && loadModels().catch((error) => showNodeError(error, '模型读取失败'))">
             <template v-if="!selectedModel" #prefix><icon-sparkles :size="17" /></template>
-            <template #label="{ label }"><modelLabel :label="label" :providerId="selectedModel?.providerId" :modelId="selectedModel?.modelId" /></template>
-            <el-option-group v-for="provider in modelGroups" :key="provider.id" :label="provider.label">
-              <el-option
-                v-for="item in provider.models"
-                :key="item.modelId"
-                :label="item.label"
-                :value="getNodeModelKey(item)">
-                <modelLabel :label="item.label" :providerId="item.providerId" :modelId="item.modelId" />
-              </el-option>
-            </el-option-group>
           </modelSelect>
           <generationSettings
             v-model:duration="data.duration"
@@ -185,14 +193,13 @@
             :matchingModes="selectableModes"
             :disabled="generating || deleting || !selectedModel" />
           <div class="generationActions">
-            <mediaPrice v-if="priceInput" :quote="mediaQuote" />
-            <el-button
-              class="sendButton"
-              :icon="running ? IconPlayerStop : IconArrowUp"
+            <mediaPrice v-if="!generationCard && priceInput" :quote="mediaQuote" />
+            <mediaGenerationButton
+              :running="!!generationCard"
+              :pendingRecovery="pendingRecovery"
+              :action="data.retake ? '重拍所选片段' : selectedModel?.videoDraft ? '生成样片' : '生成视频'"
               :disabled="costBlocked || actions?.processing || cancelling || deleting || uploading || uploadingReference || (!generating && !pendingRecovery && (!selectedModel || (data.retake ? !retakeReady : !generationPrompt)))"
-              :title="running ? '停止生成' : pendingRecovery ? '复查任务' : data.retake ? '重拍所选片段' : selectedModel?.videoDraft ? '生成样片' : '生成视频'"
-              :aria-label="running ? '停止生成' : pendingRecovery ? '复查任务' : data.retake ? '重拍所选片段' : selectedModel?.videoDraft ? '生成样片' : '生成视频'"
-              @click="running ? generationState.cancel().catch(error => showNodeError(error, '停止生成失败')) : startGeneration().catch((error) => showNodeError(error, '视频生成失败'))" />
+              @click="startGeneration().catch((error) => showNodeError(error, '视频生成失败'))" />
           </div>
         </div>
       </el-card>
@@ -224,20 +231,17 @@ import { ElDialog } from "element-plus";
 import type { PlazaSelection } from "@toonflow/node-shared/plazaSelection";
 import { cameraLabel, guidanceText, type CameraSettings, type Guidance } from "./guidance";
 import cameraPicker from "./components/cameraPicker.vue";
-import { useVueFlow } from "@vue-flow/core";
-import { ElButton, ElCard, ElOption, ElOptionGroup, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
-import { IconCameraAi, IconSparkles, IconArrowUp, IconPlayerStop, IconPlayerPlay, IconPlayerPause, IconTrash, IconTransfer, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconChevronDown, IconUserScan, IconWorld, IconPalette, IconLayoutGrid, IconMetronome, IconCamera, IconMasksTheater, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize } from "@tabler/icons-vue";
+import { ElButton, ElCard, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
+import { IconPlayerPlayFilled, IconSparkles, IconPlayerPlay, IconPlayerPause, IconTrash, IconTransfer, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconChevronDown, IconUserScan, IconWorld, IconLayoutGrid, IconUpload, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize } from "@tabler/icons-vue";
 import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeMediaResult, type NodeVideoRequest, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
 import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
 import { getVideoModeRatios } from "@toonflow/providers";
-import modelLabel from "@toonflow/node-shared/modelLabel";
 import modelSelect from "@toonflow/node-shared/modelSelect";
 import { showNodeError } from "@toonflow/node-shared/showNodeError";
 import { useNodeGeneration, type NodeGenerationTask } from "@toonflow/node-shared/useNodeGeneration";
 import { useNodePersistence } from "@toonflow/nodes-scaffold/nodeDocument";
-import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
 import { getModelFormValues, useModelForm } from "@toonflow/node-shared/useModelForm";
-import { useNodeReferences } from "@toonflow/node-shared/useNodeReferences";
+import { useNodeReferences, useReferenceUpload } from "@toonflow/node-shared/useNodeReferences";
 import { getPromptText } from "@toonflow/node-shared/promptText";
 import promptInput from "@toonflow/node-shared/promptInput";
 import videoPlayer from "@toonflow/node-video/videoPlayer";
@@ -248,6 +252,9 @@ import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
 import videoActions from "@toonflow/node-video/videoActions";
 import referenceItem from "@toonflow/node-shared/referenceItem";
 import mediaHistory from "@toonflow/node-shared/mediaHistory";
+import { mediaGenerationButton, mediaGenerationCard } from "@toonflow/node-shared/mediaStudio";
+import mediaEmpty from "@toonflow/node-shared/mediaEmpty";
+import guideArtwork from "@toonflow/node-shared/guideArtwork";
 import mediaPrice from "@toonflow/node-shared/mediaPrice";
 import { useMediaPrice } from "@toonflow/node-shared/useMediaPrice";
 import generationSettings from "./components/generationSettings.vue";
@@ -255,7 +262,7 @@ import frameReferences from "./components/frameReferences.vue";
 
 defineOptions({
   inheritAttrs: false,
-  icon: IconCameraAi,
+  icon: IconPlayerPlayFilled,
   handles: [
     { id: "in", type: "target", dataType: ["IMAGE", "VIDEO", "AUDIO", "STRING"], label: "图片、视频、音频、文本输入" },
     { id: "video", type: "source", dataType: "VIDEO", label: "视频输出" },
@@ -279,18 +286,16 @@ const xyqDraftTaskSchema = z.object({ xyqJobId: z.uuid(), stage: z.enum(["draft"
 const isRetakeTime = (tag: PromptModel[number][number]) => tag.type === "Custom" && tag.html.startsWith('<span class="retakeTime">');
 const data = computed(() => node.data as { guidance?: Guidance; retake?: boolean; retakeClipId?: string; noRetakeClips?: boolean; otherClips?: RetakeClip[]; retakePromptInitialized?: boolean; clipStart?: number; clipLength?: number; prompt: string; promptModel: PromptModel; model: string; duration?: number; resolution: string; ratio: string; mode: string; frameReferences?: FrameAssignments; generateAudio: boolean; other: Record<string, unknown>; xyqDrafts?: Record<string, XyqDraftInfo> });
 const nodePersistence = useNodePersistence();
-const flow = useVueFlow();
 const promptEditor = ref<InstanceType<typeof promptInput>>();
 const referenceFileInput = ref<HTMLInputElement>();
-const uploadingReference = ref(false);
 const editorLocked = computed(() => generating.value || deleting.value || uploading.value || uploadingReference.value || !!actions.value?.processing);
 const promptCharacterCount = computed(() => Array.from(data.value.retake ? combinedPromptText.value : data.value.prompt).length);
 const guidanceOpen = ref(false);
-const creativeOptions = [{ label: "风格", icon: IconMasksTheater }, { label: "配色", icon: IconPalette }, { label: "构图", icon: IconLayoutGrid }, { label: "节奏", icon: IconMetronome }, { label: "相机", icon: IconCamera }] as const;
+const creativeOptions = ["风格", "配色", "构图", "节奏", "相机"] as const;
 const plazaPicker = inject<Component | undefined>("plazaPicker", undefined);
 const activeGuide = ref<keyof Guidance | "预览">();
 const guideText = computed(() => guidanceText(data.value.guidance));
-const guideCount = computed(() => creativeOptions.filter(item => chosenLabel(item.label)).length);
+const guideCount = computed(() => creativeOptions.filter(label => chosenLabel(label)).length);
 function chosenLabel(key: keyof Guidance) {
   return key === "相机" ? cameraLabel(data.value.guidance?.相机) : data.value.guidance?.[key]?.title;
 }
@@ -323,28 +328,8 @@ async function uploadReference(event: Event) {
   const file = input.files?.[0];
   input.value = "";
   if (!file || editorLocked.value) return;
-  const context = nodePersistence?.();
-  if (!context) return void showNodeError("当前节点没有工作区上下文", "上传参考素材失败");
-  uploadingReference.value = true;
-  try {
-    const mimeType = getMediaMimeType(file);
-    if (!file.size || file.size > 100 * 1024 * 1024) throw new Error("参考素材不能为空且不能超过 100 MB");
-    const kind = mimeType.split("/")[0];
-    if (kind !== "image" && kind !== "video" && kind !== "audio") throw new Error("请选择图片、视频或音频文件");
-    const type = `remote-${kind}Node`;
-    if (!flow.nodeTypes?.value?.[type]) throw new Error("请先安装并启用对应的素材节点");
-    const sourceId = crypto.randomUUID();
-    const url = await uploadNodeFile(files.getWorkspaceFiles(), sourceId, file);
-    const current = nodePersistence?.();
-    if (disposed || flow.findNode(id) !== node || current?.directory !== context.directory || current?.canvasPath !== context.canvasPath) return;
-    flow.addNodes({ id: sourceId, type, position: { x: node.position.x - 300, y: node.position.y + refList.value.length * 32 }, data: { label: file.name, outputs: { [kind]: { dataType: kind.toUpperCase(), value: { url, mimeType } } } } });
-    flow.addEdges({ id: crypto.randomUUID(), source: sourceId, sourceHandle: kind, target: id, targetHandle: "in" });
-    await nextTick();
-  } catch (error) {
-    if (!disposed) showNodeError(error, "上传参考素材失败");
-  } finally {
-    uploadingReference.value = false;
-  }
+  try { await addReferences([file]); }
+  catch (error) { if (!disposed) showNodeError(error, "上传参考素材失败"); }
 }
 if (data.value.retake) {
   data.value.retakeClipId ??= crypto.randomUUID();
@@ -361,6 +346,7 @@ data.value.generateAudio ??= true;
 data.value.ratio ??= "9:16";
 data.value.other ??= {};
 const { refList, referenceMentions, materialMentions, selectMaterialReference, selectAssetReference, setReferencePreview, removeReference } = useNodeReferences();
+const { uploadingReference, addReferences } = useReferenceUpload("video", (): boolean => editorLocked.value);
 const models = shallowRef<NodeMediaModel[]>([]);
 const modelsLoading = ref(false);
 const uploading = ref(false);
@@ -691,14 +677,44 @@ const mediaCounts = computed(() => ({
 }));
 const matchingModes = computed(() => getMatchingModes(selectedModel.value));
 const selectableModes = computed(() => getMatchingModes(selectedModel.value, true));
+const framePicker = ref<InstanceType<typeof frameReferences>>();
+// 有引用时沿用当前模式，避免打开快捷入口就改变已有素材的用途。
+const frameShortcuts = computed(() => {
+  const available = selectedModel.value?.videoModeOptions?.filter(option => {
+    const mode = JSON.stringify(option.mode);
+    return (!refList.value.length || mode === data.value.mode)
+      && selectableModes.value.some(item => JSON.stringify(item) === mode);
+  });
+  const pair = available?.find(option => option.frameRole === "either");
+  return { pair, first: available?.find(option => option.optionalFirstFrame) ?? pair };
+});
+async function openFramePicker(pair: boolean) {
+  const option = pair ? frameShortcuts.value.pair : frameShortcuts.value.first;
+  if (!option || editorLocked.value || data.value.retake) return;
+  data.value.mode = JSON.stringify(option.mode);
+  await nextTick();
+  framePicker.value?.openPicker(pair && data.value.frameReferences?.first ? "last" : "first");
+}
 
-function getMatchingModes(choice?: NodeMediaModel, preparing = false) {
+function pasteImages(images: File[]) {
+  return addReferences(images, () => {
+    const choice = selectedModel.value;
+    if (!choice) throw new Error("请先选择支持普通参考图的视频模型");
+    if (frameMode.value || selectedMode.value === "singleImage") throw new Error("当前模式可能将图片作为首尾帧，请先切换到全能参考或多图参考");
+    const counts = { ...mediaCounts.value, image: mediaCounts.value.image + images.length };
+    const modes = getMatchingModes(choice, false, counts);
+    if (!modes.some(Array.isArray)) throw new Error("当前模型不支持这组普通参考素材，请检查参考图数量或切换模型");
+    if (Array.isArray(selectedMode.value) && !modes.includes(selectedMode.value)) throw new Error("超出当前参考模式的素材限制，请减少图片或切换模式");
+  });
+}
+
+function getMatchingModes(choice?: NodeMediaModel, preparing = false, counts = mediaCounts.value) {
   return (choice?.mode ?? []).filter((mode) => {
-    const { image, video, audio } = mediaCounts.value;
+    const { image, video, audio } = counts;
     const option = choice?.videoModeOptions?.find(item => JSON.stringify(item.mode) === JSON.stringify(mode));
     if (option?.maxReferences && image + video + audio > option.maxReferences) return false;
     if (option?.frameRole) return !video && !audio && (option.frameRole === "either" ? image <= 2 : image === (option.frameRole === "both" ? 2 : 1));
-    if (Array.isArray(mode)) return (preparing || image + video + audio > 0 || option?.allowEmptyReferences === true) && Object.entries(mediaCounts.value).every(([type, count]) =>
+    if (Array.isArray(mode)) return (preparing || image + video + audio > 0 || option?.allowEmptyReferences === true) && Object.entries(counts).every(([type, count]) =>
       count <= Number(mode.find((item) => item.startsWith(`${type}Reference:`))?.split(":")[1] ?? 0)
     );
     if (mode === "text") return image + video + audio === 0;
@@ -775,7 +791,7 @@ watch([selectedModel, selectedMode, ratioOptions, () => data.value.duration, () 
   data.value.ratio = (data.value.retake && sourceRatio(ratioOptions.value)) || selectRatio(ratioOptions.value, data.value.ratio);
   if (choice.audio !== "optional") data.value.generateAudio = choice.audio === true;
 }, { flush: "sync" });
-const modelGroups = computed(() => groupNodeModels(models.value));
+const modelGroups = computed(() => groupNodeModels(models.value, selectedModel.value));
 function getGenerationPrompt(prompt: string, references = refList.value) {
   const original = [
     prompt.trim(),
@@ -827,7 +843,9 @@ const generationState = useNodeGeneration(outputs, () => generationController?.a
     return clips.every(clip => typeof clip?.source === "string") ? applyRetake(results, clips as RetakeRecovery[], signal) : Promise.resolve(results[0] ?? []);
   },
 });
-const { generating, running, costBlocked, pendingRecovery, cancelling } = generationState;
+const { generating, costBlocked, pendingRecovery, cancelling } = generationState;
+const generationCard = computed(() => generationState.generationCard("video", data.value.ratio, displayUrl.value ? videoAspect.value : undefined,
+  data.value.retake && generating.value ? retakeStage.value || "正在重拍片段…" : undefined));
 const currentXyqResult = computed(() => {
   const parsed = xyqDraftInfoSchema.safeParse(outputFile.value && data.value.xyqDrafts?.[outputFile.value.url]);
   return parsed.success ? parsed.data : undefined;
@@ -866,31 +884,8 @@ async function startDraftFinal() {
     outputs.value.video = { dataType: "VIDEO", value: { url: result.path, mimeType: result.mimeType } };
   }).catch(error => showNodeError(error, "样片转成片失败")).finally(() => { generationController = undefined; });
 }
-const generationClock = ref(Date.now());
-const generationFallbackAt = ref(Date.now());
-let generationTimer: ReturnType<typeof setInterval> | undefined;
-watch(running, active => {
-  clearInterval(generationTimer);
-  generationTimer = undefined;
-  if (!active) return;
-  generationClock.value = generationFallbackAt.value = Date.now();
-  generationTimer = setInterval(() => { generationClock.value = Date.now(); }, 1000);
-}, { immediate: true, flush: "sync" });
-onScopeDispose(() => clearInterval(generationTimer));
-const generationElapsed = computed(() => {
-  const seconds = Math.max(0, Math.floor((generationClock.value - (generationState.startedAt.value ?? generationFallbackAt.value)) / 1000));
-  const parts = [Math.floor(seconds / 60) % 60, seconds % 60];
-  if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600));
-  return parts.map(part => String(part).padStart(2, "0")).join(":");
-});
-// 重拍从点击开始到拼接完成都遮罩节点并说明当前阶段；遮罩时底部面板隐藏，改由标题栏停止。
 const retakeStage = ref("");
 watch(generating, value => { if (!value) retakeStage.value = ""; });
-const nodeProcessing = computed(() => !data.value.retake || !generating.value ? running.value || uploading.value || uploadingReference.value : {
-  text: `${retakeStage.value || "正在重拍片段…"} · 已用时 ${generationElapsed.value}`,
-  cancelling: cancelling.value,
-  cancel: () => void generationState.cancel().catch(error => showNodeError(error, "停止生成失败")),
-});
 watch(generating, value => { if (!value && !disposed && !deleting.value && !models.value.length) void loadModels().catch(error => showNodeError(error, "模型读取失败")); });
 
 function getGenerationInput(prompt: string, duration = data.value.duration): Omit<NodeVideoRequest, "directory"> | undefined {
@@ -1336,7 +1331,6 @@ nodeTools.register({
 .videoStudio {
   :deep(.titleBar) { padding: 0 3px 6px; gap: 5px; font-size: 12px; color: var(--el-text-color-secondary); }
   :deep(.contentCard) { border-radius: 10px; background: var(--el-fill-color-light); }
-  :deep(.contentCard > .el-card__body) { padding: 0 !important; }
   :deep(.topSlot) { bottom: calc(100% + 36px); }
   :deep(.mediaToolbar) { border-radius: 12px; background: var(--el-bg-color-overlay); box-shadow: 0 6px 20px #0002;
     > .el-card__body { padding: 4px !important; }
@@ -1362,7 +1356,7 @@ nodeTools.register({
     background-color: var(--el-bg-color-overlay);
     box-shadow: inset 0 0 0 1px var(--el-border-color-lighter), 0 8px 28px #0002;
     .creationStrip {
-      height: 46px;
+      height: 48px;
       margin-bottom: 7px;
       opacity: 1;
       transform: translateY(0);
@@ -1381,18 +1375,13 @@ nodeTools.register({
     transition: height var(--guidanceMotion), margin-bottom var(--guidanceMotion), opacity var(--guidanceMotion), transform var(--guidanceMotion);
     .option {
       min-width:0; position:relative;
-      button { display:flex; align-items:center; gap:9px; width:100%; height:46px; padding:0 10px; border:0; border-radius:15px; background:var(--el-fill-color); color:var(--el-text-color-regular); font:inherit; font-size:12px; cursor:pointer;
+      button { display:flex; align-items:center; gap:9px; width:100%; height:48px; padding:0 10px; border:0; border-radius:15px; background:var(--el-fill-color); color:var(--el-text-color-regular); font:inherit; font-size:12px; cursor:pointer;
         &:hover:enabled { background:var(--el-fill-color-dark); color:var(--el-text-color-primary); }
         &:disabled { cursor:default; }
-        i { display:grid; place-items:center; flex:none; width:32px; height:27px; border-radius:8px; background:#151515; color:#ceced1; box-shadow:inset 0 0 0 2px #0004; }
         span { min-width:0; text-align:left; }
         b { display:block; font-size:12px; color:var(--el-text-color-primary); text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
       }
-      &:nth-child(2) i { background:linear-gradient(130deg,#753552,#544078,#1f726b); color:white; }
-      &:nth-child(3) i { color:#b39ae6; }
-      &:nth-child(4) i { color:#e2c755; }
-      &:nth-child(5) i { color:#9ebed5; }
-      &.applied button:first-child { gap:5px; padding:0 19px 0 6px; font-size:10px; i { width:24px; } }
+      &.applied button:first-child { gap:5px; padding:0 19px 0 6px; font-size:10px; .guideArtwork { width:26px; margin:0; } }
       .clear { position:absolute; right:3px; top:5px; width:17px; height:17px; padding:0; justify-content:center; background:transparent; font-size:15px; }
     }
   }
@@ -1410,22 +1399,17 @@ nodeTools.register({
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     --nodeMediaHeight: 100%;
 
-    .videoEmpty { min-height: 0; height: 100%; }
+    .videoEmpty { height: 100%; }
   }
 
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 220px;
+  min-height: 230px;
   overflow: hidden;
   border-radius: 9px;
 
-  .videoEmpty {
-    display: grid;
-    place-items: center;
-    min-height: 220px;
-    color: var(--el-text-color-placeholder);
-  }
+  .videoEmpty { height: 230px; }
 
 }
 
@@ -1459,7 +1443,6 @@ nodeTools.register({
     .expandPrompt { background: transparent; padding: 0 4px; }
   }
   :deep(.promptInputWrap) { margin: 10px 2px 0; }
-  :deep(.chat-rich-text > [contenteditable]) { min-height: 78px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.65; }
   .promptMeta { margin: 3px 0 6px; text-align: right; color: var(--el-text-color-placeholder); font-size: 11px; font-variant-numeric: tabular-nums;
     button { float:left; background:none; border:0; color:var(--el-text-color-regular); font-size:11px; cursor:pointer; &:hover { text-decoration:underline; } }
   }
@@ -1572,38 +1555,13 @@ nodeTools.register({
     gap: 2px;
     flex-wrap: wrap;
 
-    .modelSelect {
-      width: 148px;
-      min-width: 0;
-
-      &:deep(.el-select__wrapper) {
-        gap: 6px;
-        padding: 0;
-        box-shadow: none;
-        background: transparent;
-        font-size: 12px;
-      }
-    }
+    .modelSelect { width: 184px; min-width: 0; }
 
     .generationActions {
       display: flex;
       align-items: center;
       gap: 5px;
       margin-left: auto;
-
-      .sendButton {
-        width: 38px;
-        height: 32px;
-        margin-left: 0;
-        padding: 0;
-        border-radius: 10px;
-        --el-button-bg-color: var(--el-text-color-primary);
-        --el-button-border-color: transparent;
-        --el-button-text-color: var(--el-bg-color);
-        --el-button-hover-bg-color: var(--el-text-color-regular);
-        --el-button-hover-border-color: transparent;
-        --el-button-hover-text-color: var(--el-bg-color);
-      }
     }
   }
 }

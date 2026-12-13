@@ -13,13 +13,15 @@ import { promisify } from "node:util";
 import { dlopen, ptr } from "bun:ffi";
 import type { DesktopRuntime, PluginInstallRequest } from "@toonflow/server/desktop";
 import { showNativeSplash } from "@toonflow/startup";
-import Electrobun, { ApplicationMenu, BrowserWindow, PATHS, Screen, Utils, Updater } from "electrobun/main";
+import Electrobun, { ApplicationMenu, BrowserWindow, PATHS, Screen, Tray, Utils, Updater } from "electrobun/main";
 import { parseInstallUrl } from "./protocol";
 import saveFile, { selectSaveFile } from "./saveFile";
 import createLinuxDebUpdater from "./update/linuxDebUpdater";
 import createMacPkgUpdater from "./update/macPkgUpdater";
 import createWindowsUpdater, { confirmWindowsUpdateStartup } from "./update/windowsUpdater";
 import showWindowsNotification from "./windowsNotification";
+import { libtvAccount, closeLibTvAccount } from "./libtvAccount";
+import { claimWindowsInstance } from "./windowsInstance";
 import registerWindowAppearance from "./windowAppearance";
 
 const execFileAsync = promisify(execFile);
@@ -107,6 +109,12 @@ async function start() {
     const installDirectory = resolve(PATHS.RESOURCES_FOLDER, process.platform === "darwin" ? "../../.." : "../..");
     const dataDirectory = process.env.TOONFLOW_DATA_DIR ?? (process.platform === "linux"
       ? resolve(Utils.paths.appData, "myDream/data") : resolve(installDirectory, "data"));
+    const traySupported = appProduct.localOnly && process.platform === "win32";
+    let activateWindow: (() => void) | undefined;
+    if (traySupported && !claimWindowsInstance(dataDirectory, () => activateWindow?.())) {
+      Utils.quit();
+      return;
+    }
     // ACT: 先显示原生动画，再加载服务，避免初始化期间没有反馈。
     const startupSettings = await file(resolve(dataDirectory, "settings.json")).json().catch((error) => {
       if (error.code !== "ENOENT") console.error("读取启动设置失败，使用默认启动动画：", error);
@@ -170,7 +178,9 @@ async function start() {
       // ACT: 暂不安装内置团队，随团队打包一同恢复。
       // agentsRoot: resolve(PATHS.VIEWS_FOLDER, "../agents"),
       pluginRevision: hash,
+      libtvAccount: appProduct.localOnly ? libtvAccount : undefined,
     });
+    const mediaRuntime = appProduct.localOnly ? await import("@toonflow/server/mediaRuntime") : undefined;
     const hostSecret = randomBytes(32).toString("hex");
     if (!appProduct.localOnly) {
       const { registerHostClient } = await import("@toonflow/server/multiTenant");
@@ -252,26 +262,67 @@ async function start() {
       },
     });
     registerWindowAppearance(mainWindow);
+    let tray: Tray | undefined;
+    function restoreWindow() {
+      if (isClosing) return;
+      mainWindow.unminimize();
+      mainWindow.show();
+      mainWindow.activate();
+      tray?.setVisible(false);
+    }
+    activateWindow = restoreWindow;
+    async function minimizeToTray() {
+      try {
+        if (!tray) {
+          const icon = new Tray({ title: appProduct.name, image: resolve(PATHS.RESOURCES_FOLDER, "app.ico"), template: false });
+          if (!icon.visible) throw new Error("无法创建托盘图标");
+          icon.on("tray-clicked", event => {
+            const action = (event as { data?: { action?: string } }).data?.action;
+            setTimeout(() => {
+              if (!icon.visible || isClosing) return;
+              restoreWindow();
+              if (action === "quit") requestQuit({});
+            }, 0);
+          });
+          icon.setMenu([
+            { type: "normal", label: t`打开 ${appProduct.name}`, action: "show" },
+            { type: "normal", label: t`退出应用…`, action: "quit" },
+          ]);
+          tray = icon;
+        } else tray.setVisible(true);
+        if (!tray.visible) throw new Error("无法显示托盘图标");
+        mainWindow.hide();
+      } catch (error) {
+        console.error("最小化到托盘失败", error);
+        restoreWindow();
+        await Utils.showMessageBox({ type: "warning", title: appProduct.name, message: t`系统托盘不可用，窗口已保留。可用最小化按钮继续后台生成。` });
+      }
+    }
     const quitApproval = new AsyncLocalStorage<boolean>();
     let quitReady = false;
     let quitAckTimer: ReturnType<typeof setTimeout> | undefined;
-    let pendingQuit: { requestId: string; resolve: (confirmed: boolean | undefined) => void } | undefined;
+    type QuitChoice = boolean | "tray" | undefined;
+    let pendingQuit: { requestId: string; resolve: (confirmed: QuitChoice) => void } | undefined;
     async function confirmQuit() {
       if (isClosing) return true;
       if (pendingQuit) return false;
-      const { promise, resolve } = Promise.withResolvers<boolean | undefined>();
+      const activity = mediaRuntime?.mediaActivity();
+      const busy = !!(activity?.active || activity?.waiting || activity?.scanning);
+      const { promise, resolve } = Promise.withResolvers<QuitChoice>();
       const request = { requestId: crypto.randomUUID(), resolve };
       pendingQuit = request;
       try {
         if (quitReady) {
           try {
-            mainWindow.unminimize();
-            mainWindow.show();
-            mainWindow.activate();
+            restoreWindow();
             // ACT: 只限制页面接收请求的时间，不限制用户阅读弹窗；页面失去响应时仍可退出。
             quitAckTimer = setTimeout(() => request.resolve(undefined), 3000);
-            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId })} }));`);
+            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, activity, traySupported })} }));`);
             const confirmed = await promise;
+            if (confirmed === "tray") {
+              if (traySupported) await minimizeToTray();
+              return false;
+            }
             if (confirmed !== undefined) return confirmed;
             mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, cancelled: true })} }));`);
           } catch (error) {
@@ -284,11 +335,12 @@ async function start() {
         const result = await Utils.showMessageBox({
           type: "warning",
           title: t`退出 ${appProduct.name}`,
-          message: t`退出后，正在运行的任务将被中断。确定要退出吗？`,
-          buttons: [t`取消`, t`退出`],
+          message: busy ? t`有任务正在生成或恢复。退出后云端仍可能计费，下次启动将自动复查已提交的任务。` : t`确定要退出吗？`,
+          buttons: busy && traySupported ? [t`取消`, t`退出应用`, t`最小化到托盘`] : [t`取消`, t`退出`],
           defaultId: 0,
           cancelId: 0,
         });
+        if (result.response === 2 && busy && traySupported) await minimizeToTray();
         return result.response === 1;
       } finally {
         if (pendingQuit === request) pendingQuit = undefined;
@@ -410,7 +462,7 @@ async function start() {
       }
       if (detail.type === "quitShown" && "requestId" in detail && detail.requestId === pendingQuit?.requestId) clearTimeout(quitAckTimer);
       if (detail.type === "confirmQuit" && "requestId" in detail && detail.requestId === pendingQuit?.requestId
-        && "confirmed" in detail && typeof detail.confirmed === "boolean") pendingQuit?.resolve(detail.confirmed);
+        && "confirmed" in detail && (typeof detail.confirmed === "boolean" || detail.confirmed === "tray")) pendingQuit?.resolve(detail.confirmed);
     });
     // 页面重载时监听器随旧页面销毁，安装请求等新页面 ready 后再投递。
     Electrobun.events.on(`will-navigate-${mainWindow.webview.id}`, (event: { data: { detail: unknown } }) => {
@@ -551,6 +603,9 @@ async function start() {
     }
     mainWindow.on("close", () => {
       isClosing = true;
+      activateWindow = undefined;
+      tray?.remove();
+      closeLibTvAccount();
       closeCreationWindow();
       void connection.close().catch(error => console.error("设备连接关闭失败：", error));
       void browserRuntime?.closeBrowsers().catch(error => console.error("浏览器关闭失败：", error));
@@ -566,6 +621,7 @@ async function start() {
       }
     }
     saveRuntime(connection.port);
+    void mediaRuntime?.recoverMediaTasks().catch(error => console.error("启动扫描媒体任务失败", error));
     function getMainWindowUrl(port: number, remote: boolean, hostMode: boolean) {
       return `http://127.0.0.1:${port}/?desktop=1${remote ? "&remote=1" : ""}${hostMode ? "&host=1#/multiTenant" : ""}`;
     }

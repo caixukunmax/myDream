@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="panel" aria-label="资产库" class="shelf" :class="{ expanded, pinned: view.pinned && !expanded, inspecting: detail }"
+  <component :is="embedded ? 'section' : 'dialog'" ref="panel" aria-label="资产库" class="shelf" :class="{ embedded, expanded, pinned: view.pinned && !expanded, inspecting: detail }"
     :style="{ '--width': view.width + 'px', '--columns': columns }" @keydown.stop="key" @cancel.prevent @click="menu = ''" @wheel.stop>
     <template v-if="!detail">
       <nav aria-label="资产库分类">
@@ -24,6 +24,7 @@
             </template>
             <button v-else @click.stop="toggle('scope')">{{ scopes[scope] }} <icon-chevron-down /></button>
           </template>
+          <strong v-else-if="embedded">{{ source }} · 全部项目</strong>
           <template v-else>
             <button v-for="(s,i) in ['本项目','全部项目']" :key="s" :aria-pressed="view.all === !!i" @click="view.all = !!i">{{ s }}</button>
           </template>
@@ -32,10 +33,10 @@
               <button v-if="saved" aria-label="新建" :disabled="!!scope" @click.stop="toggle('create')"><icon-plus /></button>
               <button v-else aria-label="视图管理" @click.stop="toggle('view')"><icon-adjustments-horizontal /></button>
             </template>
-            <button :aria-label="expanded ? '收起资产库' : '展开资产库'" @click="resize(!expanded)">
+            <button v-if="!embedded" :aria-label="expanded ? '收起资产库' : '展开资产库'" @click="resize(!expanded)">
               <icon-minimize v-if="expanded" /><template v-else><icon-maximize />展开</template>
             </button>
-            <button v-if="expanded" aria-label="关闭资产库" @click="close"><icon-x /></button>
+            <button v-if="expanded && !embedded" aria-label="关闭资产库" @click="close"><icon-x /></button>
           </div>
         </header>
         <div v-if="local || expanded || saved" class="tools">
@@ -100,7 +101,7 @@
                 <input v-if="entry.kind !== '文件夹'" type="checkbox" class="check" :class="{ visible: selected.size }" :aria-label="'选择 '+entry.name" :checked="selected.has(entry.id)" @change="selectGroup([entry])" />
                 <div class="quick">
                   <template v-if="entry.kind !== '文件夹' && !selected.size">
-                    <button :aria-label="'添加到画布 '+entry.name" :disabled="!canvasId || busy" @click="insertItems([entry])"><icon-plus /></button>
+                    <button v-if="!embedded" :aria-label="'添加到画布 '+entry.name" :disabled="!canvasId || busy" @click="insertItems([entry])"><icon-plus /></button>
                     <button :aria-label="'导出 '+entry.name" :disabled="busy" @click="exportItems([entry])"><icon-download /></button>
                   </template>
                   <button :aria-label="'更多 '+entry.name" @click.stop="more($event,entry)"><icon-dots /></button>
@@ -116,7 +117,7 @@
           <button aria-label="批量导出" :disabled="busy" @click="exportItems(chosen)"><icon-download /></button>
           <button aria-label="批量评级" @click.stop="toggle('rate')"><icon-star /></button>
           <button v-if="!saved && chosen.some(item => item.directory)" :disabled="busy" @click="save(chosen.filter(item => item.directory))"><icon-folder />保存到全局素材库</button>
-          <button class="primary" :disabled="!canvasId || busy" @click="insertItems(chosen)"><icon-square-plus />添加到画布</button>
+          <button v-if="!embedded" class="primary" :disabled="!canvasId || busy" @click="insertItems(chosen)"><icon-square-plus />添加到画布</button>
         </footer>
       </section>
     </template>
@@ -139,26 +140,26 @@
           <template v-if="saved"><p>标签</p><div class="chips"><button v-for="label in labels.slice(1)" :key="label" :disabled="busy" :aria-pressed="hasTag(detail,label)" @click="toggleLabel(detail,label)">{{ label }}</button></div></template>
         </div>
         <footer>
-          <button :disabled="!canvasId || busy" @click="insertItems([detail])"><icon-square-plus />添加到画布</button>
-          <button class="primary" :disabled="!canLocate(detail) || busy" @click="locate(detail)"><icon-pencil />去画布编辑</button>
-          <button disabled title="未开放删除原件"><icon-trash /></button>
-          <button aria-label="导出原件" :disabled="busy" @click="exportItems([detail])"><icon-download /></button>
+          <button v-if="!embedded" :disabled="!canvasId || busy" @click="insertItems([detail])"><icon-square-plus />添加到画布</button>
+          <button v-if="!embedded" class="primary" :disabled="!canLocate(detail) || busy" @click="locate(detail)"><icon-pencil />去画布编辑</button>
+          <button class="danger" disabled title="未开放删除原件"><icon-trash /></button>
+          <button class="exportOriginal" aria-label="导出原件" :disabled="busy" @click="exportItems([detail])"><icon-download /></button>
           <button v-if="detail.directory" :disabled="busy" @click="save([detail])"><icon-folder />保存到全局素材库</button>
         </footer>
       </aside>
     </template>
     <div v-if="context" class="popup context" :style="{ left: context.x+'px', top: context.y+'px' }" @click.stop>
       <button @click="open(context.item)">打开</button>
-      <button :disabled="context.item.kind === '文件夹' || !canvasId || busy" @click="insertItems([context.item])">添加到画布</button>
+      <button v-if="!embedded" :disabled="context.item.kind === '文件夹' || !canvasId || busy" @click="insertItems([context.item])">添加到画布</button>
       <button :disabled="!context.item.directory" @click="reveal(context.item)">在文件管理器中显示</button>
       <button disabled>移动到</button><button disabled>重命名</button>
-      <button v-if="local && !directoryRoot" :disabled="busy" @click="disconnect(context.item)">移除</button>
+      <button v-if="local && !directoryRoot && ownRoots.includes(context.item.directory)" :disabled="busy" @click="disconnect(context.item)">移除</button>
       <button disabled class="danger">删除</button>
     </div>
     <p v-if="error || notice" role="status" class="notice" :class="{ error }">{{ error || notice }} <button @click="error = notice = ''"><icon-x /></button></p>
     <workspacePicker ref="picker" hideTrigger />
     <input ref="input" type="file" multiple hidden accept="image/*,video/*,audio/*" @change="uploaded" />
-  </dialog>
+  </component>
 </template>
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
@@ -173,21 +174,26 @@ import preview from "./preview.vue";
 import { asFile, browse, download, history, leaf, library, personalUploads, presetTags, root, savePersonal, scopes, tabs, types, update, uploads, view,
   type CanvasReader, type Item, type Kind, type Source } from "./catalog";
 
-const props = defineProps<{ directory: string; canvasId: string; readUploads: CanvasReader;
-  insert: (files: File[], id: string, directory: string) => Promise<number | undefined> }>();
+const props = withDefaults(defineProps<{ embedded?: boolean; directory?: string; canvasId?: string; readUploads?: CanvasReader;
+  insert?: (files: File[], id: string, directory: string) => Promise<number | undefined> }>(), { directory: "", canvasId: "" });
 const emit = defineEmits<{ close: []; locate: [canvas: string, node: string] }>();
 const workspace = useWorkspaceStore();
-const panel = ref<HTMLDialogElement>(), scroller = ref<HTMLElement>(), picker = ref<InstanceType<typeof workspacePicker>>();
+const panel = ref<HTMLElement>(), scroller = ref<HTMLElement>(), picker = ref<InstanceType<typeof workspacePicker>>();
 const stage = ref<HTMLElement>();
 const input = ref<HTMLInputElement>(), nameInput = ref<HTMLInputElement>(), searchInput = ref<HTMLInputElement>();
-const expanded = ref(false), busy = ref(false), loading = ref(false), error = ref(""), notice = ref("");
+const expanded = ref(props.embedded), busy = ref(false), loading = ref(false), error = ref(""), notice = ref("");
 const source = computed(() => view.source), local = computed(() => source.value === "本地资产"), saved = computed(() => source.value === "我保存的");
 const generated = computed(() => source.value === "生成历史");
 const scope = ref(0), tag = ref("全部"), kind = ref<Kind>("全部"), sort = ref("时间倒序"), rating = ref(0);
 const directoryRoot = ref(""), folder = ref(""), menu = ref(""), query = ref(""), searching = ref(false);
 const naming = ref<"folder" | "tag">(), name = ref(""), context = ref<{ item: Item; x: number; y: number }>();
 const rows = shallowRef<Item[]>([]), detail = shallowRef<Item>(), selected = ref(new Set<string>());
-const roots = computed(() => library.value.roots[props.directory] ?? []);
+// 首页的连接和上传单独归属，不借用或修改当前打开的项目。
+const owner = props.embedded ? "home" : props.directory;
+const ownRoots = computed(() => library.value.roots[owner] ?? []);
+const roots = computed(() => props.embedded
+  ? [...new Set([...ownRoots.value, ...workspace.projectList.flatMap(p => library.value.roots[p.directory] ?? [])])]
+  : ownRoots.value);
 const labels = computed(() => ["全部", ...(scope.value === 1 ? ["人物","场景","道具","特效","其他"] : scope.value === 2
   ? ["图片","视频","音频","真人人像"] : [...presetTags, ...library.value.tags])]);
 const isList = computed(() => view.list && (local.value || !expanded.value));
@@ -219,7 +225,7 @@ const media = computed(() => filtered.value.filter(item => item.kind !== "文件
 const chosen = computed(() => media.value.filter(item => selected.value.has(item.id)));
 const cursor = computed(() => media.value.findIndex(item => item.id === detail.value?.id));
 const empty = computed(() => loading.value ? "正在读取…" : saved.value && scope.value ? "本地版暂未接入" : error.value ? "部分资产无法读取"
-  : query.value || rating.value || kind.value !== "全部" ? "没有匹配的资产" : generated.value ? "暂无生成历史" : local.value && !directoryRoot.value ? "当前项目尚未连接文件夹" : "当前暂无资产");
+  : query.value || rating.value || kind.value !== "全部" ? "没有匹配的资产" : generated.value ? "暂无生成历史" : local.value && !directoryRoot.value ? (props.embedded ? "尚未连接本地文件夹" : "当前项目尚未连接文件夹") : "当前暂无资产");
 let request: AbortController | undefined, disposed = false;
 async function refresh() {
   request?.abort();
@@ -235,10 +241,13 @@ async function refresh() {
       : roots.value.map((path,i) => ({ ...root(path), at: i+1 }));
     else if (saved.value) items = scope.value ? [] : await browse("", folder.value, signal);
     else {
-      const projects = new Set([props.directory, ...(view.all ? workspace.projectList.map(item => item.directory) : [])]);
+      const projects = new Set(props.directory ? [props.directory] : []);
+      if (props.embedded || view.all) {
+        for (const project of workspace.projectList) projects.add(project.directory);
+      }
       let failures = 0;
       if (!generated.value) {
-        try { items.push(...await personalUploads(projects,signal)); }
+        try { items.push(...await personalUploads(props.embedded || view.all ? new Set([...projects, "home"]) : projects, signal)); }
         catch { failures++; }
       }
       for (const directory of projects) {
@@ -322,12 +331,14 @@ function canLocate(item: Item) { return item.directory === props.directory && !!
 function locate(item: Item) { if (canLocate(item)) { close(); emit("locate", item.canvas!, item.node!); } }
 function close() { if (!busy.value) emit("close"); }
 async function resize(large: boolean) {
-  panel.value?.close();
+  if (!(panel.value instanceof HTMLDialogElement)) return;
+  panel.value.close();
   expanded.value = large;
   menu.value = "";
   context.value = undefined;
   await nextTick();
-  if (large) panel.value?.showModal(); else panel.value?.show();
+  if (disposed) return;
+  if (large) panel.value.showModal(); else panel.value.show();
 }
 function key(e: KeyboardEvent) {
   if (busy.value) return;
@@ -338,6 +349,7 @@ function key(e: KeyboardEvent) {
     else if (naming.value) naming.value = undefined;
     else if (searching.value) stopSearch();
     else if (selected.value.size) selected.value.clear();
+    else if (props.embedded) return;
     else if (expanded.value) void resize(false);
     else close();
   } else if (detail.value && !(e.target instanceof HTMLMediaElement)) {
@@ -354,7 +366,10 @@ let start = 0, initial = 0;
 function width(delta: number) { view.width = Math.max(320,Math.min(420,view.width + delta)); }
 function startDrag(e: PointerEvent) { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); start = e.clientX; initial = view.width; }
 function drag(e: PointerEvent) { if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) width(initial + e.clientX - start - view.width); }
-onMounted(() => { panel.value?.show(); document.addEventListener("pointerdown",outside,true); });
+onMounted(() => {
+  if (panel.value instanceof HTMLDialogElement) panel.value.show();
+  document.addEventListener("pointerdown",outside,true);
+});
 onBeforeUnmount(() => { disposed = true; request?.abort(); document.removeEventListener("pointerdown",outside,true); });
 defineExpose({ busy });
 async function run(action: () => Promise<void>) {
@@ -371,16 +386,14 @@ function connect() {
     const path = await picker.value?.chooseDirectory();
     if (!path || disposed) return;
     const { directory } = await useWorkspaceFiles(path).list();
-    const project = props.directory;
-    await update(({ roots }) => ({ roots: { ...roots, [project]: [...new Set([...(roots[project] ?? []),directory])] } }));
+    await update(({ roots }) => ({ roots: { ...roots, [owner]: [...new Set([...(roots[owner] ?? []),directory])] } }));
     home();
     await refresh();
   });
 }
 function disconnect(item: Item) {
   return run(async () => {
-    const project = props.directory;
-    await update(({ roots }) => ({ roots: { ...roots, [project]: (roots[project] ?? []).filter(path => path !== item.directory) } }));
+    await update(({ roots }) => ({ roots: { ...roots, [owner]: (roots[owner] ?? []).filter(path => path !== item.directory) } }));
     await refresh();
     notice.value = "已移除连接，原文件保留";
   });
@@ -437,7 +450,7 @@ function save(items: (Item | File)[]) {
       if (added.length) {
         try {
           await update(({ labels, imports }) => ({
-            imports: { ...imports, ...Object.fromEntries(added.map(item => [item.path, { project: props.directory, at: Date.now() }])) },
+            imports: { ...imports, ...Object.fromEntries(added.map(item => [item.path, { project: owner, at: Date.now() }])) },
             labels: { ...labels, ...Object.fromEntries(added.map(item => [item.id, label === "全部" ? [] : [label]])) },
           }));
         } catch { throw new Error("文件已保存，但上传记录和标签未能保存"); }
@@ -451,7 +464,7 @@ function save(items: (Item | File)[]) {
 function insertItems(items: Item[]) {
   const id = props.canvasId, directory = props.directory;
   return run(async () => {
-    if (!id || !items.length) return;
+    if (!props.insert || !id || !items.length) return;
     const files = [];
     for (const item of items) files.push(await asFile(item));
     if (disposed || id !== props.canvasId) throw new Error("当前画布已变化");

@@ -138,6 +138,8 @@ export type NodeMediaResult = NodeImageResult | NodeVideoResult | NodeAudioResul
 type MediaTaskResult = { code: number; data: NodeMediaResult[] | null; message: string };
 export type NodeMediaTaskStatus = {
   taskId: string;
+  /** 仅在供应商明确返回百分比时提供，范围 0–100。 */
+  progressPercent?: number;
   createdAt?: number;
   state?: "running" | "interrupted" | "succeeded" | "failed" | "cancelled";
   resumable?: boolean;

@@ -1,0 +1,198 @@
+// 节点框架通过 $attrs 将 mediaStudio 挂在实际根元素，样式只覆盖这三种媒体节点。
+.nodeSkeleton.mediaStudio {
+  &.imageStudio { width: 410px; }
+  &.videoStudio { width: 232px; }
+  &.audioStudio { width: 320px; }
+  &.audioStudio:has(.audioEmpty) { width: 212px; }
+
+  // 保留空节点可以直接选择素材的“更多”菜单，收起依赖结果的工具。
+  &:not(.documentNode):has(.mediaEmpty) {
+    .topSlot .mediaToolbar {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      .el-card__body {
+        padding: 0 !important;
+        > :not(.moreButton) { display: none; }
+      }
+    }
+    > .topSlot:has(.mediaToolbar):not(:has(.groupMembershipToolbar)) {
+      left: auto;
+      right: 62px;
+      top: 31px;
+      bottom: auto;
+      transform: none;
+      z-index: 3;
+      .moreButton {
+        height: 25px;
+        padding: 0 6px;
+        border-radius: 7px;
+        background: #0007;
+        color: #eee;
+        font-size: 11px;
+      }
+    }
+    &:not(:has(.cardContainer:hover, .topSlot:hover, .cardContainer :focus-visible, .topSlot :focus-visible, .moreButton.expanded)) {
+      .previewCorner, > .topSlot:not(:has(.groupMembershipToolbar)) { opacity: 0; pointer-events: none; }
+    }
+  }
+  > .topSlot .mediaToolbar {
+    border-radius: 13px;
+    .el-card__body { padding: 4px !important; }
+    .el-button { height: 30px; min-width: 28px; font-size: 12px; }
+  }
+  &:not(.documentNode) > .floatingSlot {
+    transform: translateX(clamp(var(--slotLeft, -50%), -50%, calc(var(--slotRight, 50%) - 100%)));
+  }
+  > .titleBar {
+    gap: 4px;
+    padding: 0 2px 5px;
+    font-size: 13px;
+    .titleIcon { width: 14px; height: 14px; }
+    .titleIcon, .labelText { color: var(--studioTitle, var(--el-text-color-secondary)); }
+  }
+
+  .cardContainer {
+    .contentCard { border-radius: 10px; }
+    .nodeHandle {
+      &.vue-flow__handle-left { left: -18px; }
+      &.vue-flow__handle-right { right: -18px; }
+      // 复用原有连线热区、指针跟随和有效性颜色，只替换图形。
+      .handleIcon {
+        box-sizing: border-box;
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+        border-radius: 50%;
+        background:
+          linear-gradient(currentColor, currentColor) center / 10px 1.4px no-repeat,
+          linear-gradient(currentColor, currentColor) center / 1.4px 10px no-repeat,
+          var(--studioPort, var(--el-bg-color));
+        > * { display: none; }
+      }
+    }
+    &:has(.contentCard.selected) .nodeHandle .handleIcon { opacity: 1; }
+  }
+
+  .creationPanel .promptCard {
+    border-radius: 18px;
+    .promptSources .el-button.is-text {
+      height: 24px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      &:not(.expandPrompt) { padding: 0 8px; }
+      .el-icon + span { margin-left: 4px; }
+    }
+    .promptInput, .promptInput *, textarea {
+      scrollbar-width: thin;
+      scrollbar-color: var(--studioScroll, var(--el-border-color-darker)) transparent;
+    }
+    // 滚动由 XSender 的 180px 外层管理，编辑内容本身不再叠第二个滚动条。
+    .promptInput {
+      .chat-placeholder-wrap { font-size: 14px; }
+      .chat-rich-text > [contenteditable] { min-height: 78px; font-size: 14px; line-height: 1.65; }
+    }
+    .promptFooter {
+      .sendButton.is-disabled:not(.is-loading) {
+        background: var(--el-fill-color);
+        color: var(--el-text-color-placeholder);
+        border-color: transparent;
+      }
+      .modelSelect .el-input__inner, .el-button:is(.settingsButton, .modeButton, .audioButton) {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .modelSelect { flex-shrink: 1; }
+      .el-button:is(.settingsButton, .modeButton, .audioButton) { margin-left: 0; padding-inline: 5px; }
+    }
+  }
+}
+
+html.dark .nodeSkeleton.mediaStudio {
+  --studioTitle: #939393;
+  --studioPort: #1a1a1a;
+  --studioScroll: #565656;
+  .cardContainer {
+    .contentCard:not(.progressCard) {
+      background: #1f1f1f;
+      &.selected { border-color: #aaa; }
+      .mediaEmpty {
+        .emptySymbol { color: #636363; }
+        .emptyActions { color: #919191; }
+      }
+    }
+  }
+
+  .purposeTabs, .creationPanel {
+    --el-bg-color: #1f1f1f;
+    --el-bg-color-overlay: #232323;
+    --el-fill-color-light: #282828;
+    --el-fill-color: #2e2e2e;
+    --el-fill-color-dark: #383838;
+    --el-fill-color-darker: #454545;
+    --el-border-color-lighter: #313131;
+    --el-text-color-primary: #ededed;
+    --el-text-color-regular: #ccc;
+    --el-text-color-secondary: #a5a5a5;
+    --el-text-color-placeholder: #808080;
+  }
+
+  &.audioStudio {
+    .purposeTabs, .creationPanel { background: #252525; }
+    .creationPanel { padding: 7px; border: 0; }
+    .audioPreview .waveformPanel {
+      background: #292929;
+      .waveform { fill: #b6b6b6; }
+      .waveform.played { fill: #fafafa; }
+    }
+    .creationPanel {
+      .promptCard { background: transparent; border-color: transparent; }
+      .promptSources .el-button.is-text:not(.expandPrompt) { background: #313131; }
+    }
+  }
+  .purposeTabs, .creationPanel.guidanceExpanded, &:is(.imageStudio, .audioStudio) .creationPanel {
+    border-color: transparent;
+    background: #232323;
+    box-shadow: none;
+  }
+  .creationPanel {
+    .creationStrip button:not(.clear) {
+      background: #2e2e2e;
+      color: #a5a5a5;
+      font-weight: 600;
+      &:hover:enabled { background: #383838; color: #eee; }
+      &:disabled { color: #8e8e8e; .guideArtwork { opacity: .7; } }
+    }
+    .voiceCards button {
+      background: #393939;
+      &:hover:enabled { background: #424242; }
+      svg {
+        width: 32px;
+        height: 32px;
+        padding: 7px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        color: #fafafa;
+        background: radial-gradient(circle at 37% 23%, #ccc, #777 55%, #adadad);
+      }
+      &:disabled svg { opacity: .4; }
+    }
+    .promptCard {
+      background: #1f1f1f;
+      border-color: #313131;
+      .promptSources .el-button.is-text {
+        color: #a5a5a5;
+        &:not(.expandPrompt) { background: #2a2a2a; }
+        &:enabled:hover { background: #393939; color: #eee; }
+        &:disabled { color: #797979; }
+      }
+      .promptInput { --chat-text-placeholder: #737373; }
+      .promptFooter {
+        .modelSelect .el-input:not(.is-disabled) .el-input__inner,
+        .el-button:is(.settingsButton, .modeButton, .audioButton):enabled { color: #ededed; }
+      }
+    }
+  }
+}

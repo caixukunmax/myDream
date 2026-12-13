@@ -26,7 +26,7 @@ export function useMediaCostReminder() {
     const signal = AbortSignal.any([nodeSignal, lifetime.signal]);
     if (signal.aborted) return false;
     // 新生成才走提交前检查，复查任务和被动报价不会发起网页授权。
-    if (request.providerId === "libtvMcp" && request.mediaType === "video") {
+    if (request.providerId === "libtvMcp") {
       if (!await prepareLibTv("generate", signal) || signal.aborted) return false;
     }
     if (!reminderEnabled(request.providerId)) return true;

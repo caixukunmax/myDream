@@ -137,7 +137,7 @@ function normalizeModel(detail: Record<string, any>, type: "image" | "video"): X
 export async function getXyqCatalog(config?: XyqConfig): Promise<Catalog> {
   const current = config ?? await getXyqConfig();
   const empty = { credentialId: credentialId(current), syncedAt: "", models: [], skipped: [] };
-  if (!current.accessKey) return empty;
+  if (!current.accessKey && !current.browserId) return empty;
   try {
     const data = JSON.parse(await readFile(catalogPath, "utf8")) as Catalog;
     if (data.credentialId !== empty.credentialId) return empty;
@@ -172,7 +172,7 @@ export function syncXyqCatalog() {
 }
 export async function xyqProviderSource() {
   const catalog = await getXyqCatalog();
-  const definition = { id: "xiaoyunque", label: "小云雀", version: "1.0.0", rules: [], models: catalog.models.map(item => item.model), readme: "在设置 → 小云雀中配置 Key 并同步官方模型。支持图片、视频生成，结果保存到当前项目。" };
+  const definition = { id: "xiaoyunque", label: "小云雀", version: "1.0.0", rules: [], models: catalog.models.map(item => item.model), readme: "在设置 → 媒体模型 → 小云雀 → 配置与同步中网页授权或配置 Key 并同步官方模型。支持图片、视频生成，结果保存到当前项目。" };
   return `export default ${JSON.stringify(definition).slice(0, -1)},
     async generateImage(request) { return this.tool.xiaoyunque.generate('image', request); },
     async generateVideo(request) { return this.tool.xiaoyunque.generate('video', request); },

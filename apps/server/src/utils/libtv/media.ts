@@ -1,9 +1,12 @@
+import { withConsumption } from "@/utils/media/consumption";
+import { measureLibTv, trackLibTv } from "./balance";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { unlink, writeFile } from "@toonflow/file";
 import type { ProviderTaskData, ProviderTools } from "@toonflow/providers";
 import { z } from "zod";
 import conf from "@/utils/conf";
+import { outputUrl } from "./output";
 import { libtvCatalog } from "./catalog";
 import { callLibTv, libtvDirectory } from "./cli";
 
@@ -24,14 +27,18 @@ async function upload(image: Image, project: string, node: string, signal?: Abor
 
 // 复查只查询原节点，绝不再执行 --run。
 export async function resumeLibTv(data: ProviderTaskData, signal?: AbortSignal): ReturnType<Generate> {
+  return trackLibTv(() => collectCli(data, signal));
+}
+
+async function collectCli(data: ProviderTaskData, signal?: AbortSignal): ReturnType<Generate> {
   const { project, node, type } = receipt.parse(data);
   const output = await callLibTv(["node", node, "-p", project], signal);
   const rows = output.trim().split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
   for (const row of rows) {
     const value = row.node?.data ?? row.data ?? row.node ?? row;
-    const urls = [value.originalUrl, value.url, value.results?.at?.(-1)?.url].flat();
-    const url = urls.find(item => typeof item === "string" && /^https:\/\//i.test(item));
-    if (url) return [{ type: "url", url, mediaType: type }];
+    if (value.taskInfo?.loading === true) continue;
+    const url = outputUrl(value.originalUrl, type) ?? outputUrl(value.url, type) ?? outputUrl(value.results?.at?.(-1), type) ?? outputUrl(value, type);
+    if (url) return withConsumption([{ type: "url" as const, url, mediaType: type }], value.taskInfo, value);
   }
   throw new Error("LibTV 暂未返回文件，请在云端确认后复查任务，勿重复提交");
 }
@@ -82,7 +89,13 @@ export async function generateLibTv(type: Parameters<Generate>[0], request: Requ
       else if (fields.quality?.length) set("quality", request.size);
     }
   }
-  await callLibTv(["account", "info"], signal);
+  const identity = (value: string) => {
+    try {
+      const info = JSON.parse(value);
+      return { nickname: info.user?.nickname, userUuid: info.user?.uuid, userId: info.user?.id, activeTeamId: info.teamId };
+    } catch { return undefined; }
+  };
+  const account = identity(await callLibTv(["account", "info"], signal));
   if (images[0]) {
     const ref = "myDream-" + randomUUID();
     await upload(images[0], project, ref, signal);
@@ -91,6 +104,8 @@ export async function generateLibTv(type: Parameters<Generate>[0], request: Requ
   await callLibTv(args, signal, 60000);
   const data = { node, project, type };
   await save?.(data);
-  await callLibTv(["node", node, "-p", project, "--run"], signal, 1800000);
-  return resumeLibTv(data, signal);
+  return measureLibTv(account, async () => identity(await callLibTv(["account", "info"], signal, 4500)), signal, async () => {
+    await callLibTv(["node", node, "-p", project, "--run"], signal, 1800000);
+    return collectCli(data, signal);
+  });
 }

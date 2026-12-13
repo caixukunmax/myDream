@@ -1,10 +1,10 @@
 <template>
   <el-popover v-model:visible="panelVisible" trigger="click" placement="bottom-start" width="min(320px, calc(100vw - 32px))" :showArrow="false" popperClass="localEnginePopover">
     <template #reference>
-      <button class="engineEntry" :class="{ compact }" type="button" aria-label="本地引擎" :title="`本地引擎 · ${onlineCount} 个在线`">
+      <button class="engineEntry" type="button" aria-label="本地引擎" :title="`本地引擎 · ${onlineCount} 个在线`">
         <span class="entryIcon"><icon-cpu :size="18" /><i :class="{ online: onlineCount > 0, busy: snapshot?.engines.some(engine => engine.busy) }" /></span>
-        <span v-if="!compact">本地引擎</span>
-        <icon-chevron-down v-if="!compact" :size="13" />
+        <span>本地引擎</span>
+        <icon-chevron-down :size="13" />
       </button>
     </template>
     <section class="enginePanel" aria-label="本地引擎管理">
@@ -36,7 +36,7 @@
       </article>
       <div v-if="snapshot?.queue.length" class="localQueue"><span class="sectionCaption">本项目队列</span><div v-for="task in snapshot.queue" :key="task.id"><span>{{ task.label }}</span><span>{{ task.phase === 'running' ? '执行中' : '排队中' }}</span></div></div>
       <p v-if="error" class="engineError" role="alert">{{ error }}</p>
-      <el-button v-if="showTasks" text :icon="IconClipboardList" @click="openTasks">项目任务</el-button>
+      <el-button v-if="openProjectTasks" text :icon="IconClipboardList" @click="openTasks">项目任务</el-button>
       <footer><span>共用显卡 · 依次执行</span><el-button text size="small" :icon="IconSettings" :disabled="!snapshot" @click="openSettings">连接设置</el-button></footer>
     </section>
   </el-popover>
@@ -59,15 +59,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElPopover, ElProgress, ElSwitch } from "element-plus";
 import { IconCpu, IconChevronDown, IconClipboardList, IconDatabaseOff, IconExternalLink, IconPhotoVideo, IconPower, IconRefresh, IconSettings, IconWaveSine } from "@tabler/icons-vue";
 import type { LocalEnginesStatus } from "@toonflow/server/localEngines";
 import http from "@/lib/http";
 import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
 
-defineProps<{ compact?: boolean; showTasks?: boolean }>();
-const emit = defineEmits<{ openTasks: [] }>();
+const openProjectTasks = inject<() => Promise<void>>("openProjectTasks");
 type Snapshot = LocalEnginesStatus;
 const engineIds = ["comfy", "drama3"] as const;
 const snapshot = shallowRef<Snapshot>();
@@ -94,7 +93,7 @@ async function refresh() {
 }
 function openTasks() {
   panelVisible.value = false;
-  emit("openTasks");
+  void openProjectTasks?.();
 }
 function openSettings() {
   if (!snapshot.value) return;
@@ -131,7 +130,6 @@ onBeforeUnmount(() => { clearInterval(timer); controller.abort(); });
   height: 32px; padding: 4px 8px; border: 0; border-radius: 6px;
   background: transparent; color: var(--el-text-color-regular); font: inherit; font-size: 13px; cursor: pointer;
   &:hover { background: var(--el-fill-color-light); color: var(--el-text-color-primary); }
-  &.compact { width: 28px; height: 28px; padding: 0; justify-content: center; }
   .entryIcon { position: relative; display: flex;
     i { position: absolute; right: -2px; bottom: -1px; width: 5px; height: 5px; border: 1px solid var(--el-bg-color); border-radius: 50%; background: var(--el-text-color-disabled);
       &.online { background: var(--el-color-success); } &.busy { background: var(--el-color-warning); }

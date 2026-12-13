@@ -26,6 +26,7 @@ export async function createApp({
   agentsRoot,
   librariesRoot,
   pluginRevision,
+  libtvAccount,
   resolveModelRunner,
 }: {
   webRoot: string;
@@ -38,10 +39,12 @@ export async function createApp({
   agentsRoot?: string;
   librariesRoot?: string;
   pluginRevision?: string;
+  libtvAccount?: import("@/utils/libtv/balance").AccountWindow;
   resolveModelRunner?: ResolveModelRunner;
 }) {
   // conf 由下方的路由动态加载，必须先确定整个进程共用的数据目录。
   if (dataDirectory) process.env.TOONFLOW_DATA_DIR = resolve(dataDirectory);
+  if (libtvAccount && appProduct.localOnly) (await import("@/utils/libtv/balance")).useAccountWindow(libtvAccount);
   const { default: conf } = await import("@/utils/conf");
   if (appProduct.localOnly && librariesRoot) {
     const { default: initializeLibrary } = await import("@/utils/assets/initializeLibrary");

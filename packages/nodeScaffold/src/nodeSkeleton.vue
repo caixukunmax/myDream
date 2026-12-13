@@ -1,7 +1,7 @@
 <template>
   <div v-if="documentTarget" class="nodeDocumentPlaceholder" :style="canvasSize" aria-hidden="true" />
   <teleport :to="documentTarget ?? 'body'" :disabled="!documentTarget">
-  <div ref="skeletonElement" v-bind="$attrs" class="nodeSkeleton" :class="{ documentNode: documentTarget, resized: !!resizedStyle.height || !!mediaWidth, mediaSized: !!mediaWidth, resizing: !!resize }" :style="resizedStyle" @wheel.capture="zoomCanvas" @dblclick.stop="focusNode" @contextmenu="documentTarget && openMenu($event)">
+  <div ref="skeletonElement" v-bind="$attrs" class="nodeSkeleton" :class="{ documentNode: documentTarget, resized: !!resizedStyle.height || !!mediaWidth || !!progressSize, mediaSized: !!mediaWidth || !!progressSize, resizing: !!resize }" :style="[resizedStyle, slotBounds]" @wheel.capture="zoomCanvas" @dblclick.stop="focusNode" @contextmenu="documentTarget && openMenu($event)">
     <el-dropdown
       v-if="interactive && menuAnchor"
       ref="menu"
@@ -33,7 +33,7 @@
       </template>
     </el-dropdown>
     <div
-      v-if="interactive && (documentTarget || ((topVisible || (node.selected && canDetachGroup)) && slotsVisible))"
+      v-if="!progressSize && interactive && (documentTarget || ((topVisible || (node.selected && canDetachGroup)) && slotsVisible))"
       class="floatingSlot topSlot nodrag nopan nowheel"
       :style="{ width: typeof topWidth === 'number' ? `${topWidth}px` : topWidth }"
       @pointerdown.stop
@@ -115,13 +115,13 @@
         @keydown.enter.stop.prevent="editLabel">
         {{ label }}
       </span>
-      <span v-if="titleDetail && !processingTask?.cancel" class="titleDetail" dir="ltr">{{ titleDetail }}</span>
+      <span v-if="titleDetail && !progressSize && !processingTask?.cancel" class="titleDetail" dir="ltr">{{ titleDetail }}</span>
       <div v-if="processingTask?.cancel" class="nodeActions processingActions nodrag nopan" @pointerdown.stop @mousedown.stop @dblclick.stop>
         <el-button v-if="interactive && copyNodeReference" text :icon="IconLink" title="复制引用" aria-label="复制引用" @click.stop="copyNodeReference(nodeId)" />
         <el-button text :icon="IconPlayerStop" :loading="processingTask.cancelling" :disabled="processingTask.cancelling"
           :title="processingTask.cancelling ? '正在取消…' : '取消处理'" :aria-label="processingTask.cancelling ? '正在取消…' : '取消处理'" @click.stop="processingTask.cancel()" />
       </div>
-      <div v-else-if="interactive" class="nodeActions nodrag nopan" @pointerdown.stop @mousedown.stop @dblclick.stop>
+      <div v-else-if="interactive && !progressSize" class="nodeActions nodrag nopan" @pointerdown.stop @mousedown.stop @dblclick.stop>
         <el-button v-if="copyNodeReference" text :icon="IconLink" title="复制引用" aria-label="复制引用" @click.stop="copyNodeReference(nodeId)" />
         <el-button
           :icon="IconRefresh"
@@ -138,18 +138,19 @@
     <div
       class="cardContainer"
       :class="{ targetZones: !readOnly && !loading && !documentTarget && !localStartHandle }"
-      :style="mediaWidth ? { flex: 'none', height: `${(mediaWidth - 18) / mediaAspect! + 18}px` } : undefined">
-      <span v-if="documentTarget && titleDetail" class="documentDetail" dir="ltr">{{ titleDetail }}</span>
+      :style="progressSize ? { flex: 'none', height: `${progressSize.height}px` } : mediaWidth ? { flex: 'none', height: `${(mediaWidth - mediaChrome) / mediaAspect! + mediaChrome}px` } : undefined">
+      <span v-if="documentTarget && titleDetail && !progressSize" class="documentDetail" dir="ltr">{{ titleDetail }}</span>
       <el-card
-        v-loading="loadingOptions"
+        v-loading="progressSize ? false : loadingOptions"
         class="contentCard"
-        :class="{ selected: node.selected || connectionTarget, processingCard: !!processingTask }"
-        :aria-busy="processing ? true : undefined"
+        :class="{ selected: node.selected || connectionTarget, processingCard: !!processingTask, progressCard: !!progressSize }"
+        :aria-busy="processing || progressSize ? true : undefined"
         :aria-label="processingTask?.text"
         shadow="never"
-        :bodyStyle="{ padding: '8px' }"
-        :style="{ minHeight: `${cardHeight}px` }">
-        <div v-if="loading" class="loadingContent" role="status" aria-label="节点加载中">
+        :bodyStyle="{ padding: progressSize || flushMedia ? '0' : '8px' }"
+        :style="{ minHeight: progressSize ? '0' : `${cardHeight}px` }">
+        <slot v-if="progressSize" name="progress" :readOnly="readOnly" />
+        <div v-else-if="loading" class="loadingContent" role="status" aria-label="节点加载中">
           <icon-loader2 class="loadingIcon" :size="24" aria-hidden="true" />
           <span>加载中...</span>
         </div>
@@ -189,7 +190,7 @@
         </handle>
       </div>
       <button
-        v-if="interactive && !loading && !documentTarget"
+        v-if="interactive && !loading && !documentTarget && !progressSize"
         class="resizeCorner nodrag nopan"
         type="button"
         aria-label="调整节点大小（方向键微调）"
@@ -252,6 +253,7 @@ const props = withDefaults(
       loading?: boolean;
       processing?: boolean | { text: string; cancelling?: boolean; cancel?: () => void };
       processingText?: string;
+      progressSize?: { width: number; height: number };
       readOnly?: boolean;
       previewReady?: boolean;
       topWidth?: string | number;
@@ -260,6 +262,7 @@ const props = withDefaults(
       downloadName?: string;
       fullscreenVisible?: boolean;
       mediaAspect?: number;
+      flushMedia?: boolean;
     }
   >(),
   {
@@ -285,7 +288,7 @@ const cardHeight = computed(() => Math.max(100, ...handleGroups.value.map((group
 const { id: nodeId, node } = useNode();
 const processingKey = Symbol(nodeId);
 const reportProcessing = inject<((key: symbol, processing: boolean) => void) | undefined>("registerNodeProcessing", undefined);
-watch(() => !!props.processing, processing => reportProcessing?.(processingKey, processing), { immediate: true, flush: "sync" });
+watch(() => !!props.processing || !!props.progressSize, processing => reportProcessing?.(processingKey, processing), { immediate: true, flush: "sync" });
 onScopeDispose(() => reportProcessing?.(processingKey, false));
 const documentContext = inject<NodeDocumentContext | undefined>("nodeDocument", undefined);
 const documentTarget = computed(() => interactive.value ? documentContext?.targets.get(nodeId) : undefined);
@@ -336,6 +339,7 @@ const {
   minZoom,
   maxZoom,
   viewport,
+  dimensions: flowSize,
   vueFlowRef,
   addNodes,
   addEdges,
@@ -363,6 +367,15 @@ const {
   onNodeClick,
   onSelectionStart,
 } = useVueFlow();
+// 仅为活动媒体节点计算可用空间。上下工具栏各按自己的实际宽度向画布内侧偏移。
+const slotBounds = computed(() => {
+  if (!props.flushMedia || documentTarget.value || (!topVisible.value && !bottomVisible.value)) return;
+  const { x, zoom } = viewport.value;
+  const center = x + (node.computedPosition.x + node.dimensions.width / 2) * zoom;
+  const width = flowSize.value.width;
+  if (zoom <= 0 || width <= 0 || center < 0 || center > width) return;
+  return { "--slotLeft": `${(12 - center) / zoom}px`, "--slotRight": `${(width - 12 - center) / zoom}px` };
+});
 const batchHistory = inject<((action: () => Promise<void>) => Promise<void>) | undefined>("batchCanvasHistory", undefined);
 const groupActions = inject<{ busy: Ref<boolean>; assertIdle(): void; detach(ids: string[]): Promise<void>; copied(copies: { id: string; sourceId: string }[]): void }>("canvasGroupActions");
 const canDetachGroup = computed(() => !!groupActions && !documentTarget.value && findNode(node.parentNode ?? "")?.type === "canvasGroup");
@@ -370,18 +383,20 @@ async function detachGroup() {
   try { await groupActions?.detach([nodeId]); }
   catch (error) { ElMessage.error(error instanceof Error ? error.message : "脱离组失败"); }
 }
-// 卡片边框 2px 与内边距 16px 之外的内容区按媒体比例铺满；拖动卡片高度不能低于端口所需高度。
-const mediaMinWidth = computed(() => Math.max(160, (cardHeight.value - 18) * (props.mediaAspect || 0) + 18));
-// 媒体节点只取保存的宽度，高度由比例计算，未缩放时内容高 240。
+// 等比计算与实际内边距一致。贴边预览只扣除两侧边框。
+const mediaChrome = computed(() => props.flushMedia ? 2 : 18);
+const mediaMinWidth = computed(() => Math.max(160, (cardHeight.value - mediaChrome.value) * (props.mediaAspect || 0) + mediaChrome.value));
+// 媒体节点只取保存的宽度，高度由比例计算。
 // 高度写在 cardContainer：el-card 自带全属性过渡，直接改卡片高度会让缩放滞后。
 const mediaWidth = computed(() => {
   const aspect = props.mediaAspect;
   if (!aspect || !Number.isFinite(aspect) || documentTarget.value) return;
   const style = typeof node.style === "function" ? node.style(node) : node.style;
   const width = props.readOnly ? NaN : Number.parseFloat(String(style?.width));
-  return Math.max(mediaMinWidth.value, Number.isFinite(width) ? width : 240 * aspect + 18);
+  return Math.max(mediaMinWidth.value, Number.isFinite(width) ? width : (props.flushMedia ? 230 : 240) * aspect + mediaChrome.value);
 });
 const resizedStyle = computed(() => {
+  if (props.progressSize && !documentTarget.value) return { width: `${props.progressSize.width}px` };
   if (mediaWidth.value) return { width: `${mediaWidth.value}px` };
   const style = typeof node.style === "function" ? node.style(node) : node.style;
   return props.readOnly || documentTarget.value ? {} : {
@@ -428,7 +443,7 @@ function setNodeSize(base: { width: number; height: number }, dx: number, dy: nu
   }
   // 媒体节点锁定比例：按位移更大的方向换算宽度；保存高度供媒体清空后保持外框。
   const width = Math.max(mediaMinWidth.value, base.width + (Math.abs(dx) >= Math.abs(dy * aspect) ? dx : dy * aspect));
-  node.style = { ...style, width: `${width}px`, height: `${(width - 18) / aspect + 18 + titleHeight}px` };
+  node.style = { ...style, width: `${width}px`, height: `${(width - mediaChrome.value) / aspect + mediaChrome.value + titleHeight}px` };
 }
 
 function moveResize(event: PointerEvent) {
@@ -459,7 +474,7 @@ function resizeWithKeyboard(event: KeyboardEvent) {
 }
 
 onScopeDispose(() => finishResize());
-watch(() => [interactive.value, props.loading, documentTarget.value], () => finishResize());
+watch(() => [interactive.value, props.loading, !!props.progressSize, documentTarget.value], () => finishResize());
 const localStartHandle = computed(() => (connectionStartHandle.value?.nodeId === nodeId ? connectionStartHandle.value : undefined));
 // 输入命中区按卡片高度均分，起点相对 18px 端口的左上角计算。
 function getHandleStyle(index: number, count: number) {
@@ -992,6 +1007,13 @@ watch(
 
     .contentCard.selected {
       border-color: color-mix(in srgb, var(--el-color-primary) 50%, var(--el-border-color-light));
+    }
+
+    .contentCard.progressCard {
+      border-color: #464646;
+      transition: none;
+
+      &.selected { border-color: #909090; }
     }
 
     .contentCard > :deep(.el-loading-mask) {

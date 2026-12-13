@@ -1,3 +1,4 @@
+import { withConsumption, consumptionPatch, recordBalanceEstimate } from "@/utils/media/consumption";
 import { randomUUID } from "node:crypto";
 import { isAbsolute, join, relative } from "node:path";
 import { setTimeout } from "node:timers/promises";
@@ -5,7 +6,7 @@ import { mkdir, readFile, realpath, stat, writeFile } from "@toonflow/file";
 import type { Provider, ProviderTaskData } from "@toonflow/providers";
 import { getVideoModeRatios } from "@toonflow/providers";
 import { z } from "zod";
-import { callXyq, safeXyqMessage } from "./cli";
+import { callXyq, safeXyqMessage, xyqBalance } from "./cli";
 import { credentialId, getXyqConfig, rememberXyqThread, xyqDirectory, type XyqConfig } from "./config";
 import { draftOutputSchema, getXyqDraft, saveXyqDraftResults } from "./drafts";
 import { reusableXyqThread, withXyqSubmission } from "./session";
@@ -65,12 +66,16 @@ async function inputBytes(input: MediaInput, maxBytes: number, signal?: AbortSig
   return bytes;
 }
 export async function resumeXyqMedia(value: ProviderTaskData, signal?: AbortSignal, saveTaskData?: (data: ProviderTaskData) => Promise<void>): Promise<MediaAsset[]> {
+  return measurePersonalUsage(undefined, signal, () => collectXyqMedia(value, signal, saveTaskData));
+}
+
+async function collectXyqMedia(value: ProviderTaskData, signal?: AbortSignal, saveTaskData?: (data: ProviderTaskData) => Promise<void>): Promise<MediaAsset[]> {
   let task = taskSchema.parse(value);
   const link = safeLink(task.webThreadLink);
   if (task.phase === "rejected") throw Object.assign(new Error(task.failureMessage || "小云雀已拒绝本次生成请求"), { code: "MEDIA_TASK_FAILED" });
   if (task.phase !== "accepted" || !task.threadId || !task.runId) throw new Error("小云雀提交结果未确认，不能自动重复提交。请在小云雀官网核对原任务");
   const config = await getXyqConfig();
-  if (!config.accessKey || credentialId(config) !== task.credentialId || config.teamId !== task.teamId) throw new Error("请恢复原任务使用的小云雀 Key 和空间，再继续查询");
+  if ((!config.accessKey && !config.browserId) || credentialId(config) !== task.credentialId || config.teamId !== task.teamId) throw new Error("请恢复原任务使用的小云雀账号或 Key 和空间，再继续查询");
   const directory = join(xyqDirectory, "jobs", task.xyqJobId, "outputs");
   await mkdir(directory, { recursive: true });
   const root = await realpath(directory);
@@ -112,13 +117,13 @@ export async function resumeXyqMedia(value: ProviderTaskData, signal?: AbortSign
       const bytes = await readFile(path);
       assets.push({ type: "binary", mediaType: task.type, data: new Uint8Array(bytes), mimeType: mediaMime(bytes, task.type) });
     }
-    return assets;
+    return withConsumption(assets, result);
   }
 }
 export async function generateXyqMedia(type: "image" | "video", request: ImageRequest | VideoRequest, saveTaskData?: (data: ProviderTaskData) => Promise<void>, signal?: AbortSignal) {
   const config = await getXyqConfig(), catalog = await getXyqCatalog(config);
   const selected = catalog.models.find(item => item.model.id === request.model && item.model.type === type);
-  if (!selected) throw new Error("请先在设置 → 小云雀中同步模型并重新选择");
+  if (!selected) throw new Error("请先在设置 → 媒体模型 → 小云雀 → 配置与同步中同步模型并重新选择");
   if (!saveTaskData) throw new Error("当前入口不支持保存异步任务，请从画布节点生成");
   const draftTaskId = request.other?.xyqDraftTaskId, draftSourceJobId = request.other?.xyqDraftSourceJobId;
   if (draftTaskId !== undefined || draftSourceJobId !== undefined) {
@@ -228,38 +233,66 @@ export async function generateXyqMedia(type: "image" | "video", request: ImageRe
   return submitXyqMedia(type, args, xyqJobId, config, saveTaskData, signal, selected.draft ? { stage: "draft" } : {});
 }
 
+// 仅对本次进程完整观察到的个人任务取余额差；并发或团队共用余额无法归因。
+const activeQueries = new Set<{ overlap: boolean }>();
+async function personalBalance(config: XyqConfig, signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(4000);
+  try {
+    return await xyqBalance(config, signal ? AbortSignal.any([signal, timeout]) : timeout);
+  } catch { /* 查询失败不能改变生成和结果交付。 */ }
+}
+
+async function measurePersonalUsage(config: XyqConfig | undefined, signal: AbortSignal | undefined, run: () => Promise<MediaAsset[]>) {
+  if (config && config.teamId !== "0") return run();
+  for (const query of activeQueries) query.overlap = true;
+  const query = { overlap: activeQueries.size > 0 };
+  activeQueries.add(query);
+  try {
+    if (!config) return await run(); // 复查只让重叠区间失效，不重新采样。
+    const before = query.overlap ? undefined : await personalBalance(config, signal);
+    const assets = await run();
+    if (!query.overlap && before !== undefined && !consumptionPatch(assets).consumption) {
+      const after = await personalBalance(config, signal);
+      if (!query.overlap && after !== undefined) recordBalanceEstimate(assets, Number((before - after).toFixed(6)));
+    }
+    return assets;
+  } finally { activeQueries.delete(query); }
+}
+
 async function submitXyqMedia(type: "image" | "video", args: string[], xyqJobId: string, config: XyqConfig,
   saveTaskData: (data: ProviderTaskData) => Promise<void>, signal?: AbortSignal,
   draft: Pick<z.infer<typeof taskSchema>, "stage" | "draftTaskId" | "draftSourceJobId"> = {}) {
-  const task = { xyqJobId, credentialId: credentialId(config), teamId: config.teamId, type, phase: "submitting" as "submitting" | "accepted", ...draft };
-  let submission: z.infer<typeof taskSchema> = task;
-  const accepted = await withXyqSubmission(config, async current => {
-    signal?.throwIfAborted();
-    let requestedThreadId = reusableXyqThread(current);
-    const submitting = { ...task, ...(requestedThreadId ? { requestedThreadId } : {}) };
-    submission = submitting;
-    await saveTaskData(submitting);
-    let result: Record<string, any>;
-    try { result = await callXyq([...args, ...(requestedThreadId ? ["--thread-id", requestedThreadId] : [])], config, signal); }
-    catch (error) {
-      if (!requestedThreadId || (error as { code?: string }).code !== "XYQ_THREAD_INVALID") throw error;
-      // 服务端明确拒绝无效会话且尚未接单时，才允许去掉 ID 新建；其余错误保留原任务状态。
-      requestedThreadId = "";
-      delete submitting.requestedThreadId;
+  return measurePersonalUsage(config, signal, async () => {
+    const task = { xyqJobId, credentialId: credentialId(config), teamId: config.teamId, type, phase: "submitting" as "submitting" | "accepted", ...draft };
+    let submission: z.infer<typeof taskSchema> = task;
+    const accepted = await withXyqSubmission(config, async current => {
+      signal?.throwIfAborted();
+      let requestedThreadId = reusableXyqThread(current);
+      const submitting = { ...task, ...(requestedThreadId ? { requestedThreadId } : {}) };
+      submission = submitting;
       await saveTaskData(submitting);
-      result = await callXyq(args, config, signal);
-    }
-    const threadId = idSchema.parse(result.thread_id), runId = idSchema.parse(result.run_id);
-    const accepted = { ...submitting, phase: "accepted", threadId, runId, ...(safeLink(result.web_thread_link) ? { webThreadLink: safeLink(result.web_thread_link)! } : {}) };
-    await saveTaskData(accepted);
-    if (String(result.team_id) !== config.teamId) throw new Error("小云雀接单空间与设置不一致，请核对原任务");
-    await rememberXyqThread(threadId, current);
-    // 服务端若为不可复用的 ID 建立了新会话，继续查询已接单的原 run，并以实际 ID 回填；绝不再次提交。
-    return accepted;
-  }).catch(async error => {
-    if (!["XYQ_REQUEST_REJECTED", "XYQ_THREAD_INVALID"].includes((error as { code?: string }).code ?? "")) throw error;
-    await saveTaskData({ ...submission, phase: "rejected", failureMessage: safeXyqMessage(error.message, config) });
-    throw Object.assign(error, { code: "MEDIA_TASK_FAILED" });
+      let result: Record<string, any>;
+      try { result = await callXyq([...args, ...(requestedThreadId ? ["--thread-id", requestedThreadId] : [])], config, signal); }
+      catch (error) {
+        if (!requestedThreadId || (error as { code?: string }).code !== "XYQ_THREAD_INVALID") throw error;
+        // 服务端明确拒绝无效会话且尚未接单时，才允许去掉 ID 新建；其余错误保留原任务状态。
+        requestedThreadId = "";
+        delete submitting.requestedThreadId;
+        await saveTaskData(submitting);
+        result = await callXyq(args, config, signal);
+      }
+      const threadId = idSchema.parse(result.thread_id), runId = idSchema.parse(result.run_id);
+      const accepted = { ...submitting, phase: "accepted", threadId, runId, ...(safeLink(result.web_thread_link) ? { webThreadLink: safeLink(result.web_thread_link)! } : {}) };
+      await saveTaskData(accepted);
+      if (String(result.team_id) !== config.teamId) throw new Error("小云雀接单空间与设置不一致，请核对原任务");
+      await rememberXyqThread(threadId, current);
+      // 服务端若为不可复用的 ID 建立了新会话，继续查询已接单的原 run，并以实际 ID 回填；绝不再次提交。
+      return accepted;
+    }).catch(async error => {
+      if (!["XYQ_REQUEST_REJECTED", "XYQ_THREAD_INVALID"].includes((error as { code?: string }).code ?? "")) throw error;
+      await saveTaskData({ ...submission, phase: "rejected", failureMessage: safeXyqMessage(error.message, config) });
+      throw Object.assign(error, { code: "MEDIA_TASK_FAILED" });
+    });
+    return collectXyqMedia(accepted, signal, saveTaskData);
   });
-  return resumeXyqMedia(accepted, signal, saveTaskData);
 }

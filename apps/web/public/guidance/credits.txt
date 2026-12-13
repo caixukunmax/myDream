@@ -17,3 +17,5 @@ No original audio or music is included.
 用户提供的影视风格视频
 styleXianxia.mp4　古偶仙侠风
 styleWuxia.mp4　武侠江湖风
+styleNewChinese.mp4　新中式美学风
+styleRepublicSpy.mp4　民国谍战风《第三个知情人》

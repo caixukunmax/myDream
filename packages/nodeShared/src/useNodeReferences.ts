@@ -1,7 +1,10 @@
 import { computed, h, inject, nextTick, onScopeDispose, ref, render } from "vue";
-import { useNode, useVueFlow } from "@vue-flow/core";
+import { useNode, useVueFlow, type Node } from "@vue-flow/core";
 import { IconMusic } from "@tabler/icons-vue";
 import { isTypeCompatible, validateConnection, type NodeData } from "@toonflow/nodes-scaffold/connection";
+import { useNodePersistence } from "@toonflow/nodes-scaffold/nodeDocument";
+import { uploadNodeFile, useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
+import { getMediaMimeType } from "./mediaTypes";
 import { useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
 import { isNodeOutput, type NodeInputValue, type NodeMediaValue } from "@toonflow/nodes-scaffold/values";
 import type { MentionItem } from "x-sender";
@@ -128,6 +131,71 @@ export function useNodeReferences(handleId = "in") {
   }
 
   return { refList, referenceMentions, materialMentions, selectMaterialReference, selectAssetReference, selectVoiceReference, voiceLibraryAvailable: !!selectNodeVoice, setReferencePreview, removeReference };
+}
+
+// 上传和粘贴共用素材节点与连线，不改写当前生成节点的提示词或输出。
+export function useReferenceUpload(target: "image" | "video", locked: () => boolean) {
+  const { id, node } = useNode<NodeData>();
+  const flow = useVueFlow();
+  const persistence = useNodePersistence();
+  const { getWorkspaceFiles } = useNodeFiles();
+  const batch = inject<((action: () => Promise<void>) => Promise<void>) | undefined>("batchCanvasHistory", undefined);
+  const uploadingReference = ref(false);
+  let disposed = false;
+  onScopeDispose(() => { disposed = true; });
+
+  async function addReferences(files: File[], validate?: () => void) {
+    if (disposed || !files.length) return;
+    if (uploadingReference.value || locked()) throw new Error("节点正在处理，请稍后再添加参考素材");
+    const context = persistence?.();
+    if (!context) throw new Error("当前节点没有工作区上下文");
+    const current = () => {
+      const active = persistence?.();
+      return !disposed && flow.findNode(id) === node && active?.directory === context.directory && active.canvasPath === context.canvasPath;
+    };
+    const items = files.map(file => {
+      const mimeType = getMediaMimeType(file);
+      const kind = mimeType.split("/")[0];
+      if (kind !== "image" && (target === "image" || (kind !== "audio" && kind !== "video"))) throw new Error(target === "image" ? "请选择图片文件" : "请选择图片、视频或音频文件");
+      if (!file.size || file.size > 100 * 1024 * 1024) throw new Error("参考素材不能为空且不能超过 100 MB");
+      const type = `remote-${kind}Node`;
+      if (!flow.nodeTypes?.value?.[type]) throw new Error("请先安装并启用对应的素材节点");
+      return { file, kind, type, mimeType, source: crypto.randomUUID() };
+    });
+    validate?.();
+    uploadingReference.value = true;
+    try {
+      const workspace = getWorkspaceFiles();
+      const nodes: Node[] = [];
+      const x = node.computedPosition.x - 320;
+      let y = node.computedPosition.y;
+      const neighbours = [...flow.getNodes.value].sort((a, b) => a.computedPosition.y - b.computedPosition.y);
+      for (const { file, kind, type, mimeType, source } of items) {
+        if (!current()) throw new Error("原画布已关闭，请重新添加参考素材");
+        const url = await uploadNodeFile(workspace, source, file);
+        // 固定新参考卡的初始宽度，横图按原比例显示，避免盖住输入节点。
+        for (const other of neighbours) {
+          const pos = other.computedPosition;
+          const bottom = pos.y + (other.dimensions.height || 260);
+          if (pos.x < x + 260 && pos.x + (other.dimensions.width || 220) > x - 20 && pos.y < y + 280 && bottom > y - 20) y = bottom + 40;
+        }
+        nodes.push({ id: source, type, position: { x, y }, style: { width: "220px" },
+          data: { label: file.name, outputs: { [kind]: { dataType: kind.toUpperCase(), value: { url, mimeType } } } } });
+        y += 300;
+      }
+      if (!current()) throw new Error("原画布已关闭，请重新添加参考素材");
+      validate?.();
+      const connect = async () => {
+        flow.addNodes(nodes);
+        flow.addEdges(items.map(({ source, kind }) => ({ id: crypto.randomUUID(), source, sourceHandle: kind, target: id, targetHandle: "in" })));
+        await nextTick();
+      };
+      await (batch ? batch(connect) : connect());
+    } finally {
+      uploadingReference.value = false;
+    }
+  }
+  return { uploadingReference, addReferences };
 }
 
 function referenceKey(item: { source: string; sourceHandle: string }) {

@@ -9,17 +9,21 @@
         <div class="providerHeader">
           <div class="providerMark"><component :is="channelIcons[item.id]" :size="21" /></div>
           <div class="providerInfo">
-            <el-text class="providerName" tag="strong">{{ item.label }}</el-text>
+            <div class="channelHeading">
+              <el-text class="providerName" tag="strong">{{ item.label }}</el-text>
+              <channelPresence v-if="visible && enabled(item.id) && item.id !== 'localEngines'" :value="presence[item.id]" />
+            </div>
             <el-text size="small" type="info">{{ summary(item) }}</el-text>
           </div>
-          <localEngineControls v-if="item.id === 'localEngines'" />
-          <el-button v-else-if="item.id === 'xiaoyunque'" size="small" @click="$emit('openXyq')">配置与同步</el-button>
+          <template v-if="item.id === 'localEngines'">
+            <localEngineControls v-if="visible" />
+          </template>
           <el-button v-else size="small" :aria-expanded="expanded === item.id" @click="expanded = expanded === item.id ? '' : item.id">{{ expanded === item.id ? '收起配置' : '配置与同步' }}</el-button>
           <el-switch :modelValue="enabled(item.id)" :aria-label="'启用' + item.label" :loading="changing === item.id" :disabled="busy" @change="toggle(item.id)" />
         </div>
         <el-alert v-if="item.loadError" :title="item.loadError" type="error" :closable="false" />
-        <libtvSettings v-if="item.id === 'libtv'" v-show="expanded === item.id" />
-        <libtvMcpSettings v-if="item.id === 'libtvMcp' && expanded === item.id" />
+        <xyqSettings v-if="item.id === 'xiaoyunque'" v-show="expanded === item.id" :active="visible && expanded === item.id" :monitor="visible && enabled(item.id)" @presence="presence[item.id] = $event" />
+        <libtvSettings v-if="item.id === 'libtv'" v-show="expanded === item.id" :expanded="expanded === item.id" :visible="visible" :saving="busy" @presence="presence[item.id] = $event" @modeChange="setLibTvMode" />
         <details v-if="item.models.length" class="channelModels">
           <summary>查看 {{ item.models.length }} 个模型</summary>
           <div v-for="group in groups(item)" :key="group.type" class="modelRow">
@@ -84,8 +88,11 @@ import type { MediaProvider } from "@toonflow/provider-web/types";
 import { saveSettings, settings } from "@/stores/settings";
 import { appProduct } from "@toonflow/server/product";
 import { invalidateNodeModels, subscribeNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import channelPresence, { type Presence } from "./channelPresence.vue";
 import libtvSettings from "./libtvSettings.vue";
-import libtvMcpSettings from "./libtvMcpSettings.vue";
+import xyqSettings from "../xiaoyunque/index.vue";
+import { channelPatch, libtvChannel, type LibTvMode } from "@/lib/libtvSession";
+import { isLibTv, libtvOptions } from "@toonflow/node-shared/libtvChannel";
 import { getBuiltinSource, useBuiltinUpgrades } from "@/lib/builtinProviders";
 import { withTerminalConfirm } from "@/lib/pluginInstallConfirmation";
 import toonflowProviderCard from "../../toonflowProviderCard.vue";
@@ -93,16 +100,28 @@ import localEngineControls from "@/components/localEngineControls.vue";
 import { publicWeb } from "@/stores/multiTenant";
 import providerCostSettings from "./providerCostSettings.vue";
 
-defineProps<{ visible?: boolean }>();
-defineEmits<{ openXyq: [] }>();
+withDefaults(defineProps<{ visible?: boolean }>(), { visible: true });
+const expanded = defineModel<string>("expanded", { default: "" });
 const upgradeVersion = useBuiltinUpgrades("media");
 const mediaProviderDialog = shallowRef<Component>();
 const editProviderDialog = shallowRef<Component>();
 const providers = ref<MediaProvider[]>([]);
+const presence = ref<Record<string, Presence>>({});
 const channelIcons: Record<string, Component> = { localEngines: IconCpu, xiaoyunque: IconFeather, libtv: IconMovie, libtvMcp: IconMovie };
-const nativeProviders = computed(() => publicWeb.value ? [] : providers.value.filter(item => Object.hasOwn(channelIcons, item.id)));
+const nativeProviders = computed(() => {
+  if (publicWeb.value) return [];
+  const native = providers.value.filter(item => Object.hasOwn(channelIcons, item.id));
+  const routes = native.filter(item => isLibTv(item.id));
+  if (!routes.length) return native;
+  const mode = libtvChannel.value.mode;
+  const active = routes.filter(item => mode === "auto" || item.id === (mode === "mcp" ? "libtvMcp" : "libtv"));
+  const options = active.flatMap(item => item.models.map(model => ({ model, provider: item.id })));
+  const models = libtvOptions(options, item => JSON.stringify([item.model.type, item.model.id]),
+    item => Number(item.provider === "libtvMcp")).map(item => item.model);
+  const loadError = active.filter(item => item.loadError).map(item => item.label + " · " + item.loadError).join("；");
+  return [...native.filter(item => !isLibTv(item.id)), { ...routes[0]!, id: "libtv", label: "LibTV", models, loadError }];
+});
 const visibleProviders = computed(() => providers.value.filter(item => item.id !== "toonflow" && !Object.hasOwn(channelIcons, item.id)));
-const expanded = ref("");
 const changing = ref("");
 function groups(item: MediaProvider) {
   return Object.entries({ image: "图片", video: "视频", audio: "音频" }).map(([type, label]) =>
@@ -110,20 +129,28 @@ function groups(item: MediaProvider) {
 }
 function summary(item: MediaProvider) {
   if (!enabled(item.id)) return "已停用";
-  if (item.id === "libtvMcp" && !item.models.length) return "同步视频模型时自动登录，首次生成时指定目标项目";
-  if (!item.models.length) return item.id === "localEngines" ? "ComfyUI · Drama3 Studio" : item.id === "xiaoyunque" ? "配置 Key 后同步图片、视频模型" : "同步图片、视频、音频模型";
+  if (item.id === "libtv" && libtvChannel.value.mode === "mcp" && !item.models.length) return "登录并同步图片、视频和音频模型";
+  if (!item.models.length) return item.id === "localEngines" ? "ComfyUI · Drama3 Studio" : item.id === "xiaoyunque" ? "网页授权或配置 Key，同步图片和视频模型" : "同步图片、视频、音频模型";
   return groups(item).map(group => group.label + " " + group.models.length).join(" · ");
 }
 function disabledIds(value: unknown): string[] {
   return Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
 }
-function enabled(id: string) { return !disabledIds(settings.value.disabledMediaProviders).includes(id); }
+function enabled(id: string) { return isLibTv(id) ? libtvChannel.value.enabled : !disabledIds(settings.value.disabledMediaProviders).includes(id); }
+async function setLibTvMode(mode: LibTvMode) {
+  if (busy.value || libtvChannel.value.mode === mode) return;
+  changing.value = "libtv";
+  try { await saveSettings(current => channelPatch(current, { mode })); }
+  catch { ElMessage.error("接入方式保存失败，请稍后重试"); }
+  finally { changing.value = ""; }
+}
 async function toggle(id: string) {
   if (busy.value) return;
   changing.value = id;
   const next = !enabled(id);
   try {
     await saveSettings(current => {
+      if (isLibTv(id)) return channelPatch(current, { enabled: next });
       const ids = new Set(disabledIds(current.disabledMediaProviders));
       if (next) ids.delete(id);
       else ids.add(id);
@@ -252,6 +279,15 @@ function saveProviderItem(provider: MediaProvider) {
 <style scoped lang="scss">
 .channelSummary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; }
 .providerMark { color: var(--el-text-color-regular); }
+.channelHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  .providerName { flex: none; }
+  @media (max-width: 760px) { flex-wrap: wrap; gap: 2px 8px; }
+}
 .channelModels {
   margin-top: 12px;
   font-size: 12px;

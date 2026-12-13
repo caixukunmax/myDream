@@ -14,7 +14,7 @@ const sessionSchema = z.object({
   attempt: z.uuid().optional(),
 });
 type Session = z.infer<typeof sessionSchema>;
-let pending: { attempt: string; url?: string; cancel(): void } | undefined;
+let pending: { attempt: string; url?: string; closeWindow?: () => void; cancel(): void } | undefined;
 let lastError = "";
 let refreshing: Promise<Session> | undefined;
 let revision = 0;
@@ -97,7 +97,7 @@ export async function activeClient() {
 export async function oauthStatus() {
   const session = load();
   const authorized = !pending && !!session && (session.expires > Date.now() + 30000 || !!session.refresh);
-  return { pending: !!pending, authorized, error: lastError, attempt: pending?.attempt ?? session?.attempt, url: pending?.url };
+  return { pending: !!pending, desktop: !!pending?.closeWindow, authorized, error: lastError, attempt: pending?.attempt ?? session?.attempt, url: pending?.url };
 }
 
 export function cancelOAuth(attempt: string) {
@@ -111,8 +111,8 @@ export function disconnectMcp() {
   rmSync(file, { force: true });
 }
 
-// 独立回环监听，不让授权码进入普通应用路由、访问日志或 WebView。
-export async function startOAuth() {
+// 官方页面自行跳回独立回环端口，授权码不进入应用路由、前端状态或日志。
+export async function startOAuth(openWindow?: (url: string) => () => void) {
   if (pending || refreshing) throw Object.assign(new Error("已有 LibTV 授权正在进行"), { status: 409 });
   const attempt = randomUUID();
   const state = randomBytes(32).toString("base64url");
@@ -147,6 +147,8 @@ export async function startOAuth() {
   function finish() {
     if (pending?.cancel !== finish) return;
     clearTimeout(timer);
+    const close = pending.closeWindow;
+    if (close) setTimeout(() => { try { close(); } catch { /* 授权窗口已关闭 */ } }, 250);
     pending = undefined;
     revision++;
     server.close();
@@ -177,6 +179,10 @@ export async function startOAuth() {
     url = issuer + "/authorize?" + new URLSearchParams({ response_type: "code", client_id: client, redirect_uri: redirect,
       scope, resource, state, code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256" });
     pending.url = origin + "/connect";
-    return { url: pending.url, attempt };
+    if (openWindow) {
+      try { pending.closeWindow = openWindow(pending.url); }
+      catch { /* 桌面窗口不可用，仍可在系统浏览器授权 */ }
+    }
+    return { url: pending.url, attempt, desktop: !!pending.closeWindow };
   } catch (error) { finish(); throw error; }
 }

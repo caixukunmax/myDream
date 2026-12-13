@@ -14,13 +14,13 @@
       </div>
       <generationCostDialog v-if="costPrompt" :key="costPrompt.key" :modelValue="true" v-bind="costPrompt.props"
         @update:modelValue="costPrompt.setVisible" @confirm="costPrompt.confirm" />
-      <el-dialog v-if="libtvProgress" :modelValue="true" title="LibTV · MCP" width="min(410px, 92vw)" alignCenter appendToBody
+      <el-dialog v-if="libtvProgress" :modelValue="true" title="登录 LibTV" width="min(410px, 92vw)" alignCenter appendToBody
         :closeOnClickModal="false" @update:modelValue="visible => !visible && cancelLibTvRequest()">
         <div role="status">{{ libtvProgress.text }}</div>
-        <p v-if="libtvProgress.generate">验证通过后将继续本次视频生成，可能消耗 LibTV 积分。</p>
+        <p v-if="libtvProgress.generate">验证通过后将继续本次生成，可能消耗 LibTV 积分。</p>
         <template #footer>
           <el-button @click="cancelLibTvRequest">取消本次操作</el-button>
-          <el-button v-if="libtvProgress.entry" type="primary" tag="a" :href="libtvProgress.entry" target="_blank" rel="noopener noreferrer">重新打开授权页</el-button>
+          <el-button v-if="libtvProgress.entry" type="primary" tag="a" :href="libtvProgress.entry" target="_blank" rel="noopener noreferrer">{{ libtvProgress.desktop ? "改用系统浏览器" : "重新打开授权页" }}</el-button>
         </template>
       </el-dialog>
       <loadingPage v-model:visible="workspaceStore.projectLoadingVisible" v-model:drawn="workspaceStore.projectLoadingDrawn" :active="workspaceStore.projectLoading" />
@@ -74,7 +74,7 @@ import type { updateSnapshot } from "@toonflow/server/desktop";
 import { chatLocale } from "@/lib/i18n";
 import { registerAppearance } from "@/lib/appearance";
 import { actualPlatform, isMobile } from "@/lib/platform";
-import { uiSettings } from "@/stores/settings";
+import { settings, uiSettings } from "@/stores/settings";
 import { desktopUpdateSnapshot, stopDesktopUpdateObservation } from "@/stores/desktopUpdate";
 import { useWorkspaceStore } from "@/stores/workspace";
 import desktopProjectBar from "@/components/desktopProjectBar.vue";
@@ -82,7 +82,7 @@ import { currentUser } from "@/stores/multiTenant";
 import loadingPage from "@/components/loadingPage.vue";
 import generationCostDialog from "@/components/generationCostDialog.vue";
 import { useMediaCostReminder } from "@/lib/mediaCostReminder";
-import { cancelLibTvRequest, libtvProgress, libtvVideo } from "@/lib/libtvSession";
+import { cancelLibTvRequest, libtvProgress, libtvMedia } from "@/lib/libtvSession";
 import { useMcpControl } from "@/lib/mcpControl";
 import { appProduct } from "@toonflow/server/product";
 import ffmpegRequired from "@/components/settings/ffmpegRequired.vue";
@@ -94,7 +94,13 @@ import "element-plus/theme-chalk/dark/css-vars.css";
 if (appProduct.agentEnabled && currentUser.value?.role !== "user") useMcpControl();
 const workspaceStore = useWorkspaceStore();
 const costPrompt = useMediaCostReminder();
-if (appProduct.localOnly) provide("libtvVideo", libtvVideo);
+if (appProduct.localOnly) {
+  provide("libtvMedia", libtvMedia);
+  provide("xyqEnabled", computed(() => {
+    const disabled = settings.value.disabledMediaProviders;
+    return !Array.isArray(disabled) || !disabled.includes("xiaoyunque");
+  }));
+}
 onBeforeUnmount(cancelLibTvRequest);
 
 // ACT: TDesign 缺少的语言使用英语基底，聊天控件由应用字典补齐。
@@ -167,13 +173,62 @@ onBeforeUnmount(registerAppearance());
 </script>
 
 <style lang="scss">
-.el-popper.desktopTabMenu { min-width: 88px; padding: 5px; border-radius: 12px;
-  &.canvasTabMenu { min-width: 192px; }
-  .el-dropdown-menu { padding: 0; background: transparent; }
-  .el-dropdown-menu__item { min-height: 32px; padding: 0 12px; border-radius: 6px; font-size: 12px; }
-  .el-dropdown-menu__item--divided { margin-top: 5px; }
+.el-popper.el-dropdown__popper.projectTabMenu {
+  padding: 0; border: 0; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 22%), 0 2px 6px rgb(0 0 0 / 10%);
+  .el-dropdown-menu { padding: 12px 0; background: transparent; }
+  .el-dropdown-menu__item {
+    padding: 0 20px; min-height: 28px; font-size: 12px; line-height: 18px; white-space: nowrap;
+    &:not(.is-disabled) { color: var(--el-text-color-primary); }
+    &:not(.is-disabled):is(:hover, :focus) { background: var(--el-fill-color); }
+  }
+  .el-dropdown-menu__item--divided { margin: 8px 0; border-color: var(--el-border-color); }
+  .dark & {
+    background: #202020;
+    .el-dropdown-menu__item:not(.is-disabled) {
+      color: #f5f5f5;
+      &:is(:hover, :focus) { background: #333; }
+    }
+    .el-dropdown-menu__item--divided { border-color: #5c5c5c; }
+  }
+}
+.el-popper.el-dropdown__popper.canvasTabMenu {
+  box-sizing: border-box; width: 180px; padding: 0; border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px; overflow: hidden; box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+  --menuText: var(--el-text-color-primary);
+  --menuMuted: var(--el-text-color-disabled);
+  --menuHover: var(--el-fill-color);
+  --menuDanger: var(--el-color-danger);
+  .dark & {
+    background: #202020; border-color: #323232;
+    --menuText: #eee; --menuMuted: #5a5a5a; --menuHover: #303030; --menuDanger: #f04432;
+  }
+  .el-dropdown-menu { padding: 4px; background: transparent; }
+  .el-dropdown-menu__item {
+    min-height: 34px; padding: 0 8px; border-radius: 8px; font-size: 13px; line-height: 18px; font-weight: 600;
+    &.is-disabled { color: var(--menuMuted); }
+    &:not(.is-disabled) {
+      color: var(--menuText);
+      &:is(:hover, :focus) { background: var(--menuHover); }
+      &.removeCanvas { color: var(--menuDanger); }
+    }
+  }
 }
 .appContent.desktopShell { height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  --barHeight: clamp(40px, 5.5dvh, 48px);
+  --shellSurface: var(--el-bg-color);
+  --shellLine: var(--el-border-color-lighter);
+  --tabActive: var(--el-fill-color);
+  --tabHover: var(--el-fill-color-light);
+  --railText: var(--el-text-color-regular);
+  .dark & {
+    --shellSurface: #121212;
+    --shellLine: #262626;
+    --tabActive: #272727;
+    --tabHover: #202020;
+    --railText: #c5c5c5;
+    --canvasGridBackground: #1b1b1b;
+  }
   > .routeContent { flex: 1; min-height: 0; position: relative; overflow: hidden; > .home, > .workspacePage { height: 100%; } }
 }
 html {

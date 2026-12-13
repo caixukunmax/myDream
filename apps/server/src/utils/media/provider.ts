@@ -21,8 +21,8 @@ import { generateLocalMedia, resumeLocalMedia } from "@/utils/localEngines/media
 import { xyqProviderSource } from "@/utils/xyq/catalog";
 import { generateXyqMedia, resumeXyqMedia } from "@/utils/xyq/media";
 import { libtvProviderSource } from "@/utils/libtv/catalog";
-import { videoProviderSource } from "@/utils/libtv/videoCatalog";
-import { generateVideo, resumeVideo } from "@/utils/libtv/video";
+import { mcpProviderSource } from "@/utils/libtv/videoCatalog";
+import { generateMcp, resumeMcp } from "@/utils/libtv/video";
 import { generateLibTv, resumeLibTv } from "@/utils/libtv/media";
 
 type Expression = Extract<ReturnType<typeof parseExpression>, { type: "ParenthesizedExpression" }>["expression"];
@@ -450,12 +450,14 @@ async function readProvider(path: string, fileName: string) {
 }
 
 const nativeProviders = new Map([
-  ["localEngines", localProviderSource], ["xiaoyunque", xyqProviderSource], ["libtvMcp", videoProviderSource], ["libtv", libtvProviderSource],
+  ["localEngines", localProviderSource], ["xiaoyunque", xyqProviderSource], ["libtvMcp", mcpProviderSource], ["libtv", libtvProviderSource],
 ]);
 const nativeFiles = new Set([...nativeProviders.keys()].map(id => id.toLowerCase() + ".ts"));
 
 export function mediaProviderEnabled(id: string) {
-  const disabled = conf.get("settings", {}).disabledMediaProviders;
+  const settings = conf.get("settings", {});
+  const disabled = settings.disabledMediaProviders;
+  if (id === "libtv" && settings.libtvMode !== "auto" && !(Array.isArray(disabled) && disabled.includes("libtvMcp"))) return false;
   return !Array.isArray(disabled) || !disabled.includes(id);
 }
 
@@ -515,7 +517,7 @@ export async function listMediaProviders(activeOnly = false) {
 export async function addMediaProvider(source: string, signal?: AbortSignal, allowTerminal = false) {
   signal?.throwIfAborted();
   const result = validateMediaProviderSource(source);
-  if (result.id.toLowerCase() === "xiaoyunque") invalid("小云雀供应商由设置 → 小云雀管理");
+  if (result.id.toLowerCase() === "xiaoyunque") invalid("小云雀供应商由设置 → 媒体模型 → 小云雀 → 配置与同步管理");
   if (["libtv", "libtvmcp"].includes(result.id.toLowerCase())) invalid("LibTV 由媒体模型设置管理");
   if (result.id.toLowerCase() === "localengines") invalid("本地引擎供应商由本地引擎面板管理");
   if (result.id.toLowerCase() === "toonflow") invalid("Toonflow 供应商由账号与余额管理，请登录后刷新");
@@ -717,13 +719,13 @@ export async function loadMediaProviderSource(source: string, config: Record<str
       ? async (data: ProviderTaskData) => { await saveTaskData(parseTaskData(data, providerConfig)); } : undefined,
     tool: {
       libtvMcp: {
-        generateVideo: async request => {
-          if (id !== "libtvMcp" || isEnabled() || !mediaProviderEnabled(id) || source !== await videoProviderSource()) invalid("该供应商不能调用 LibTV MCP", 403);
-          return generateVideo(request, saveTaskData, signal);
+        generate: async (type, request) => {
+          if (id !== "libtvMcp" || isEnabled() || !mediaProviderEnabled(id) || source !== await mcpProviderSource()) invalid("该供应商不能调用 LibTV MCP", 403);
+          return generateMcp(type, request, cwd, saveTaskData, signal);
         },
         resume: async data => {
-          if (id !== "libtvMcp" || isEnabled() || source !== await videoProviderSource()) invalid("该供应商不能复查 LibTV MCP 视频", 403);
-          return resumeVideo(data, signal);
+          if (id !== "libtvMcp" || isEnabled() || source !== await mcpProviderSource()) invalid("该供应商不能复查 LibTV MCP 任务", 403);
+          return resumeMcp(data, signal);
         },
       },
       libtv: {

@@ -9,11 +9,16 @@ import type { ModelOutcome } from "@toonflow/multi-tenant-gateway/types";
 import { audioGenerationSchema, imageGenerationSchema, videoGenerationSchema } from "@/utils/media/schemas";
 import { z } from "zod";
 import { error, errorFromCause, success } from "@/lib/responseFormat";
+import type { Stores } from "@/lib/projectData";
 import conf from "@/utils/conf";
+import { localProject } from "@/utils/workspace/projectFiles";
 import { generateMedia, isMediaNotSubmitted, type MediaGenerationCheckpoint } from "@/utils/media/generation";
 import { lockWorkspaceFiles, resolveWorkspacePath } from "@/utils/workspace/files";
 import { modelGateway } from "@/utils/multiTenant/gateway";
 import { mediaProviderEnabled } from "@/utils/media/provider";
+import { balanceScope } from "@/utils/libtv/balance";
+import { credentialId, getXyqConfig } from "@/utils/xyq/config";
+import { consumptionSchema, type Consumption } from "@/utils/media/consumption";
 import { readPriceReference } from "@/utils/media/priceReference";
 
 const maxRecordSize = 16 * 1024 * 1024;
@@ -24,6 +29,7 @@ const relativePathSchema = z.string().min(1).max(4096).refine(value => !/^[\\/]|
 const hashSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const mediaSchema = z.strictObject({ path: relativePathSchema, mimeType: z.string().min(1).max(256), mediaType: mediaTypeSchema });
 const checkpointSchema = z.strictObject({
+  consumption: consumptionSchema.optional(),
   providerData: z.record(z.string(), z.json()).optional(),
   assets: z.array(z.strictObject({
     type: z.literal("url"), mediaType: mediaTypeSchema, url: z.string().regex(/^https?:\/\//i),
@@ -39,6 +45,7 @@ const blobSchema = z.strictObject({
 const requestSchemas = { image: imageGenerationSchema, video: videoGenerationSchema, audio: audioGenerationSchema };
 const recordSchema = z.strictObject({
   version: z.literal(1), taskId: z.uuid(), cwd: z.string().min(1).max(4096),
+  estimateKey: hashSchema.optional(), requestHash: hashSchema.optional(),
   mediaType: mediaTypeSchema.optional(),
   request: z.union([imageGenerationSchema, videoGenerationSchema, audioGenerationSchema]).optional(),
   nodeId: z.string().min(1).max(512).optional(), canvasPath: relativePathSchema.optional(),
@@ -77,6 +84,7 @@ type MediaTask = {
   controller?: AbortController;
   settledAt?: number;
   persistenceError?: unknown;
+  historyOnly?: boolean;
   completion?: Promise<void>;
   chargeFinalized?: boolean;
 };
@@ -132,6 +140,68 @@ async function readPrivateFile(path: string, maxSize: number) {
   const bytes = await readFile(path);
   if (bytes.length > maxSize) invalid("任务记录或媒体文件过大");
   return bytes;
+}
+
+
+// 项目副本只含历史和计费样本。凭据、签名 URL、供应商检查点和恢复所需的大文件只保存在本机。
+function historyDirectory(cwd: string) {
+  return localProject() ? join(cwd, ".myDream", "tasks") : runtimeDirectory(cwd);
+}
+function runtimeDirectory(cwd: string) {
+  return dirname(taskPath(cwd, "00000000-0000-4000-8000-000000000000"));
+}
+
+function requestHash({ mediaType, request, nodeId, canvasPath }: Pick<TaskRecord, "mediaType" | "request" | "nodeId" | "canvasPath">) {
+  return createHash("sha256").update(serialize({ mediaType, request, nodeId, canvasPath })).digest("hex");
+}
+
+function portableRecord(record: TaskRecord) {
+  const { taskId, mediaType, request, nodeId, canvasPath, state, createdAt, updatedAt, checkpoint, result } = record;
+  const estimateKey = record.estimateKey ?? (request && mediaType ? usageKey(mediaType, request, checkpoint.providerData?.credentialId) : undefined);
+  return recordSchema.parse({
+    version: 1, cwd: ".", taskId, mediaType, nodeId, canvasPath, state, createdAt, updatedAt, estimateKey,
+    requestHash: record.requestHash ?? requestHash(record),
+    request: request && { ...request, other: typeof request.other?.seed === "number" ? { seed: request.other.seed } : undefined },
+    checkpoint: { consumption: checkpoint.consumption, assetCount: checkpoint.assetCount, files: checkpoint.files },
+    result: result && { ...result, message: state === "succeeded" ? "成功" : state === "cancelled" ? "生成已取消"
+      : state === "failed" ? "生成失败" : "生成已中断" },
+  });
+}
+
+async function writeHistory(record: TaskRecord, exclusive = false) {
+  if (!localProject() || record.ownerUserId || record.modelRouteCipher) return;
+  const folder = historyDirectory(record.cwd);
+  await privateDirectory(folder, true);
+  const path = join(folder, basename(taskPath(record.cwd, record.taskId)));
+  await writeAtomic(path, JSON.stringify(portableRecord(record)), { exclusive, mode: 0o600 });
+}
+
+async function readHistory(cwd: string, path: string): Promise<TaskRecord> {
+  const record = recordSchema.parse(JSON.parse((await readPrivateFile(path, maxRecordSize)).toString("utf8")));
+  if (dirname(path) === runtimeDirectory(cwd)) return record;
+  if (record.cwd !== "." || record.ownerUserId || record.modelRouteCipher || record.chargeId || record.blobs || record.checkpoint.providerData
+    || record.checkpoint.assets || (record.request?.other && !z.strictObject({ seed: z.number() }).safeParse(record.request.other).success)) invalid("项目任务不能包含运行凭据");
+  return { ...record, cwd };
+}
+
+export async function migrateHistory(cwd: string) {
+  const folder = runtimeDirectory(cwd);
+  if (!localProject() || !await privateDirectory(folder, false)) return;
+  for (const name of await readdir(folder)) {
+    if (!/^task[a-f0-9]{32}\.json$/.test(name)) continue;
+    const path = join(folder, name);
+    await locked(path, async () => {
+      const record = await readHistory(cwd, path);
+      if (identity(record.cwd) !== identity(cwd) || taskPath(cwd, record.taskId) !== path) invalid("旧任务目录与当前项目不匹配");
+      try { await writeHistory(record, true); }
+      catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        const existing = await readHistory(cwd, join(historyDirectory(cwd), name));
+        if (existing.taskId !== record.taskId) invalid("项目任务文件冲突");
+      }
+    });
+  }
+  usageIndexes.delete(historyDirectory(cwd));
 }
 
 async function prepareBlobs(task: MediaTask) {
@@ -203,6 +273,12 @@ async function restoreBlobs(task: MediaTask) {
 
 async function persist(task: MediaTask, exclusive = false) {
   try {
+    if (task.historyOnly) {
+      task.record.updatedAt = Date.now();
+      await writeHistory(task.record);
+      task.persistenceError = undefined;
+      return;
+    }
     await privateDirectory(dirname(task.key), true);
     const prepared = await prepareBlobs(task);
     task.record.updatedAt = Date.now();
@@ -210,6 +286,10 @@ async function persist(task: MediaTask, exclusive = false) {
     const content = JSON.stringify(stored);
     if (Buffer.byteLength(content, "utf8") > maxRecordSize) invalid("任务元数据不能超过 16 MB");
     await writeAtomic(task.key, content, { exclusive, mode: 0o600 });
+    await writeHistory(stored);
+    if (stored.state === "succeeded") {
+      void usageIndexes.get(historyDirectory(stored.cwd))?.then(index => indexUsage(index, stored)).catch(() => {});
+    }
     task.persistenceError = undefined;
     if (task.record.state === "cancelled") task.controller?.abort(new Error("生成已取消"));
   } catch (cause) { task.persistenceError = cause; throw cause; }
@@ -218,6 +298,29 @@ async function persist(task: MediaTask, exclusive = false) {
 async function load(cwd: string, taskId: string, key: string, owner?: AuthIdentity | null) {
   const cached = tasks.get(key);
   if (cached) { assertOwner(cached, owner); cached.settledAt = cached.active ? undefined : Date.now(); return cached; }
+  if (localProject() && await privateDirectory(historyDirectory(cwd), false)) {
+    const history = await readHistory(cwd, join(historyDirectory(cwd), basename(key))).catch((cause: NodeJS.ErrnoException) => {
+      if (cause.code !== "ENOENT") throw cause;
+    });
+    if (history) {
+      if (history.taskId.toLowerCase() !== taskId.toLowerCase()) invalid("任务 ID 与项目记录不匹配");
+      // 只有原机、原目录、同任务的私有检查点可以继续执行。导入文件绝不作为运行请求。
+      const runtime = (history.state === "running" || history.state === "interrupted") && await privateDirectory(dirname(key), false) ? await readHistory(cwd, key).catch((cause: NodeJS.ErrnoException) => {
+        if (cause.code !== "ENOENT") throw cause;
+      }) : undefined;
+      if (!runtime || runtime.createdAt !== history.createdAt || runtime.taskId !== history.taskId || identity(runtime.cwd) !== identity(cwd)
+        || runtime.updatedAt < history.updatedAt || (history.state === "succeeded" && runtime.state !== "succeeded")) {
+        if (history.state === "running" || history.state === "interrupted") {
+          history.state = "interrupted";
+          history.result = error("迁移的任务仅保留历史，请在原设备核实生成状态", null, 409);
+          history.checkpoint = {};
+        }
+        const archived: MediaTask = { key, record: history, blobs: [], active: false, historyOnly: true, settledAt: Date.now() };
+        assertOwner(archived, owner);
+        return archived;
+      }
+    }
+  }
   if (!await privateDirectory(dirname(key), false)) return undefined;
   let bytes: Buffer;
   try { bytes = await readPrivateFile(key, maxRecordSize); }
@@ -490,8 +593,9 @@ export async function start(cwd: string, taskId: string, mediaType: "image" | "v
   return locked(key, async () => {
     const current = await load(cwd, taskId, key, owner);
     if (current) {
-      if (current.record.request && serialize({ mediaType: current.record.mediaType, request: current.record.request, nodeId: current.record.nodeId, canvasPath: current.record.canvasPath })
-        !== serialize({ mediaType, request: parsed, nodeId: attachment.nodeId, canvasPath: attachment.canvasPath })) invalid("相同任务 ID 不能用于不同的生成请求", 409);
+      if (current.record.request && (current.record.requestHash ?? requestHash(current.record))
+        !== requestHash({ mediaType, request: parsed, ...attachment })) invalid("相同任务 ID 不能用于不同的生成请求", 409);
+      if (current.historyOnly) return snapshot(current, owner);
       if (current.persistenceError) await persist(current);
       if (current.record.state === "running" && !current.active && await prepareCharge(current, true)) await launch(current, false);
       await reconcileCharge(current);
@@ -529,10 +633,89 @@ export async function start(cwd: string, taskId: string, mediaType: "image" | "v
   });
 }
 
+// 只在本地内存缓存参数摘要。账本就是已有任务，每个 taskId 至多计入一次。
+type UsageRow = { taskId: string; createdAt: number; consumption?: Consumption };
+type UsageIndex = Map<string, Map<string, UsageRow>>;
+const usageIndexes = new Map<string, Promise<UsageIndex>>();
+
+function usageKey(mediaType: NonNullable<TaskRecord["mediaType"]>, request: MediaGenerationRequest, account?: unknown) {
+  const { prompt, outputDirectory, referenceOrder, images, videos, audios, firstFrame, lastFrame, other, ...settings } = request;
+  const options = Object.fromEntries(Object.entries(other ?? {}).filter(([key]) =>
+    !["seed", "direction", "voiceDescription", "xyqDraftTaskId", "xyqDraftSourceJobId"].includes(key)));
+  // ACT: 参考素材只分类型和数量，音频按每 50 字一档，不推算未见过的时长和分辨率。
+  return createHash("sha256").update(serialize({ mediaType, ...settings, account: request.providerId === "xiaoyunque" ? account : undefined, options, final: !!other?.xyqDraftTaskId,
+    images: images?.length ?? 0, videos: videos?.length ?? 0, audios: audios?.length ?? 0,
+    firstFrame: !!firstFrame, lastFrame: !!lastFrame, textBand: mediaType === "audio" ? Math.ceil(prompt.trim().length / 50) : undefined,
+  })).digest("hex");
+}
+
+function indexUsage(index: UsageIndex, record: TaskRecord) {
+  const { taskId, request, mediaType, createdAt, checkpoint } = record;
+  if (record.state !== "succeeded" || record.ownerUserId || !mediaType || !request || !["libtvMcp", "libtv", "xiaoyunque"].includes(request.providerId)) return;
+  const key = record.estimateKey ?? usageKey(mediaType, request, checkpoint.providerData?.credentialId);
+  const group = index.get(key) ?? new Map<string, UsageRow>();
+  group.set(taskId, { taskId, createdAt, consumption: checkpoint.consumption });
+  index.set(key, group);
+}
+
+async function readUsage(cwd: string, directory: string) {
+  const index: UsageIndex = new Map();
+  if (!await privateDirectory(directory, false)) return index;
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (!entry.isFile() || !/^task[a-f0-9]{32}\.json$/.test(entry.name)) continue;
+    try {
+      const record = await readHistory(cwd, join(directory, entry.name));
+      if (identity(record.cwd) === identity(cwd) && basename(taskPath(cwd, record.taskId)) === entry.name) indexUsage(index, record);
+    } catch { /* 单条损坏的任务不能影响其他任务的估价。 */ }
+  }
+  return index;
+}
+
+export async function consumption(cwd: string, mediaType: NonNullable<TaskRecord["mediaType"]>, request: MediaGenerationRequest,
+  edit?: { taskId: string; credits: number | null }) {
+  if (modelGateway.enabled() || !["libtvMcp", "libtv", "xiaoyunque"].includes(request.providerId)) invalid("该渠道不支持本地消耗记录", 403);
+  cwd = await realpath(cwd);
+  const directory = historyDirectory(cwd);
+  const key = usageKey(mediaType, request, request.providerId === "xiaoyunque" ? credentialId(await getXyqConfig()) : undefined);
+  if (!usageIndexes.has(directory)) {
+    if (usageIndexes.size >= 8) usageIndexes.delete(usageIndexes.keys().next().value!);
+    const pending = readUsage(cwd, directory);
+    usageIndexes.set(directory, pending);
+    pending.catch(() => { if (usageIndexes.get(directory) === pending) usageIndexes.delete(directory); });
+  }
+  const index = await usageIndexes.get(directory)!;
+  if (edit) {
+    const path = taskPath(cwd, edit.taskId);
+    await locked(path, async () => {
+      const task = await load(cwd, edit.taskId, path);
+      if (!task || task.active || task.record.state !== "succeeded" || task.record.mediaType !== mediaType || !task.record.request
+        || (task.record.estimateKey ?? usageKey(mediaType, task.record.request, task.record.checkpoint.providerData?.credentialId)) !== key) invalid("仅可补录当前参数下已成功的任务", 409);
+      if (task.record.checkpoint.consumption?.source === "provider") invalid("渠道返回的实际消耗不能改写", 409);
+      const consumption: Consumption | undefined = edit.credits === null ? undefined : { credits: edit.credits, source: "manual" };
+      const record = { ...task.record, checkpoint: { ...task.record.checkpoint, consumption } };
+      await persist({ ...task, record });
+      task.record = record;
+      indexUsage(index, record);
+    });
+  }
+  const scope = balanceScope();
+  const rows = [...(index.get(key)?.values() ?? [])].filter(row => !row.consumption?.scope || row.consumption.scope === scope)
+    .sort((a, b) => b.createdAt - a.createdAt);
+  // 无账单时才用余额推算，避免混入已确认的样本。
+  const known = rows.flatMap(row => row.consumption ? [row.consumption] : []);
+  const inferred = known.length > 0 && known.every(item => item.source === "balance");
+  const samples = known.filter(item => inferred || item.source !== "balance").slice(0, 10).map(item => item.credits).sort((a, b) => a - b);
+  const middle = Math.floor(samples.length / 2);
+  const estimate = samples.length ? (samples[middle]! + samples[Math.floor((samples.length - 1) / 2)]!) / 2 : null;
+  return { estimate, inferred, samples: samples.length, rows: rows.slice(0, 10).map(row => ({
+    ...row, consumption: row.consumption && { credits: row.consumption.credits, source: row.consumption.source },
+  })) };
+}
+
 // 任务页只读磁盘和内存摘要，不调用 status：status 会恢复上次的任务。
 export async function list(cwd: string, offset: number, limit: number, includeHistory = false): Promise<MediaTaskPage> {
   cwd = await realpath(cwd);
-  const directory = dirname(taskPath(cwd, "00000000-0000-4000-8000-000000000000"));
+  const directory = historyDirectory(cwd);
   if (!await privateDirectory(directory, false)) return { items: [], total: 0, offset, limit, unreadable: 0 };
   const candidates = (await readdir(directory, { withFileTypes: true })).filter(entry => entry.isFile() && /^task[a-f0-9]{32}\.json$/.test(entry.name));
   const ordered = await Promise.all(candidates.map(async entry => ({ name: entry.name, at: (await lstat(join(directory, entry.name))).mtimeMs })));
@@ -542,9 +725,13 @@ export async function list(cwd: string, offset: number, limit: number, includeHi
   for (const entry of ordered.slice(offset, offset + limit)) {
     try {
       const key = join(directory, entry.name);
-      const cached = tasks.get(key);
-      const record = cached?.record ?? recordSchema.parse(JSON.parse((await readPrivateFile(key, maxRecordSize)).toString("utf8")));
+      const cached = tasks.get(join(runtimeDirectory(cwd), entry.name));
+      const record = cached?.record ?? await readHistory(cwd, key);
       if (identity(record.cwd) !== identity(cwd) || basename(taskPath(cwd, record.taskId)) !== entry.name || record.ownerUserId) { unreadable++; continue; }
+      if (!cached && record.state === "running" && localProject()) {
+        const restored = await load(cwd, record.taskId, join(runtimeDirectory(cwd), entry.name));
+        if (restored?.historyOnly) Object.assign(record, restored.record);
+      }
       const { taskId, state, createdAt, updatedAt, nodeId, canvasPath, mediaType, request, result } = record;
       // 仅返回预览所需字段，排除供应商凭据、检查点与自定义请求内容。
       const media = includeHistory && state === "succeeded" && result?.data ? {
@@ -562,6 +749,87 @@ export async function list(cwd: string, offset: number, limit: number, includeHi
   return { items, total: ordered.length, offset, limit, unreadable };
 }
 
+async function resumeExisting(task: MediaTask, includeInterrupted: boolean) {
+  if (task.active || task.historyOnly) return;
+  if (task.record.state !== "running" && !(includeInterrupted && task.record.state === "interrupted")) return;
+  if (await resumable(task)) return launch(task, true);
+  if (task.record.state === "running") {
+    task.record.state = "interrupted";
+    task.record.result = error("上次生成已中断，缺少可恢复的任务凭据，请先确认供应商任务状态", null, 409);
+    await persist(task);
+  }
+}
+
+let scanning = false;
+const pendingRecovery = new Set<string>();
+export function mediaActivity() {
+  let waiting = 0;
+  for (const key of pendingRecovery) if (!tasks.get(key)?.active) waiting++;
+  return { active: activeCount, waiting, scanning };
+}
+
+// 只从已登记项目的本机私有记录恢复。项目内的可迁移历史不能触发网络请求。
+export async function recoverMediaTasks() {
+  if (!localProject() || scanning || pendingRecovery.size) return;
+  const stores = conf.get("settings", {}).stores as Stores | undefined;
+  const projects = stores?.["toonflow.projectList"]?.projectList ?? [];
+  const seen = new Set<string>();
+  const queue: { cwd: string; key: string; taskId: string; updatedAt: number }[] = [];
+  let unreadable = 0;
+  let checked = 0;
+  scanning = true;
+  try {
+    for (const project of projects) {
+      try {
+        const cwd = await realpath(project.directory);
+        const directory = runtimeDirectory(cwd);
+        if (seen.has(directory)) continue;
+        seen.add(directory);
+        if (!await privateDirectory(directory, false)) continue;
+        for (const name of await readdir(directory)) {
+          if (!/^task[a-f0-9]{32}\.json$/.test(name)) continue;
+          const key = join(directory, name);
+          try {
+            const record = await readHistory(cwd, key);
+            if (identity(record.cwd) !== identity(cwd) || taskPath(cwd, record.taskId) !== key) { unreadable++; continue; }
+            checked++;
+            if (record.state !== "running" && record.state !== "interrupted") continue;
+            if (record.ownerUserId || record.modelRouteCipher || record.chargeId || tasks.get(key)?.active) continue;
+            queue.push({ cwd, key, taskId: record.taskId, updatedAt: record.updatedAt });
+            pendingRecovery.add(key);
+          } catch { unreadable++; }
+        }
+      } catch { unreadable++; }
+    }
+  } finally {
+    scanning = false;
+  }
+  console.info("启动扫描媒体任务", { projects: seen.size, checked, pending: queue.length, unreadable });
+
+  // 与画布复查、取消共用同一把任务锁。网络等待放在锁外，避免阻塞状态查询和检查点写入。
+  let next = 0;
+  async function recoverNext() {
+    while (next < queue.length) {
+      const { cwd, taskId, key, updatedAt } = queue[next++]!;
+      try {
+        const result = await locked(key, async () => {
+          const task = await load(cwd, taskId, key);
+          if (!task || task.historyOnly || task.active || task.record.updatedAt !== updatedAt) return;
+          await resumeExisting(task, true);
+          return { completion: task.completion };
+        });
+        pendingRecovery.delete(key);
+        await result?.completion;
+      } catch {
+        console.warn("媒体任务自动恢复失败，请在项目任务中核对", taskId);
+      } finally {
+        pendingRecovery.delete(key);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, queue.length) }, recoverNext));
+}
+
 export async function status(cwd: string, taskIds: string[], resume = false, owner?: AuthIdentity | null) {
   requireOwner(owner);
   cwd = await realpath(cwd);
@@ -573,14 +841,7 @@ export async function status(cwd: string, taskIds: string[], resume = false, own
       if (task.persistenceError) await persist(task);
       await reconcileCharge(task);
       if (!task.active && task.record.state === "running" && await prepareCharge(task, true)) await launch(task, false);
-      if (!task.active && (task.record.state === "running" || (resume && task.record.state === "interrupted"))) {
-        if (await resumable(task)) await launch(task, true);
-        else {
-          task.record.state = "interrupted";
-          task.record.result ??= error("上次生成已中断，缺少可恢复的任务凭据，请先确认供应商任务状态", null, 409);
-          await persist(task);
-        }
-      }
+      await resumeExisting(task, resume);
       return snapshot(task, owner);
     });
   }));

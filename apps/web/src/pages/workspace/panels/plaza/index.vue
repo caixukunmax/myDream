@@ -200,7 +200,7 @@ async function copyPrompt() {
 
 <style scoped lang="scss">
 .plaza {
-  position: absolute; inset: 4px auto 4px 60px; margin: 0; z-index: 7; width: min(var(--panelWidth), 100% - 64px); height: auto;
+  position: absolute; inset: 0 auto 6px var(--railWidth, 56px); margin: 0; z-index: 7; width: min(var(--panelWidth), 100% - 64px); height: auto;
   background: #141414; color: #f1f1f1; border: 1px solid #303030; border-radius: 16px; padding: 0;
   overflow: hidden; font-size: 13px; color-scheme: dark; box-shadow: 0 12px 38px #0003;
   &[open] { display: flex; flex-direction: column; }

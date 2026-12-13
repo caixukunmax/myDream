@@ -82,6 +82,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onScopeDispose, ref, toRaw, watch } from "vue";
 import { ElAlert, ElButton, ElCheckTag, ElDialog, ElEmpty, ElImage, ElInput, ElMessage, ElMessageBox, ElOption, ElSegmented, ElSelect, ElTag, vLoading } from "element-plus";
+import "element-plus/es/components/alert/style/css";
+import "element-plus/es/components/check-tag/style/css";
+import "element-plus/es/components/dialog/style/css";
+import "element-plus/es/components/empty/style/css";
+import "element-plus/es/components/image/style/css";
+import "element-plus/es/components/input/style/css";
+import "element-plus/es/components/loading/style/css";
+import "element-plus/es/components/segmented/style/css";
+import "element-plus/es/components/select/style/css";
 import { IconBooks, IconFileText, IconPlayerPlay, IconSearch, IconStar, IconStarFilled, IconX } from "@tabler/icons-vue";
 import type { PromptLibraryRequest } from "@toonflow/node-shared/promptLibrary";
 import { usePromptLibraryStore, type LibraryPrompt } from "@/stores/promptLibrary";
@@ -240,6 +249,6 @@ function showError(cause: unknown) { ElMessage.error(cause instanceof Error ? ca
   > label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-size: 12px; }
 }
 .detailActions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; .el-button + .el-button { margin-left: 0; } }
-:global(.promptLibraryDrawer.el-drawer) { top: 58px; right: 16px; bottom: 16px; height: auto; border: 1px solid var(--el-border-color); border-radius: 16px; box-shadow: var(--el-box-shadow-dark); }
-:global(.promptLibraryDrawer > .el-drawer__body) { padding: 0; overflow: hidden; }
+:global(.promptLibraryDrawer.el-drawer.rtl) { top: 58px; right: 16px; bottom: 16px; height: auto; border: 1px solid var(--el-border-color); border-radius: 16px; box-shadow: var(--el-box-shadow-dark); }
+:global(.promptLibraryDrawer > .el-drawer__body) { min-height: 0; padding: 0; overflow: hidden; }
 </style>

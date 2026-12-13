@@ -2,9 +2,17 @@
   <main class="workspacePage" data-canvas-layout="desktop" :inert="workspaceStore.projectLoadingVisible || workspaceStore.projectOpening">
     <header class="workspaceHeader">
       <span v-if="appProduct.localOnly" class="workspaceBrand"><dreamMark /></span>
-      <span class="projectName" :title="workspaceStore.project?.directory">{{ workspaceStore.project?.name }}</span>
+      <button v-if="appProduct.localOnly" class="projectName projectDocument" type="button" :title="'打开项目文档 · ' + workspaceStore.project?.directory" aria-label="打开项目文档" @click="openProjectDocument">
+        <span>{{ workspaceStore.project?.name }}</span><icon-file-text :size="16" aria-hidden="true" />
+      </button>
+      <span v-else class="projectName" :title="workspaceStore.project?.directory">{{ workspaceStore.project?.name }}</span>
       <canvasTabs v-if="activePanel === 'canvas'" :canvases="canvasPanelRef?.openedCanvases ?? []" :activeId="canvasPanelRef?.canvasId ?? ''" :disabled="!canvasPanelRef?.canvasListReady" :busy="canvasActionBusy" :listCanvases="listCanvases" @select="selectCanvas" @close="closeCanvas" @rename="renameCanvas" @copy="copyCanvas" @remove="removeCanvas" @add="addCanvas" />
-      <span v-else class="panelTitle">{{ panelTitles[activePanel] }}</span>
+      <template v-else>
+        <button v-if="appProduct.localOnly" class="backToCanvas" type="button" @click="switchPanel('canvas')">
+          <icon-arrow-left :size="15" aria-hidden="true" />返回画布
+        </button>
+        <span class="panelTitle">{{ panelTitles[activePanel] }}</span>
+      </template>
       <localUserMenu v-if="appProduct.localOnly" class="workspaceProfile" variant="workspace" compact @editingChange="profileEditing = $event" @openSettings="settingsVisible = true" @openAbout="settingsDialog?.openPanel('about')" />
     </header>
     <div ref="workspaceOverlayTarget" class="workspaceBody">
@@ -14,9 +22,9 @@
         <button class="railButton" :class="{ active: selectedTool === 'move' }" type="button" title="移动工具" aria-label="移动工具" :disabled="activePanel !== 'canvas'" @click="selectedTool = 'move'"><icon-pointer :size="20" /><span>移动</span></button>
         <button class="railButton" :class="{ active: selectedTool === 'hand' }" type="button" title="抓手工具" aria-label="抓手工具" :disabled="activePanel !== 'canvas'" @click="selectedTool = 'hand'"><icon-hand-stop :size="20" /><span>抓手</span></button>
         <button class="railButton" type="button" title="搜索节点" aria-label="搜索节点" :disabled="!canvasPanelRef?.canvasId" @click="searchNodes"><icon-search :size="20" /><span>搜索</span></button>
-        <workspaceMenu class="railFooter" @openSettings="settingsVisible = true" @openTasks="switchPanel('tasks')" />
+        <workspaceMenu class="railFooter" @openSettings="settingsVisible = true" />
       </aside>
-      <div class="workspaceStage">
+      <div class="workspaceStage" :class="{ canvasStage: activePanel === 'canvas' }">
         <canvasPanel :key="workspaceStore.project?.directory" v-model:selectedTool="selectedTool" ref="canvasPanelRef" class="canvasPanel" :class="{ backgroundPanel: activePanel !== 'canvas' }" :inert="activePanel !== 'canvas'" :aria-hidden="activePanel !== 'canvas'" :active="activePanel === 'canvas'" :settingsVisible="workspaceDialogOpen" />
         <keep-alive :key="workspaceStore.project?.directory" :max="1"><documentPanel v-if="activePanel === 'document'" :key="workspaceStore.project?.directory" :ref="setDocumentPanel" :readNode="readDocumentNode" :readNodes="readDocumentNodes" :focusNode="focusDocumentNode" :mountNode="mountDocumentNode" :resolveNodeFile="resolveDocumentNodeFile" :observeNode="observeDocumentNode" :flushNodes="flushDocumentNodes" :fileAction="performFileAction" :saveNode="saveDocumentNode" /></keep-alive>
         <materialsPanel v-if="materialsLoaded" v-show="activePanel === 'materials'" :active="activePanel === 'materials'" @close="switchPanel('canvas')" />
@@ -28,7 +36,11 @@
         :key="workspaceStore.project.directory" :directory="workspaceStore.project.directory" :canvasId="canvasPanelRef?.canvasReady ? canvasPanelRef.canvasId : ''"
         :insert="insertShelfFiles" :readUploads="readUploads" @close="railPanel = undefined" @locate="locateTaskNode" />
       <section v-else-if="railPanel && activePanel === 'canvas'" class="railPanel" :aria-label="railPanel === 'nodes' ? '节点列表' : '添加节点'">
-        <header><strong>{{ railPanel === 'nodes' ? '节点列表' : '添加节点' }}</strong><el-button text :icon="IconX" aria-label="关闭侧栏面板" @click="railPanel = undefined" /></header>
+        <header>
+          <strong>{{ railPanel === 'nodes' ? '节点列表' : '添加节点' }}</strong>
+          <el-button v-if="appProduct.localOnly" text :icon="railPanel === 'nodes' ? IconPlus : IconListDetails" :title="railPanel === 'nodes' ? '添加节点' : '返回节点列表'" :aria-label="railPanel === 'nodes' ? '添加节点' : '返回节点列表'" @click="openRail(railPanel === 'nodes' ? 'add' : 'nodes')" />
+          <el-button text :icon="IconX" aria-label="关闭侧栏面板" @click="railPanel = undefined" />
+        </header>
         <el-input v-model="railQuery" clearable :placeholder="railPanel === 'nodes' ? '搜索当前画布节点' : '搜索节点类型'" :aria-label="railPanel === 'nodes' ? '搜索当前画布节点' : '搜索节点类型'" :prefixIcon="IconSearch" />
         <el-scrollbar class="railItems">
           <template v-if="railPanel === 'nodes'"><button v-for="node in filteredNodes" :key="node.id" class="nodeEntry" :class="{ selected: node.selected }" type="button" @click="canvasPanelRef?.focusNode(node.id)"><icon-vector :size="16" /><span>{{ node.label }}</span></button><p v-if="!filteredNodes.length" class="panelHint">当前没有符合条件的节点</p></template>
@@ -49,8 +61,9 @@ import dreamMark from "@/components/dreamMark.vue";
 import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, provide, ref, shallowRef, watch, type ComponentPublicInstance } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import axios from "axios";
-import { IconVector, IconFileText, IconBooks, IconListDetails, IconPlus, IconFolders, IconFolder, IconSearch, IconX, IconLayoutGrid } from "@tabler/icons-vue";
+import { IconVector, IconFileText, IconBooks, IconListDetails, IconPlus, IconFolders, IconFolderOpen, IconSearch, IconX, IconStack2, IconTriangleSquareCircle } from "@tabler/icons-vue";
 import type { PromptLibraryController, PromptLibraryRequest } from "@toonflow/node-shared/promptLibrary";
+import { getClipboardFiles } from "@/lib/clipboard";
 import { usePromptLibraryStore } from "@/stores/promptLibrary";
 import { ElMessage, ElMessageBox } from "element-plus";
 import settings from "@/components/settings/index.vue";
@@ -70,6 +83,7 @@ import type { CanvasPointerTool } from "./components/canvasToolButtons.vue";
 import canvasTabs from "./components/canvasTabs.vue";
 
 const workspaceStore = useWorkspaceStore();
+provide("getPromptClipboardFiles", getClipboardFiles);
 const initialSession = workspaceStore.getProjectSession(workspaceStore.project?.directory ?? "");
 const assetsPanel = defineAsyncComponent(() => import("./panels/assets/index.vue"));
 const plazaPanel = defineAsyncComponent(() => import("./panels/plaza/index.vue"));
@@ -103,9 +117,16 @@ const activePanel = ref<"canvas" | "document" | "materials" | "assets" | "tasks"
 const canvasActionBusy = ref(false);
 const railPanel = ref<"nodes" | "add" | "plaza" | "shelf">();
 const railQuery = ref("");
-const railItems = [{ id: "canvas", label: "画布", icon: IconVector }, { id: "nodes", label: "节点列表", icon: IconListDetails }, { id: "add", label: "添加节点", icon: IconPlus },
-  ...(appProduct.localOnly ? [{ id: "plaza", label: "素材广场", icon: IconLayoutGrid }, { id: "shelf", label: "资产库", icon: IconFolder }] : []),
-  { id: "assets", label: "素材库", icon: IconFolders }, { id: "document", label: "文档", icon: IconFileText }, { id: "materials", label: "资料", icon: IconBooks }];
+const railItems = [
+  ...(!appProduct.localOnly ? [{ id: "canvas", label: "画布", icon: IconVector }] : []),
+  { id: "nodes", label: "节点列表", icon: IconStack2 },
+  ...(appProduct.localOnly
+    ? [{ id: "plaza", label: "素材广场", icon: IconTriangleSquareCircle }, { id: "shelf", label: "资产库", icon: IconFolderOpen }]
+    : [{ id: "add", label: "添加节点", icon: IconPlus }]),
+  { id: "assets", label: "素材库", icon: IconFolders },
+  ...(!appProduct.localOnly ? [{ id: "document", label: "文档", icon: IconFileText }] : []),
+  { id: "materials", label: "资料", icon: IconBooks },
+];
 const selectedTool = ref<CanvasPointerTool>("move");
 const sideButtonEvents = ["mousedown", "mouseup", "auxclick"] as const;
 // 鼠标侧键会直接触发原生历史导航，需在 DOM 事件阶段拦截，避免生成中的工作区被误关闭。
@@ -135,6 +156,9 @@ const settingsDialog = ref<InstanceType<typeof settings>>();
 const modelInstaller = ref<InstanceType<typeof modelInstallDialog>>();
 const workspaceDialogOpen = computed(() => settingsVisible.value || profileEditing.value || canvasActionBusy.value || workspaceStore.projectOpening || !!modelInstaller.value?.visible || promptLibraryVisible.value);
 provide("openSettingsPanel", (id: string) => settingsDialog.value?.openPanel(id));
+if (appProduct.localOnly) provide("openProjectTasks", async () => {
+  if (await switchPanel("tasks")) settingsVisible.value = false;
+});
 provide("openModelInstaller", (id: string) => modelInstaller.value?.open(id));
 provide("modelLoginGuide", computed(() => !appProduct.localOnly && !multiTenantEnabled.value && !toonflowAccountToken.value ? modelLoginGuide : undefined));
 const canvasPanelRef = ref<InstanceType<typeof canvasPanel>>();
@@ -288,6 +312,11 @@ async function switchPanel(value: string | number | boolean) {
   }
 }
 
+function openProjectDocument() {
+  if (shelfRef.value?.busy) { ElMessage.info("请等待资产操作完成后再打开文档"); return; }
+  if (activePanel.value !== "document") void switchPanel("document");
+}
+
 function readDocumentNode(directory: string, canvasPath: string, nodeId: string) {
   if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
   return canvasPanelRef.value.readDocumentNode(directory, canvasPath, nodeId);
@@ -299,6 +328,7 @@ async function locateTaskNode(canvasPath: string, nodeId: string) {
 const filteredNodes = computed(() => (canvasPanelRef.value?.getNodeItems() ?? []).filter(node => node.label.toLocaleLowerCase().includes(railQuery.value.trim().toLocaleLowerCase())));
 const filteredNodeTypes = computed(() => (canvasPanelRef.value?.getAvailableNodes() ?? []).filter(node => node.label.toLocaleLowerCase().includes(railQuery.value.trim().toLocaleLowerCase())));
 function railActive(id: string) {
+  if (appProduct.localOnly && id === "nodes" && railPanel.value === "add") return true;
   return ["canvas", "assets", "tasks", "document", "materials"].includes(id) ? activePanel.value === id : activePanel.value === "canvas" && railPanel.value === id;
 }
 async function insertPlazaFile(file: File, canvasId: string) {
@@ -413,31 +443,58 @@ function saveDocumentNode(directory: string, canvasPath: string, nodeId: string,
 </script>
 
 <style scoped lang="scss">
-.workspacePage { display: flex; flex-direction: column; position: relative; width: 100%; height: 100dvh; background: var(--el-bg-color); color: var(--el-text-color-primary); overflow: hidden;
+.workspacePage { display: flex; flex-direction: column; position: relative; width: 100%; height: 100dvh; color: var(--el-text-color-primary); overflow: hidden;
   --railWidth: 56px;
-  .workspaceHeader { display: flex; align-items: center; gap: 8px; min-height: 40px; height: 40px; box-sizing: border-box; padding-inline: 0 8px; border-bottom: 1px solid var(--el-border-color-lighter); background: var(--el-bg-color); z-index: 10;
+  background: var(--shellSurface, var(--el-bg-color));
+  .workspaceHeader { display: flex; align-items: center; gap: 8px; flex: 0 0 var(--barHeight, 40px); box-sizing: border-box; padding-inline: 0 8px; z-index: 10;
     .workspaceBrand { flex: 0 0 var(--railWidth); display: grid; place-items: center; margin-inline-end: 8px; }
     .projectName:first-child { margin-inline-start: calc(var(--railWidth) + 8px); }
-    .projectName { flex: 0 1 auto; min-width: 0; max-width: 150px; padding-inline-end: 12px; border-inline-end: 1px solid var(--el-border-color-lighter); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--el-text-color-secondary); }
+    .projectName { flex: 0 1 auto; min-width: 0; max-width: 150px; padding-inline-end: 14px; border-inline-end: 1px solid var(--el-border-color-lighter); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 14px; color: var(--railText, var(--el-text-color-regular)); }
+    .projectDocument { background: transparent; border: 0; border-inline-end: 1px solid var(--shellLine); padding: 0 14px 0 0; cursor: pointer;
+      svg { display: none; }
+      &:hover, &:focus-visible { color: var(--el-text-color-primary); text-decoration: underline; }
+    }
+    .backToCanvas { display: inline-flex; align-items: center; flex-shrink: 0; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--el-fill-color-light); color: var(--el-text-color-regular); font: inherit; font-size: 12px; cursor: pointer;
+      &:hover { color: var(--el-text-color-primary); background: var(--el-fill-color); }
+      &:focus-visible { outline: 2px solid var(--el-color-primary); }
+    }
     .panelTitle { flex: 1; font-size: 13px; color: var(--el-text-color-secondary); }
     .workspaceProfile { flex-shrink: 0; }
   }
   .workspaceBody { display: flex; position: relative; flex: 1; min-height: 0;
-    .toolRail { display: flex; flex-direction: column; align-items: center; gap: 5px; width: var(--railWidth); min-width: var(--railWidth); overflow-y: auto; scrollbar-width: thin; padding: 10px 4px 8px; box-sizing: border-box; border-inline-end: 1px solid var(--el-border-color-lighter); z-index: 8; background: var(--el-bg-color);
-      .railButton { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 47px; width: 46px; flex-shrink: 0; padding: 5px 0; color: var(--el-text-color-secondary); background: transparent; border: 0; border-radius: 8px; cursor: pointer; font: inherit; span { font-size: 10px; } &:hover, &.active { color: var(--el-text-color-primary); background: var(--el-fill-color); } &:disabled { opacity: .4; cursor: default; } &:focus-visible { outline: 2px solid var(--el-color-primary); } }
-      hr { width: 28px; border: 0; border-top: 1px solid var(--el-border-color-lighter); margin: 5px 0; }
-      .railFooter { margin-top: auto; :deep(.el-card) { background: transparent; border: 0; box-shadow: none; } :deep(.menuContent) { flex-direction: column; } :deep(.toolButton) { width: 34px; height: 32px; } }
+    .toolRail { display: flex; flex-direction: column; align-items: center; gap: clamp(3px, calc(4dvh - 26px), 12px); flex: 0 0 var(--railWidth); overflow-y: auto; scrollbar-width: none; padding-block: 8px 10px; box-sizing: border-box; z-index: 8;
+      &::before, hr { content: ""; flex: 0 0 1px; width: 16px; border: 0; margin: 0; background: var(--shellLine, var(--el-border-color-lighter)); }
+      .railButton { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(5px, 1.1dvh, 10px); flex: 0 0 clamp(46px, 6.5dvh, 56px); width: 48px; padding: 0; color: var(--railText, var(--el-text-color-regular)); background: transparent; border: 0; border-radius: 10px; cursor: pointer; font: inherit; transition: background-color .14s, color .14s;
+        svg { stroke-width: 1.5; }
+        span { font-size: 10px; line-height: 14px; font-weight: 500; }
+        &:hover:not(:disabled) { color: var(--el-text-color-primary); background: var(--tabHover, var(--el-fill-color-light)); }
+        &.active:not(:disabled) { color: var(--el-text-color-primary); background: var(--tabActive, var(--el-fill-color)); }
+        &:disabled { opacity: .4; cursor: default; }
+        &:focus-visible { outline: 2px solid var(--el-color-primary); }
+      }
+      .railFooter { margin-top: auto;
+        :deep(.el-card) { background: transparent; border: 0; box-shadow: none; }
+        :deep(.menuContent) { flex-direction: column; gap: clamp(2px, calc(5dvh - 36px), 10px); }
+        :deep(.toolButton) { width: 36px; height: 34px; color: var(--railText, var(--el-text-color-regular)); border-radius: 8px; }
+        :deep(svg) { stroke-width: 1.6; }
+      }
     }
     .workspaceStage { order: 2; position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden;
+      &.canvasStage { margin: 0 5px 6px 0; border-radius: 16px; background: var(--canvasGridBackground); outline: 1px solid var(--shellLine, var(--el-border-color-lighter)); outline-offset: -1px; }
       .canvasPanel { position: absolute; inset: 0; height: 100%; &.backgroundPanel { opacity: 0; visibility: hidden; pointer-events: none; } }
       :deep(.canvasMenu) { display: none; }
       :deep(.canvasMenuPanel.vue-flow__panel) { left: 10px; top: 10px; max-height: calc(100% - 30px); }
     }
-    .railPanel { position: absolute; inset: 0 auto 0 56px; display: flex; flex-direction: column; gap: 12px; width: min(270px, calc(100% - 56px)); padding: 14px; box-sizing: border-box; background: var(--el-bg-color-overlay); border-inline-end: 1px solid var(--el-border-color-lighter); box-shadow: 8px 0 20px #00000014; z-index: 7;
-      > header { display: flex; align-items: center; justify-content: space-between; strong { font-size: 13px; } }
+    .railPanel { position: absolute; inset: 0 auto 6px var(--railWidth); display: flex; flex-direction: column; gap: 12px; width: min(270px, calc(100% - var(--railWidth) - 5px)); padding: 14px; box-sizing: border-box; background: var(--el-bg-color-overlay); border: 1px solid var(--el-border-color-lighter); border-radius: 16px; box-shadow: 8px 0 20px #00000014; z-index: 7;
+      > header { display: flex; align-items: center; strong { flex: 1; font-size: 13px; } .el-button { margin: 0; padding: 6px; } }
       .railItems { flex: 1; min-height: 0; .nodeEntry { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px; margin-bottom: 3px; border: 0; border-radius: 7px; color: var(--el-text-color-regular); background: transparent; text-align: start; cursor: pointer; font: inherit; font-size: 12px; span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } &:hover, &.selected { background: var(--el-fill-color); color: var(--el-text-color-primary); } } .panelHint { color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.8; } }
     }
   }
-  @media (max-width: 760px) { .workspaceHeader { gap: 5px; padding-inline-end: 6px; .workspaceBrand { margin-inline-end: 0; } .projectName { display: none; } } }
+  @media (max-width: 760px) { .workspaceHeader { gap: 5px; padding-inline-end: 6px; .workspaceBrand { margin-inline-end: 0; } .projectName { display: none; }
+    .projectDocument { display: inline-flex; flex-shrink: 0; padding-inline-end: 6px;
+      span { display: none; }
+      svg { display: block; }
+    }
+  } }
 }
 </style>

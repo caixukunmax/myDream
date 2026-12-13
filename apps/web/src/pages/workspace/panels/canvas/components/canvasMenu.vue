@@ -389,7 +389,13 @@ async function applyCanvas(canvasId: string, directory: string, signal?: AbortSi
     if (data?.toonflowCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
       || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("画布文件格式无效");
     // 旧画布可能保存了临时导出进度，重新打开时任务已不存在。
-    for (const node of data.nodes) if (node.type === "remote-videoNode" && node.data) delete node.data.exportProgress;
+    for (const node of data.nodes) {
+      if (node.type === "remote-videoNode" && node.data) delete node.data.exportProgress;
+      const tasks = node.data?.mediaTask;
+      for (const task of Array.isArray(tasks) ? tasks : [tasks]) {
+        if (task?.taskId && task.nodeId === node.id && (task.directory === "." || task.applied || task.state === "succeeded")) task.directory = directory;
+      }
+    }
     nextCanvas.flow = { nodes: data.nodes, edges: data.edges, viewport: data.viewport };
   }
   await props.flushSave();

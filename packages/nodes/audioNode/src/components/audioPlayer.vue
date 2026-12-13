@@ -20,8 +20,8 @@
       <div class="waveformTrack">
         <slot name="track" :duration="duration" :currentTime="currentTime" :peaks="peaks">
           <template v-if="peaks.length">
-            <svg v-for="played in [false, true]" :key="String(played)" class="waveform" :class="{ played }" :style="played ? { clipPath: `inset(0 ${100 - progress}% 0 0)` } : undefined" viewBox="0 0 512 100" preserveAspectRatio="none" aria-hidden="true">
-              <rect v-for="(peak, index) in peaks" :key="index" :x="index * 4 + 1" :y="50 - Math.max(2, peak * 78) / 2" width="2" :height="Math.max(2, peak * 78)" rx="1" />
+            <svg v-for="played in [false, true]" :key="String(played)" class="waveform" :class="{ played }" :style="played ? { clipPath: `inset(0 ${100 - progress}% 0 0)` } : undefined" :viewBox="`0 0 ${peaks.length * 4} 100`" preserveAspectRatio="none" aria-hidden="true">
+              <rect v-for="(peak, index) in peaks" :key="index" :x="index * 4 + 1" :y="50 - Math.max(compact ? 5 : 2, peak * 78) / 2" width="2" :height="Math.max(compact ? 5 : 2, peak * 78)" rx="1" />
             </svg>
           </template>
           <span v-else-if="!statusMessage" class="waveformStatus">{{ waveformLoading ? '正在读取波形…' : '当前音频无法显示波形' }}</span>
@@ -49,7 +49,7 @@
     </div>
     <div class="playerControls">
       <el-button class="playButton nodrag nopan nowheel" :icon="playing ? IconPlayerPause : IconPlayerPlay" :disabled="!duration || failed" circle :aria-label="playing ? '暂停音频' : '播放音频'" :title="playing ? '暂停' : '播放'" @pointerdown.stop @mousedown.stop @dblclick.stop @click="togglePlayback" />
-      <span class="timeLabel"><slot name="time"><span>{{ formatTime(currentTime) }}</span><span class="timeSeparator">/</span>{{ formatTime(duration) }}</slot></span>
+      <span class="timeLabel"><slot name="time" :current="formatTime(currentTime)" :total="formatTime(duration)"><span>{{ formatTime(currentTime) }}</span><span class="timeSeparator">/</span>{{ formatTime(duration) }}</slot></span>
       <div class="volumeControl nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop>
         <el-button class="volumeButton" :icon="muted || !volume ? IconVolumeOff : IconVolume" text circle :disabled="failed" :aria-label="muted || !volume ? '取消静音' : '静音音频'" :title="muted || !volume ? '取消静音' : '静音'" :aria-pressed="muted || !volume" @click="toggleMute" />
         <input class="volumeInput" type="range" min="0" max="100" :value="muted ? 0 : volume" :disabled="failed" aria-label="音频音量" @input="setVolume" />
@@ -67,7 +67,7 @@ import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
 import { getPcmOptions, isPcmMimeType, pcmFormats, pcmToWav, type PcmOptions } from "@toonflow/node-shared/pcmPreview";
 import { getWaveformPeaks } from "../audioWaveform";
 
-const { src, mimeType, label = "节点音频", seekOnWaveform = false } = defineProps<{ src: string; mimeType?: string; label?: string; seekOnWaveform?: boolean }>();
+const { src, mimeType, label = "节点音频", seekOnWaveform = false, compact = false } = defineProps<{ src: string; mimeType?: string; label?: string; seekOnWaveform?: boolean; compact?: boolean }>();
 const pcmOptions = defineModel<Partial<PcmOptions>>("pcmOptions", { default: () => ({}) });
 const formatGroup = useId();
 const emit = defineEmits<{ loadedmetadata: [event: Event]; decoded: [buffer?: AudioBuffer]; play: [] }>();
@@ -133,11 +133,11 @@ watch(playbackSrc, async (value, _previous, onCleanup) => {
     if (!response.ok) throw new Error("无法读取音频");
     const content = await response.arrayBuffer();
     controller.signal.throwIfAborted();
-    // ACT: 播放器只保存 128 个峰值，波形视频预览复用这一次解码取得游标附近的实际采样。
+    // 紧凑预览只需 48 个峰值，其他播放器继续保留 128 个。
     const context = new OfflineAudioContext(1, 1, 48000);
     const buffer = await context.decodeAudioData(content);
     controller.signal.throwIfAborted();
-    peaks.value = getWaveformPeaks(Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index)));
+    peaks.value = getWaveformPeaks(Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index)), compact ? 48 : 128);
     emit("decoded", buffer);
   } catch {
     // ACT: 浏览器能播放但不能解码的格式仍保留播放和定位，波形区域提示不可用。

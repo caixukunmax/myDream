@@ -4,6 +4,7 @@ import { z } from "zod";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { Request } from "express";
 import { resolveWorkspace } from "@/utils/workspace";
+import { appProduct } from "@/lib/product";
 import { t, translateError, translateMessage } from "@/lib/i18n";
 
 export async function writeWorkspaceFile(path: string, content: string | Uint8Array, exclusive = false) {
@@ -22,6 +23,21 @@ export async function writeWorkspaceFile(path: string, content: string | Uint8Ar
         canvas.canvasUid = previous?.toonflowCanvas === true && z.uuid().safeParse(previous.canvasUid).success ? previous.canvasUid : randomUUID();
       }
       // 旧客户端保存时可能不携带元数据；在同一业务写锁内保留身份，重命名文件不改变身份。
+      if (appProduct.localOnly) {
+        for (const node of canvas.nodes) {
+          const tasks = node?.data?.mediaTask;
+          for (const task of Array.isArray(tasks) ? tasks : [tasks]) {
+            if (!task || typeof task !== "object" || !task.taskId || task.nodeId !== node.id) continue;
+            task.directory = ".";
+            // 运行凭据归后端管理。只保留视频样片转成片需要的公开字段。
+            const info = task.providerData;
+            if (info?.xyqJobId && Array.isArray(info.draftOutputs)) {
+              const { xyqJobId, stage, threadId, runId, draftOutputs } = info;
+              task.providerData = { xyqJobId, stage, threadId, runId, draftOutputs };
+            } else delete task.providerData;
+          }
+        }
+      }
       content = JSON.stringify(canvas);
     }
   }
@@ -82,7 +98,7 @@ async function hasCanvasFile(path: string, excludedPath?: string): Promise<boole
   if (!info) return false;
   if (info.isDirectory()) {
     for (const entry of await readdir(path, { withFileTypes: true })) {
-      if (entry.isDirectory() && ["assets", ".agent"].includes(entry.name.toLowerCase())) continue;
+      if (entry.isDirectory() && ["assets", ".agent", ".mydream"].includes(entry.name.toLowerCase())) continue;
       if ((entry.isFile() || entry.isDirectory()) && await hasCanvasFile(resolve(path, entry.name), excludedPath)) return true;
     }
     return false;
@@ -108,7 +124,7 @@ export async function removeWorkspaceFile(directory: string, path: string, recur
   const info = await lstat(path);
   if (info.isDirectory() && !recursive) return rmdir(path);
   directory = await realpath(directory);
-  const ignored = relative(directory, path).split(sep).some(part => ["assets", ".agent"].includes(part.toLowerCase()));
+  const ignored = relative(directory, path).split(sep).some(part => ["assets", ".agent", ".mydream"].includes(part.toLowerCase()));
   if (ignored || !await hasCanvasFile(path)) return rm(path, { recursive });
   const key = process.platform === "win32" ? directory.toLowerCase() : directory;
   // ACT: 单进程内仅协调画布删除，避免锁根目录影响 Agent 会话及并行素材清理；多进程需共享此锁。

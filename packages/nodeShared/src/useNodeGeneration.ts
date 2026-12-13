@@ -31,6 +31,25 @@ type GenerationOptions = {
   recover?: (results: NodeMediaResult[][], tasks: NodeGenerationTask[], signal: AbortSignal) => Promise<NodeMediaResult[]>;
 };
 type MediaType = NodeGenerationTask["mediaType"];
+export type MediaGenerationState = {
+  type: MediaType;
+  size: { width: number; height: number };
+  stage?: string;
+  progressPercent?: number;
+  cancelling: boolean;
+  cancel: () => void;
+};
+
+// 生成时临时采用请求画幅，自适应优先沿用现有媒体的比例。
+function generationSize(type: MediaType, ratio?: string, previousAspect?: number) {
+  if (type === "audio") return { width: 212, height: 98 };
+  const match = ratio?.match(/^\s*(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)\s*$/);
+  const value = match ? Number(match[1]) / Number(match[2]) : previousAspect;
+  const aspect = value && Number.isFinite(value) && value > 0 ? value : 1;
+  const height = Math.min(440, 230 / Math.min(1, aspect));
+  return { width: Math.round(Math.min(600, Math.max(180, height * aspect))), height: Math.round(height) };
+}
+
 type GenerationRequest = NodeImageRequest | NodeVideoRequest | NodeAudioRequest;
 
 export type ConfirmMediaCost = (
@@ -59,10 +78,14 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
   const running = computed(() => status.value === "running");
   const generating = computed(() => status.value === "preparing" || running.value);
   const pendingRecovery = computed(() => !generating.value && needsRecovery());
-  const startedAt = computed(() => {
-    const times = savedTasks().flatMap(task => typeof task.createdAt === "number" && Number.isFinite(task.createdAt) && task.createdAt > 0 ? [task.createdAt] : []);
-    return times.length ? Math.min(...times) : undefined;
-  });
+  const progressPercent = ref<number>();
+  function generationCard(type: MediaType, ratio?: string, previousAspect?: number, stage?: string): MediaGenerationState | undefined {
+    if (!running.value && !stage) return;
+    return {
+      type, size: generationSize(type, ratio, previousAspect), stage, progressPercent: progressPercent.value, cancelling: cancelling.value,
+      cancel: () => void cancelGeneration().catch(error => showNodeError(error, "停止生成失败")),
+    };
+  }
   const costBlocked = computed(() => status.value === "preparing" || (!generating.value && !pendingRecovery.value && options?.quote?.blocked.value === true));
   const taskStatus = (task: NodeGenerationTask) => ({ taskId: task.taskId, state: task.state, resumable: task.resumable });
   const getStatus = () => {
@@ -130,6 +153,12 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
         checkTask(task, context);
         if (value.nodeId && value.nodeId !== id) throw new Error("生成任务不属于当前节点");
         if (value.canvasPath && value.canvasPath !== task.canvasPath) throw new Error("生成任务的原画布归属不一致");
+        // 仅用本次轮询明确报告的百分比。单个分片的进度不能代表整批。
+        const percent = value.progressPercent ?? (value.providerData as { progressPercent?: unknown } | null)?.progressPercent;
+        if (!signal.aborted && value.taskId === task.taskId) {
+          progressPercent.value = value.state === "running" && savedTasks().length === 1 &&
+            typeof percent === "number" && Number.isFinite(percent) && percent >= 0 && percent <= 100 ? percent : undefined;
+        }
         const before = JSON.stringify([task.state, task.resumable, task.providerData, task.createdAt]);
         if (value.state) task.state = value.state;
         if (value.resumable !== undefined) task.resumable = value.resumable;
@@ -244,6 +273,7 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
     if (cancelling.value) throw new Error("任务正在取消，请稍后重试");
     if (generating.value) throw new Error("节点正在生成，请等待完成");
     const active = execution = { controller: new AbortController(), context: getPersistence?.(), taskId: needsRecovery() ? savedTasks()[0]?.taskId : undefined };
+    progressPercent.value = undefined;
     status.value = active.taskId || !options?.quote ? "running" : "preparing";
     error.value = "";
     try {
@@ -262,7 +292,10 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
         : message || (failure instanceof Error ? failure.message : "生成失败");
       throw failure;
     } finally {
-      if (execution === active) execution = undefined;
+      if (execution === active) {
+        progressPercent.value = undefined;
+        execution = undefined;
+      }
     }
   }
 
@@ -346,5 +379,5 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
   }, { deep: true, flush: "sync" });
   onScopeDispose(() => lifetime.abort());
 
-  return { generating, running, startedAt, costBlocked, pendingRecovery, cancelling, run, generate, generateBatch, resume, cancel: cancelGeneration };
+  return { generating, running, generationCard, costBlocked, pendingRecovery, cancelling, run, generate, generateBatch, resume, cancel: cancelGeneration };
 }
