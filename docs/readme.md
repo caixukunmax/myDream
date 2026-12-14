@@ -1,60 +1,26 @@
-# Toonflow 文档目录
+# myDream 文档目录
 
-[返回项目首页](../README.md)
+[返回项目首页](../README.md) · [从源码运行](../README.md#从源码运行)
 
-## 桌面设计参考
+## 项目与资料
 
-- [LibTV 桌面版实机设计档案](./designResearch/libtvDesktop/readme.md)：2026-12-11 固定快照，37 个界面状态、原始截图、设计图册、结构化观察与 SHA-256 清单，作为 myDream 桌面改造的界面参考基线。
+- [仓库边界](repositoryBoundary.md)列出随源码分发的资料和应保留在本机的数据。
+- [电影用光手册](../apps/web/public/handbooks/lightingHandbook.pdf)配有布光示意和叙事用法。
+- [导演风格色卡](../apps/web/public/directorStyles/)收录导演档案、图片与提示词。
+- [通用样音](../resources/voiceLibrary/sourceNotice.md)列出声音、语言、来源与许可。
 
-## 项目介绍
+## 桌面版开发记录
 
-| README 语言 | 入口 |
-| --- | --- |
-| 简体中文 | [README](../README.md) |
-| 繁體中文 | [README](./readme/readmeZhTw.md) |
-| English | [README](./readme/readmeEn.md) |
-| 日本語 | [README](./readme/readmeJa.md) |
-| Русский | [README](./readme/readmeRu.md) |
-| Tiếng Việt | [README](./readme/readmeVi.md) |
-| ไทย | [README](./readme/readmeTh.md) |
-| 한국어 | [README](./readme/readmeKo.md) |
-| हिन्दी | [README](./readme/readmeHi.md) |
-| Bahasa Indonesia | [README](./readme/readmeId.md) |
-| Bahasa Melayu | [README](./readme/readmeMs.md) |
-| Filipino | [README](./readme/readmeFil.md) |
-| বাংলা | [README](./readme/readmeBn.md) |
-| اردو | [README](./readme/readmeUr.md) |
-| தமிழ் | [README](./readme/readmeTa.md) |
-| తెలుగు | [README](./readme/readmeTe.md) |
-| मराठी | [README](./readme/readmeMr.md) |
-| ਪੰਜਾਬੀ | [README](./readme/readmePa.md) |
-| العربية | [README](./readme/readmeAr.md) |
-| فارسی | [README](./readme/readmeFa.md) |
-| Türkçe | [README](./readme/readmeTr.md) |
+以下档案记录各阶段的实现与验证结果。当前启动和打包命令见[项目首页](../README.md#从源码运行)。
 
-项目介绍提供以上 21 种语言版本；[应用支持的语言](../README.md#languages)共 22 种，巴西葡萄牙语（`pt`）暂无项目介绍译版。
+1. [桌面运行环境](desktopMigration/phaseOne.md)
+2. [本地用户与首页](desktopMigration/phaseTwo.md)
+3. [项目、画布页签与工具栏](desktopMigration/phaseThree.md)
+4. [素材、任务与资料](desktopMigration/phaseFour.md)
+5. [Windows 安装与升级核验](desktopMigration/phaseFive.md)
 
-## 使用与开发
+## 开发参考
 
-- [使用教程](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)：日常操作与创作流程。
-- [开发与扩展指南](./development.md)：源码运行、插件扩展、桌面打包和更新发布。
-- [Android 说明](../apps/mobile/readme.md)：ARM64 APK、本地运行、设备互联与构建。
-- [贡献指南](../CONTRIBUTING.md)与[开发规范](../AGENTS.md)：参与项目的约定。
-- [多语言维护说明](../packages/i18n/readme.md)：字典抽取、动态文案、前后端接入和语言回退。
-- [多语言回归记录](../packages/i18n/regression.md)：已完成的检查与已知范围。
-- [MCP 接入说明](../packages/mcp/README.md)：外部客户端连接与工具能力。
-
-## 目录约定
-
-```text
-docs/
-  readme.md          文档入口
-  development.md     开发与扩展指南
-  designResearch/    实机设计参考与固定快照
-  readme/            各语言项目介绍
-  images/            标识、认证与社区图片
-    screenshots/     产品截图
-    sponsors/        赞助商图片
-```
-
-各子包的实现与维护说明保留在对应 `packages/` 目录。更新项目介绍时，以根目录 `README.md` 为准同步其余二十份译版；图片统一复用 `images/`，移动文件时同时更新 Markdown 和 HTML 中的相对链接。
+- [桌面界面设计参考](designResearch/libtvDesktop/readme.md)
+- [节点开发](../packages/nodeScaffold/readme.md)与[内置节点](../packages/nodes/)
+- [开发规范](../AGENTS.md)与[多语言维护](../packages/i18n/readme.md)
