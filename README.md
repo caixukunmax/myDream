@@ -7,12 +7,21 @@
 <p align="center">在本地画布上创作分镜、图片、视频和声音。</p>
 
 <p align="center">
+  <strong><a href="https://github.com/caixukunmax/myDream/releases/download/v2.0.2/myDream-2.0.2-Setup.exe">下载 myDream 2.0.2 · Windows x64（659 MB）</a></strong> ·
+  <a href="https://github.com/caixukunmax/myDream/releases/latest">版本说明与校验值</a>
+</p>
+
+<p align="center">
   <a href="#从一个镜头开始">开始创作</a> ·
   <a href="#从源码运行">从源码运行</a> ·
   <a href="docs/readme.md">项目文档</a>
 </p>
 
 myDream 是一款面向 Windows 的桌面创作工具。打开软件就能在本地建立项目，无需注册。你可以在同一张画布上写分镜、摆放参考图、生成视频，再给镜头配上旁白。多个项目和画布可以通过页签切换。
+
+## 安装
+
+下载 `myDream-2.0.2-Setup.exe`，保存项目并退出正在运行的 myDream，再双击安装包。安装过程需要联网下载运行组件。本版未签名，可在发布页核对安装包的 SHA-256。手动安装只需下载 EXE。
 
 ## 从一个镜头开始
 
