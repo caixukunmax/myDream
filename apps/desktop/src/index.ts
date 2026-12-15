@@ -22,6 +22,7 @@ import createWindowsUpdater, { confirmWindowsUpdateStartup } from "./update/wind
 import showWindowsNotification from "./windowsNotification";
 import { libtvAccount, closeLibTvAccount } from "./libtvAccount";
 import { claimWindowsInstance } from "./windowsInstance";
+import { readWindowsClipboardFiles } from "./windowsClipboard";
 import registerWindowAppearance from "./windowAppearance";
 
 const execFileAsync = promisify(execFile);
@@ -507,6 +508,7 @@ async function start() {
       },
       showItemInFolder: Utils.showItemInFolder,
       readClipboardText: Utils.clipboardReadText,
+      readClipboardFiles: process.platform === "win32" ? readWindowsClipboardFiles : undefined,
       readClipboardImage: Utils.clipboardReadImage,
       writeClipboardImage: Utils.clipboardWriteImage,
       writeClipboardText: Utils.clipboardWriteText,

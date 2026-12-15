@@ -1,4 +1,5 @@
 import axios from "axios";
+import { ElMessage } from "element-plus";
 import { actualPlatform } from "./platform";
 
 const headers = { "x-toonflow-desktop": "1" };
@@ -52,15 +53,39 @@ export function getClipboardFiles(event: ClipboardEvent, textToFile?: (text: str
   }
 }
 
-export async function readClipboardFiles(): Promise<File[]> {
+type clipboardResult =
+  | { sequence?: undefined; files: { name: string; mimeType: string; data: string }[] }
+  | { sequence: number; skipped: number; files: { name: string; mimeType: string; index: number }[] };
+
+export async function readClipboardFiles(signal?: AbortSignal): Promise<File[]> {
   if (actualPlatform.isDesktop) {
-    const { data } = await axios.post<{ code: number; data: { files: { name: string; mimeType: string; data: string }[] }; message: string }>(
-      "/api/desktop/clipboard/read",
-      { format: "files" },
-      { headers }
+    const url = "/api/desktop/clipboard/read";
+    const { data } = await axios.post<{ code: number; data: clipboardResult; message: string }>(
+      url, { format: "files", binary: true }, { headers, signal }
     );
     if (data.code !== 200) throw new Error(data.message || "读取剪贴板文件失败");
-    return data.data.files.map(file => clipboardFile(file.mimeType, file.data, file.name));
+    const result = data.data;
+    if (result.sequence === undefined) return result.files.map(file => clipboardFile(file.mimeType, file.data, file.name));
+    if (!result.files.length) throw new Error("复制的文件中没有支持的图片、视频或音频");
+    // 逐个接收 Blob，避免将整批视频同时编码、解析成 Base64 字符串。
+    const files: File[] = [];
+    let skipped = result.skipped;
+    for (const { index, name, mimeType } of result.files) {
+      try {
+        const response = await axios.post<Blob>(url, { format: "file", sequence: result.sequence, index }, {
+          headers, signal, responseType: "blob",
+        });
+        if (!response.data.size) throw new Error("文件为空");
+        files.push(new File([response.data], name, { type: mimeType }));
+      } catch (error) {
+        signal?.throwIfAborted();
+        if (axios.isAxiosError(error) && error.response?.status === 409) throw new Error("剪贴板内容已改变，请重新复制");
+        skipped++;
+      }
+    }
+    if (!files.length) throw new Error("无法读取复制的媒体文件，请确认文件可用后重新复制");
+    if (skipped) ElMessage.warning(`已跳过 ${skipped} 个不支持或无法读取的文件`);
+    return files;
   }
   if (!navigator.clipboard?.read) throw new Error("当前环境不支持读取剪贴板文件");
   const files: File[] = [];

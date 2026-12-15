@@ -19,7 +19,7 @@ export const defaultCanvasShortcuts = {
   handTool: "KeyH",
   arrange: "Alt+Shift+KeyF",
   search: `${primaryModifier}+KeyF`,
-  delete: "Backspace",
+  delete: "Delete / Backspace",
   copy: `${primaryModifier}+KeyC`,
   paste: `${primaryModifier}+KeyV`,
   undo: `${primaryModifier}+KeyZ`,
@@ -107,7 +107,14 @@ export function isShortcutAllowed(field: typeof canvasShortcutFields[number], bi
 
 export function shortcutFromEvent(event: KeyboardEvent) {
   const modifier = ["Control", "Alt", "Shift", "Meta"].includes(event.key);
-  return [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", event.metaKey && "Meta", !modifier && event.code]
+  // 部分桌面键盘事件没有物理键码，数字键盘的 Del 也可能上报为 NumpadDecimal。
+  let code = event.code;
+  if (event.key === "Delete") code = "Delete";
+  else if (!code || code === "Unidentified") {
+    if (/^[a-z]$/i.test(event.key)) code = `Key${event.key.toUpperCase()}`;
+    else if (Object.hasOwn(keyLabels, event.key)) code = event.key;
+  }
+  return [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", event.metaKey && "Meta", !modifier && code]
     .filter(Boolean).join("+");
 }
 

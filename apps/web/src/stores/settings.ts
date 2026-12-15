@@ -91,10 +91,10 @@ export const generalSettings = computed(() => {
     canvasEdgeColor: typeof general.canvasEdgeColor === "string" && /^#[\da-f]{6}$/i.test(general.canvasEdgeColor) ? general.canvasEdgeColor : defaultUiSettings.primaryColor,
     canvasShortcuts: Object.fromEntries(canvasShortcutFields.map(field => {
       if (savedBindings.has(field.id)) return [field.id, savedBindings.get(field.id)];
-      const binding = defaultCanvasShortcuts[field.id];
-      const conflicts = canvasShortcutFields.some(other => other.gesture === field.gesture
-        && getShortcutBindings(savedBindings.get(other.id) ?? "").some(value => getShortcutBindings(binding).includes(value)));
-      return [field.id, conflicts ? "" : binding];
+      const available = getShortcutBindings(defaultCanvasShortcuts[field.id]).filter(binding =>
+        !canvasShortcutFields.some(other => other.gesture === field.gesture
+          && getShortcutBindings(savedBindings.get(other.id) ?? "").includes(binding)));
+      return [field.id, available.join(" / ")];
     })) as CanvasShortcuts,
   };
 });

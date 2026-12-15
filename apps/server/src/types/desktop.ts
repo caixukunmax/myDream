@@ -39,6 +39,7 @@ export interface DesktopRuntime {
   showNotification(options: { title: string; body?: string; silent?: boolean }): void | Promise<void>;
   showItemInFolder(path: string): void;
   readClipboardText(): string | null;
+  readClipboardFiles?(index?: number): Promise<{ sequence: number; paths: string[] } | undefined>;
   readClipboardImage(): Uint8Array | null;
   writeClipboardImage(image: Uint8Array): void;
   writeClipboardText(text: string): void;

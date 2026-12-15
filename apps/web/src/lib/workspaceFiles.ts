@@ -164,7 +164,7 @@ export default function useWorkspaceFiles(directory?: MaybeRefOrGetter<string | 
   }
 
   async function copyToClipboard(path: string) {
-    if (actualPlatform.isRemoteConnection || actualPlatform.isMobile) throw new Error("当前连接不支持复制本地音频文件，请下载后使用。");
+    if (actualPlatform.isRemoteConnection || actualPlatform.isMobile) throw new Error("当前连接不支持复制本地文件，请下载后使用。");
     await client.post("/copyToClipboard", { directory: getDirectory(), path });
   }
 

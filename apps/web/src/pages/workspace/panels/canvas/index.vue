@@ -190,7 +190,7 @@ import { useCanvasTags } from "./useCanvasTags";
 import { useMediaToolResults } from "./useMediaToolResults";
 import { copyNodeToClipboard, copyNodesToClipboard, nodeClipboardCommand, readClipboardNodes } from "./nodeClipboard";
 import { remapNodeReferences } from "./canvasFiles";
-import { readClipboardFiles, readClipboardText, writeClipboardImage, writeClipboardText } from "@/lib/clipboard";
+import { copyPreviewImage, readClipboardFiles, readClipboardText, writeClipboardText } from "@/lib/clipboard";
 import { audioClipboardCommand, readClipboardAudio } from "@/lib/audioClipboard";
 import nodeMenu from "./components/nodeMenu.vue";
 import remoteNode from "./components/remoteNode.vue";
@@ -355,12 +355,7 @@ const { addNodes, addEdges, removeEdges, findEdge, findNode, toObject, viewport,
 provide("copyNodeToClipboard", async (node: Parameters<typeof copyNodeToClipboard>[0]) => {
   const directory = project.value?.directory;
   if (!directory) throw new Error("请先选择工作目录");
-  if (await copyImageNodeToClipboard(directory, node)) return;
-  const audio = mediaOutput(node.data, "AUDIO");
-  if (audio) {
-    await useWorkspaceFiles(directory).copyToClipboard(audio.url);
-    return;
-  }
+  if (await copyNodeContent(directory, node)) return;
   if (node.type === "remote-audioNode" || node.type === "remote-audioGenerationNode") throw new Error("暂无可复制的音频，请先上传或生成音频");
   await copyNodeToClipboard(node, directory);
 });
@@ -1205,19 +1200,39 @@ function copyNode(event: ClipboardEvent) {
   void copySelectedNodes();
 }
 
-function mediaOutput(data: { outputs?: Record<string, NodeOutput | undefined> } | undefined, type: "IMAGE" | "AUDIO") {
+function mediaOutput(data: { outputs?: Record<string, NodeOutput | undefined> } | undefined, type: "IMAGE" | "VIDEO" | "AUDIO") {
   for (const output of Object.values(data?.outputs ?? {})) {
     if (output?.dataType !== type || !output.value || typeof output.value !== "object") continue;
     if (typeof output.value.url === "string" && output.value.url) return output.value;
   }
 }
 
-async function copyImageNodeToClipboard(directory: string, node: Parameters<typeof copyNodeToClipboard>[0]) {
-  const output = mediaOutput(node.data, "IMAGE");
-  if (!output) return false;
-  const content = await useWorkspaceFiles(directory).read(output.url);
-  await writeClipboardImage(new Blob([content], { type: output.mimeType || "image/png" }));
-  return true;
+async function copyNodeContent(directory: string, node: Parameters<typeof copyNodeToClipboard>[0]) {
+  if (node.type === "remote-textNode") {
+    const text = node.data?.textSnapshot ?? node.data?.outputs?.text?.value;
+    if (typeof text !== "string" || !text.length) return;
+    await writeClipboardText(text);
+    return "文本";
+  }
+  const canCopyFile = actualPlatform.isWindows && !actualPlatform.isRemoteConnection && !actualPlatform.isMobile;
+  const image = mediaOutput(node.data, "IMAGE");
+  if (image) {
+    const files = useWorkspaceFiles(directory);
+    // 动图保留原文件，避免转成 PNG 时只剩第一帧。
+    if (canCopyFile && /\.(gif|webp|avif)$/i.test(image.url)) {
+      await files.copyToClipboard(image.url);
+    } else {
+      await copyPreviewImage(files.read(image.url).then(content => new Blob([content], { type: image.mimeType || "image/png" })));
+    }
+    return "图片";
+  }
+  if (!canCopyFile) return;
+  for (const type of ["VIDEO", "AUDIO"] as const) {
+    const file = mediaOutput(node.data, type);
+    if (!file) continue;
+    await useWorkspaceFiles(directory).copyToClipboard(file.url);
+    return type === "VIDEO" ? "视频文件" : "音频文件";
+  }
 }
 
 async function copySelectedNodes() {
@@ -1228,15 +1243,22 @@ async function copySelectedNodes() {
   const signal = canvasController.signal;
   copyingNodes = true;
   try {
-    if (nodes.length === 1 && await copyImageNodeToClipboard(directory, { data: nodes[0]!.data ?? {} })) {
-      ElMessage.success("已复制图片");
-      return;
+    const single = nodes.length === 1 ? nodes[0] : undefined;
+    const singlePatch = single ? await useNodeEvent(single.id, flow).emit("copy") : undefined;
+    if (single) {
+      signal.throwIfAborted();
+      if (findNode(single.id) !== single) throw new Error("节点已变化，请重新复制");
+      const content = await copyNodeContent(directory, { type: single.type, data: { ...single.data, ...singlePatch } });
+      if (content) {
+        ElMessage.success(`已复制${content}`);
+        return;
+      }
     }
     const ids = new Set(nodes.map(node => node.id));
     const snapshot = toObject();
     const savedNodes = new Map(snapshot.nodes.map(node => [node.id, node]));
     const copies = await Promise.all(nodes.map(async node => {
-      const patch = await useNodeEvent(node.id, flow).emit("copy");
+      const patch = single ? singlePatch : await useNodeEvent(node.id, flow).emit("copy");
       const saved = savedNodes.get(node.id)!;
       const parentNode = ids.has(saved.parentNode ?? "") ? saved.parentNode : undefined;
       return { ...saved, data: { ...saved.data, ...patch }, parentNode,
@@ -1273,14 +1295,17 @@ async function pasteNode(event: ClipboardEvent) {
       if (file) files = [file];
     }
     // ACT: 部分 WebView 不向 paste 事件暴露剪贴板文件，桌面端回退到原生剪贴板读取。
-    if (!files.length && actualPlatform.isDesktop) files = await readClipboardFiles().catch(() => []);
+    if (!files.length && actualPlatform.isDesktop) files = await readClipboardFiles(canvasSignal).catch(error => {
+      if (text.trim()) return [];
+      throw error;
+    });
     if (canvasSignal.aborted) return;
     if (!files.length && text.trim()) files = [new File([text], "粘贴文本.txt", { type: "text/plain" })];
     if (!files.length) return;
     event.preventDefault();
     const position = pastePosition();
     if (position) await importCanvasContent(files, position, target);
-  } catch (error) { if (!canvasSignal.aborted) ElMessage.error(error instanceof Error ? error.message : "音频粘贴失败"); }
+  } catch (error) { if (!canvasSignal.aborted) ElMessage.error(error instanceof Error ? error.message : "剪贴板内容粘贴失败"); }
 }
 
 function pastePosition() {
@@ -1313,7 +1338,7 @@ async function importCanvasContent(files: File[], position: { x: number; y: numb
     await canvasHistory.batch(async () => {
       const previous = new Set(flow.getNodes.value.map(node => node.id));
       const parentId = canvasGroups.groupAt(position)?.id;
-      await importCanvasFiles(files, position, { directory, availableNodes: availableNodes.value, signal: canvasSignal, flow }, recordUpload);
+      await importCanvasFiles(files, position, { directory, availableNodes: availableNodes.value, signal: canvasSignal, flow, pasteGrid: true }, recordUpload);
       for (const node of flow.getNodes.value.filter(node => !previous.has(node.id) && !node.parentNode)) canvasGroups.created(node.id, node.position, parentId);
       await nextTick();
       canvasGroups.reconcile();
@@ -1370,7 +1395,7 @@ async function pasteClipboardNode(position: { x: number; y: number }, command?: 
       return true;
     }
     const audio = await readClipboardAudio(text, canvasSignal);
-    const files = audio ? [audio] : await readClipboardFiles().catch((error): File[] => {
+    const files = audio ? [audio] : await readClipboardFiles(canvasSignal).catch((error): File[] => {
       if (text.trim()) return [];
       throw error;
     });

@@ -44,6 +44,8 @@ function clipboardMediaName(type: string, index: number) {
 
 export function createClipboardMediaFile(blob: Blob, index = 0) {
   const file = blob instanceof File ? blob : undefined;
+  // 资源管理器粘贴保留原文件名，只有缺少可用文件名的剪贴板内容才自动命名。
+  if (file && /\.[a-z0-9]{1,10}$/i.test(file.name)) return file;
   const type = (file && inferredMediaType(file)) || (/^(image|audio|video)\//.test(blob.type) ? blob.type : "application/octet-stream");
   return new File([blob], clipboardMediaName(type, index), { type });
 }
@@ -73,6 +75,7 @@ export function isCanvasFileDrag(event: DragEvent) {
 
 type CanvasFileContext = {
   directory: string;
+  pasteGrid?: boolean;
   availableNodes: { type: string }[];
   signal: AbortSignal;
   flow: Pick<ReturnType<typeof useVueFlow>, "addNodes" | "screenToFlowCoordinate">;
@@ -104,6 +107,7 @@ export async function importCanvasFiles(droppedFiles: File[], position: { x: num
   const { signal, flow, availableNodes } = context;
   const files = useWorkspaceFiles(context.directory);
   const importedIds: string[] = [];
+  const columns = context.pasteGrid && droppedFiles.length > 1 ? Math.min(3, Math.ceil(Math.sqrt(droppedFiles.length))) : 0;
   for (const [index, file] of droppedFiles.entries()) {
     if (signal.aborted) break;
     const id = crypto.randomUUID();
@@ -121,7 +125,11 @@ export async function importCanvasFiles(droppedFiles: File[], position: { x: num
         output = { dataType: kind === "image" ? "IMAGE" : kind === "audio" ? "AUDIO" : "VIDEO", value: { url: copiedPath, mimeType } };
       }
       signal.throwIfAborted();
-      flow.addNodes({ id, type, position: { x: position.x + index * 32, y: position.y + index * 32 },
+      const slot = importedIds.length;
+      const nodePosition = columns
+        ? { x: position.x + (slot % columns - (columns - 1) / 2) * 500, y: position.y + Math.floor(slot / columns) * 350 }
+        : { x: position.x + index * 32, y: position.y + index * 32 };
+      flow.addNodes({ id, type, position: nodePosition,
         data: kind === "text" ? { label: file.name, textSnapshot } : { label: file.name, outputs: { [kind]: output },
           ...(appProduct.localOnly && recordUpload ? { assetUpload: { at: Date.now(), path: copiedPath, name: file.name } } : {}) } });
       importedIds.push(id);
