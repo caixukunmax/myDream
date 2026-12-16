@@ -1,15 +1,15 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=200&section=header&text=Toonflow&fontSize=90&fontColor=ffffff&animation=fadeIn&fontAlignY=50" alt="Toonflow" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=200&section=header&text=myDream&fontSize=90&fontColor=ffffff&animation=fadeIn&fontAlignY=50" alt="myDream" width="100%" />
 
 <p>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://github.com/caixukunmax/myDream">
     <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" />
   </a>
   &nbsp;|&nbsp;
-  <a href="https://gitee.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://gitee.com/caixukunmax/myDream">
     <img src="https://img.shields.io/badge/Gitee-C71D23?style=flat-square&logo=gitee&logoColor=white" alt="Gitee" />
   </a>
   &nbsp;|&nbsp;
-  <a href="https://atomgit.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://atomgit.com/caixukunmax/myDream">
     <img src="../images/atomgitLogo.svg" alt="AtomGit" height="20" />
   </a>
 </p>
@@ -45,32 +45,32 @@
 <div align="center">
 
 <p align="center">
-  <img src="../images/logo.png" alt="โลโก้ Toonflow" width="120" height="120" />
+  <img src="../images/logo.png" alt="โลโก้ myDream" width="120" height="120" />
 </p>
 
 <a href="https://git.io/typing-svg">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=FFFFFF&center=true&vCenter=true&width=600&lines=Toonflow;AI%20Short%20Drama%20Studio;Turn%20Ideas%20into%20Stories" />
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=000000&center=true&vCenter=true&width=600&lines=Toonflow;AI%20Short%20Drama%20Studio;Turn%20Ideas%20into%20Stories" alt="Toonflow · สตูดิโอละครสั้น AI · เปลี่ยนแรงบันดาลใจให้เป็นเรื่องราวที่มองเห็นได้" width="600" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=FFFFFF&center=true&vCenter=true&width=600&lines=myDream;AI%20Short%20Drama%20Studio;Turn%20Ideas%20into%20Stories" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=000000&center=true&vCenter=true&width=600&lines=myDream;AI%20Short%20Drama%20Studio;Turn%20Ideas%20into%20Stories" alt="myDream · สตูดิโอละครสั้น AI · เปลี่ยนแรงบันดาลใจให้เป็นเรื่องราวที่มองเห็นได้" width="600" />
   </picture>
 </a>
 
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/stargazers">
-    <img src="https://img.shields.io/github/stars/HBAI-Ltd/Toonflow-app?style=for-the-badge&logo=github" alt="ป้ายจำนวนดาว" />
+  <a href="https://github.com/caixukunmax/myDream/stargazers">
+    <img src="https://img.shields.io/github/stars/caixukunmax/myDream?style=for-the-badge&logo=github" alt="ป้ายจำนวนดาว" />
   </a>
   <a href="../../LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="ป้ายสัญญาอนุญาต MIT" />
   </a>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">
-    <img src="https://img.shields.io/github/v/release/HBAI-Ltd/Toonflow-app?style=for-the-badge" alt="รุ่นเผยแพร่" />
+  <a href="https://github.com/caixukunmax/myDream/releases">
+    <img src="https://img.shields.io/github/v/release/caixukunmax/myDream?style=for-the-badge" alt="รุ่นเผยแพร่" />
   </a>
 </p>
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/network/members">
-    <img src="https://img.shields.io/github/forks/HBAI-Ltd/Toonflow-app?style=for-the-badge&logo=github&color=orange" alt="ป้ายจำนวนฟอร์ก" />
+  <a href="https://github.com/caixukunmax/myDream/network/members">
+    <img src="https://img.shields.io/github/forks/caixukunmax/myDream?style=for-the-badge&logo=github&color=orange" alt="ป้ายจำนวนฟอร์ก" />
   </a>
-  <a href="https://atomgit.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://atomgit.com/caixukunmax/myDream">
     <img src="https://img.shields.io/badge/AtomGit-G--Star%20No.540-FF6B35?style=for-the-badge&logo=git&logoColor=white" alt="AtomGit G-Star No.540" />
   </a>
   <a href="https://discord.gg/HEjKmpNpAZ">
@@ -78,14 +78,14 @@
   </a>
 </p>
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/issues">
-    <img src="https://img.shields.io/github/issues/HBAI-Ltd/Toonflow-app?style=for-the-badge&color=F48D73" alt="ประเด็นปัญหา" />
+  <a href="https://github.com/caixukunmax/myDream/issues">
+    <img src="https://img.shields.io/github/issues/caixukunmax/myDream?style=for-the-badge&color=F48D73" alt="ประเด็นปัญหา" />
   </a>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/graphs/contributors">
-    <img src="https://img.shields.io/github/contributors/HBAI-Ltd/Toonflow-app?style=for-the-badge&color=2088FF" alt="ผู้ร่วมพัฒนา" />
+  <a href="https://github.com/caixukunmax/myDream/graphs/contributors">
+    <img src="https://img.shields.io/github/contributors/caixukunmax/myDream?style=for-the-badge&color=2088FF" alt="ผู้ร่วมพัฒนา" />
   </a>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/commits">
-    <img src="https://img.shields.io/github/last-commit/HBAI-Ltd/Toonflow-app?style=for-the-badge&color=blueviolet" alt="คอมมิตล่าสุด" />
+  <a href="https://github.com/caixukunmax/myDream/commits">
+    <img src="https://img.shields.io/github/last-commit/caixukunmax/myDream?style=for-the-badge&color=blueviolet" alt="คอมมิตล่าสุด" />
   </a>
 </p>
 <p align="center">
@@ -97,29 +97,29 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=HTML" alt="HBAI-Ltd/Toonflow-app | Trendshift HTML Repository Of The Day" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=HTML" alt="caixukunmax/myDream | Trendshift HTML Repository Of The Day" width="250" height="55" />
   </a>
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=Vue" alt="HBAI-Ltd/Toonflow-app | Trendshift Vue Repository Of The Day" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=Vue" alt="caixukunmax/myDream | Trendshift Vue Repository Of The Day" width="250" height="55" />
   </a>
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=TypeScript" alt="HBAI-Ltd/Toonflow-app | Trendshift TypeScript Repository Of The Day" width="250" height="55" />
-  </a>
-</p>
-<p align="center">
-  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=Vue" alt="HBAI-Ltd/Toonflow-app | Trendshift Vue Repository Of The Week" width="250" height="55" />
-  </a>
-  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=HTML" alt="HBAI-Ltd/Toonflow-app | Trendshift HTML Repository Of The Week" width="250" height="55" />
-  </a>
-  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=TypeScript" alt="HBAI-Ltd/Toonflow-app | Trendshift TypeScript Repository Of The Week" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=TypeScript" alt="caixukunmax/myDream | Trendshift TypeScript Repository Of The Day" width="250" height="55" />
   </a>
 </p>
 <p align="center">
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/monthly?language=HTML" alt="HBAI-Ltd/Toonflow-app | Trendshift HTML Repository Of The Month" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=Vue" alt="caixukunmax/myDream | Trendshift Vue Repository Of The Week" width="250" height="55" />
+  </a>
+  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=HTML" alt="caixukunmax/myDream | Trendshift HTML Repository Of The Week" width="250" height="55" />
+  </a>
+  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=TypeScript" alt="caixukunmax/myDream | Trendshift TypeScript Repository Of The Week" width="250" height="55" />
+  </a>
+</p>
+<p align="center">
+  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/monthly?language=HTML" alt="caixukunmax/myDream | Trendshift HTML Repository Of The Month" width="250" height="55" />
   </a>
 </p>
 
@@ -134,12 +134,12 @@
     <tr>
       <td width="50%" align="center">
         <a href="../images/gStar.png">
-          <img src="../images/gStar.png" alt="ใบรับรอง Toonflow AtomGit G-Star No.540" width="100%" />
+          <img src="../images/gStar.png" alt="ใบรับรอง myDream AtomGit G-Star No.540" width="100%" />
         </a>
       </td>
       <td width="50%" align="center">
         <a href="../images/gvp.jpg">
-          <img src="../images/gvp.jpg" alt="ใบรับรอง Toonflow Gitee GVP" width="100%" />
+          <img src="../images/gvp.jpg" alt="ใบรับรอง myDream Gitee GVP" width="100%" />
         </a>
       </td>
     </tr>
@@ -147,11 +147,11 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">ดาวน์โหลดแอป</a> ·
+  <a href="https://github.com/caixukunmax/myDream/releases">ดาวน์โหลดแอป</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">คู่มือการใช้งาน</a> ·
-  <a href="https://api.toonflow.net/console/plugIn">ตลาดปลั๊กอิน</a> ·
+  <a href="https://github.com/caixukunmax/myDream">ตลาดปลั๊กอิน</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">เอกสารสำหรับนักพัฒนา</a> ·
-  <a href="https://api.toonflow.net/">แพลตฟอร์มโมเดลอย่างเป็นทางการ</a>
+  <a href="https://github.com/caixukunmax/myDream">แพลตฟอร์มโมเดลอย่างเป็นทางการ</a>
 </p>
 
 <p align="center">
@@ -159,7 +159,7 @@
   <a href="https://www.bilibili.com/video/BV1z4sS6NEA3">เดโมพรีวิส TrumanMap</a>
 </p>
 
-<p align="center">🔥 ละครสั้นที่สร้างบนพื้นฐาน Toonflow มียอดชมบน Hongguo ตั้งแต่หลักล้าน หลักสิบล้าน จนถึงกว่า 100 ล้านครั้ง <a href="#works">ดูผลงาน</a></p>
+<p align="center">🔥 ละครสั้นที่สร้างบนพื้นฐาน myDream มียอดชมบน Hongguo ตั้งแต่หลักล้าน หลักสิบล้าน จนถึงกว่า 100 ล้านครั้ง <a href="#works">ดูผลงาน</a></p>
 
 https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
 
@@ -167,7 +167,7 @@ https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
 
 ## 1. 💛 ผู้สนับสนุนและการสนับสนุน
 
-ขอขอบคุณพันธมิตรต่อไปนี้ที่สนับสนุนโครงการโอเพนซอร์ส Toonflow
+ขอขอบคุณพันธมิตรต่อไปนี้ที่สนับสนุนโครงการโอเพนซอร์ส myDream
 
 <table>
   <tr>
@@ -177,18 +177,18 @@ https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
       <sub>บริการสร้างวิดีโอ MiniMax H3 ที่คุ้มค่า: 768P ราคาเพียง 0.09 หยวน/วินาที และ 2K เพียง 0.15 หยวน/วินาที รองรับความละเอียด 2K แบบเนทีฟและเสียงที่สอดคล้องกับภาพ API เข้ากันได้กับโปรโตคอล OpenAI พร้อมรองรับ ComfyUI และแคนวาสไม่จำกัด โดยไม่ต้องติดตั้ง GPU เอง <a href="https://metaso.cn/minimax-h3/?s=toon">ลงทะเบียนผ่านลิงก์พิเศษ</a>เพื่อรับเครดิตฟรีและข้อเสนอเฉพาะ สำหรับความร่วมมือทางธุรกิจ ติดต่อ WeChat: metasota12</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://go.apimart.ai/gh-toonflow-app"><img src="../images/sponsors/apiMart.jpg" alt="APIMart" height="28" valign="middle" /> <strong>APIMart</strong></a>
+      <a href="https://go.apimart.ai/gh-myDream"><img src="../images/sponsors/apiMart.jpg" alt="APIMart" height="28" valign="middle" /> <strong>APIMart</strong></a>
       <br />
-      <sub>ขอขอบคุณ APIMart ที่สนับสนุนโครงการนี้! แพลตฟอร์ม API ราคาประหยัดที่เน้นการสร้างภาพและวิดีโอด้วย AI โดย GPT-Image-2 เริ่มต้นเพียง $0.006/ภาพ และ 1 ดอลลาร์สร้างภาพได้มากกว่า 160 ภาพ ใช้ API แบบอะซิงโครนัสชุดเดียวสำหรับภาพและวิดีโอ ส่งงานเพื่อรับ ID และรับผลลัพธ์ผ่าน callback ประมวลผลภาพเป็นชุด 10,000 ภาพโดยไม่หมดเวลารอ และเปลี่ยนโมเดลได้โดยไม่ต้องแก้โค้ด คิดค่าบริการตามการใช้งาน ไม่มีค่ารายเดือน เริ่มใช้งานได้ทันทีเมื่อลงทะเบียนผ่าน<a href="https://go.apimart.ai/gh-toonflow-app">ลิงก์นี้</a></sub>
+      <sub>ขอขอบคุณ APIMart ที่สนับสนุนโครงการนี้! แพลตฟอร์ม API ราคาประหยัดที่เน้นการสร้างภาพและวิดีโอด้วย AI โดย GPT-Image-2 เริ่มต้นเพียง $0.006/ภาพ และ 1 ดอลลาร์สร้างภาพได้มากกว่า 160 ภาพ ใช้ API แบบอะซิงโครนัสชุดเดียวสำหรับภาพและวิดีโอ ส่งงานเพื่อรับ ID และรับผลลัพธ์ผ่าน callback ประมวลผลภาพเป็นชุด 10,000 ภาพโดยไม่หมดเวลารอ และเปลี่ยนโมเดลได้โดยไม่ต้องแก้โค้ด คิดค่าบริการตามการใช้งาน ไม่มีค่ารายเดือน เริ่มใช้งานได้ทันทีเมื่อลงทะเบียนผ่าน<a href="https://go.apimart.ai/gh-myDream">ลิงก์นี้</a></sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_toonflow"><img src="../images/sponsors/compShare.png" alt="CompShare" height="28" valign="middle" /> <strong>CompShare</strong></a>
+      <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_myDream"><img src="../images/sponsors/compShare.png" alt="CompShare" height="28" valign="middle" /> <strong>CompShare</strong></a>
       <br />
       <sub>CompShare ให้บริการสร้างวิดีโอ H3 ที่คุ้มค่า ครอบคลุมการสร้างวิดีโอจากข้อความ การกำหนดเฟรมเริ่มต้นและเฟรมสุดท้าย และการอ้างอิงแบบรอบด้าน รองรับวิดีโอยาวสูงสุด 30 วินาทีและความละเอียด 2K แบบเนทีฟ โดย 768P ราคาเพียง 0.08 หยวนต่อวินาที รองรับการเรียกใช้ API การประมวลผลคำขอพร้อมกันจำนวนมากสำหรับองค์กร และการขอใบกำกับภาษีด้วยตนเอง</sub>
       <br /><br />
-      <sub>🎁 <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_toonflow">ลงทะเบียนผ่านลิงก์พิเศษ</a>เพื่อรับเครดิตฟรีมูลค่า 5 หยวนสำหรับทดลองใช้งานบนแพลตฟอร์ม!</sub>
+      <sub>🎁 <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_myDream">ลงทะเบียนผ่านลิงก์พิเศษ</a>เพื่อรับเครดิตฟรีมูลค่า 5 หยวนสำหรับทดลองใช้งานบนแพลตฟอร์ม!</sub>
     </td>
     <td width="50%" valign="top">
       <a href="https://weimeta.cn/console/invite/accept?aff=INV202611191734123p9JeY"><img src="../images/sponsors/weimeta.svg" alt="WEIMETA AI" height="28" valign="middle" /> <strong>WEIMETA AI</strong></a>
@@ -230,7 +230,7 @@ https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
 
 ### คำถามที่พบบ่อย
 
-**Toonflow คืออะไร?** แพลตฟอร์มโอเพนซอร์สสำหรับละครสั้น AI การ์ตูน AI และวิดีโอ AI
+**myDream คืออะไร?** แพลตฟอร์มโอเพนซอร์สสำหรับละครสั้น AI การ์ตูน AI และวิดีโอ AI
 
 **ฟรีไหม?** ใช้สัญญาอนุญาต MIT ติดตั้งเองได้ฟรี API โมเดลภายนอกอาจมีค่าใช้จ่าย
 
@@ -257,13 +257,13 @@ https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
 https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 
 <p align="center">
-  <a href="../images/screenshots/trumanMapTimeline.webp"><img src="../images/screenshots/trumanMapTimeline.webp" alt="Toonflow · วางบท ได้พรีวิส 3D ทันที" width="100%" /></a>
+  <a href="../images/screenshots/trumanMapTimeline.webp"><img src="../images/screenshots/trumanMapTimeline.webp" alt="myDream · วางบท ได้พรีวิส 3D ทันที" width="100%" /></a>
 </p>
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapShot.webp"><img src="../images/screenshots/trumanMapShot.webp" alt="Toonflow · วางบท ได้พรีวิส 3D ทันที" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapStreet.webp"><img src="../images/screenshots/trumanMapStreet.webp" alt="Toonflow · วางบท ได้พรีวิส 3D ทันที" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapShot.webp"><img src="../images/screenshots/trumanMapShot.webp" alt="myDream · วางบท ได้พรีวิส 3D ทันที" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapStreet.webp"><img src="../images/screenshots/trumanMapStreet.webp" alt="myDream · วางบท ได้พรีวิส 3D ทันที" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -272,13 +272,13 @@ https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 กำแพงเมือง ถนน คลอง วัด และภูเขา รวมกว่า 1,500 ชิ้น
 
 <p align="center">
-  <a href="../images/screenshots/trumanMapTown.webp"><img src="../images/screenshots/trumanMapTown.webp" alt="Toonflow · เมืองริมน้ำเจียงหนานที่กว้างไม่สิ้นสุด" width="100%" /></a>
+  <a href="../images/screenshots/trumanMapTown.webp"><img src="../images/screenshots/trumanMapTown.webp" alt="myDream · เมืองริมน้ำเจียงหนานที่กว้างไม่สิ้นสุด" width="100%" /></a>
 </p>
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapAerial.webp"><img src="../images/screenshots/trumanMapAerial.webp" alt="Toonflow · เมืองริมน้ำเจียงหนานที่กว้างไม่สิ้นสุด" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapTemple.webp"><img src="../images/screenshots/trumanMapTemple.webp" alt="Toonflow · เมืองริมน้ำเจียงหนานที่กว้างไม่สิ้นสุด" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapAerial.webp"><img src="../images/screenshots/trumanMapAerial.webp" alt="myDream · เมืองริมน้ำเจียงหนานที่กว้างไม่สิ้นสุด" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapTemple.webp"><img src="../images/screenshots/trumanMapTemple.webp" alt="myDream · เมืองริมน้ำเจียงหนานที่กว้างไม่สิ้นสุด" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -286,8 +286,8 @@ https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapSets.webp"><img src="../images/screenshots/trumanMapSets.webp" alt="Toonflow · ฉากสำเร็จรูป 64 ชุด + แอสเซ็ตกว่า 80,000 ชิ้น" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapAssets.webp"><img src="../images/screenshots/trumanMapAssets.webp" alt="Toonflow · ฉากสำเร็จรูป 64 ชุด + แอสเซ็ตกว่า 80,000 ชิ้น" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapSets.webp"><img src="../images/screenshots/trumanMapSets.webp" alt="myDream · ฉากสำเร็จรูป 64 ชุด + แอสเซ็ตกว่า 80,000 ชิ้น" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapAssets.webp"><img src="../images/screenshots/trumanMapAssets.webp" alt="myDream · ฉากสำเร็จรูป 64 ชุด + แอสเซ็ตกว่า 80,000 ชิ้น" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -295,12 +295,12 @@ https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapRain.webp"><img src="../images/screenshots/trumanMapRain.webp" alt="Toonflow · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapBrush.webp"><img src="../images/screenshots/trumanMapBrush.webp" alt="Toonflow · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapRain.webp"><img src="../images/screenshots/trumanMapRain.webp" alt="myDream · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapBrush.webp"><img src="../images/screenshots/trumanMapBrush.webp" alt="myDream · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
   </tr>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapWorld.webp"><img src="../images/screenshots/trumanMapWorld.webp" alt="Toonflow · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapHome.webp"><img src="../images/screenshots/trumanMapHome.webp" alt="Toonflow · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapWorld.webp"><img src="../images/screenshots/trumanMapWorld.webp" alt="myDream · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapHome.webp"><img src="../images/screenshots/trumanMapHome.webp" alt="myDream · สภาพอากาศ เวลา ภูมิประเทศ ปรับได้ในคลิกเดียว" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -312,38 +312,38 @@ https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/canvasNodeMenu.webp"><img src="../images/screenshots/canvasNodeMenu.webp" alt="Toonflow · แคนวาสไร้ขอบเขต + ผู้ช่วย AI" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/canvasAgent.webp"><img src="../images/screenshots/canvasAgent.webp" alt="Toonflow · แคนวาสไร้ขอบเขต + ผู้ช่วย AI" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/canvasNodeMenu.webp"><img src="../images/screenshots/canvasNodeMenu.webp" alt="myDream · แคนวาสไร้ขอบเขต + ผู้ช่วย AI" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/canvasAgent.webp"><img src="../images/screenshots/canvasAgent.webp" alt="myDream · แคนวาสไร้ขอบเขต + ผู้ช่วย AI" width="100%" /></a></td>
   </tr>
 </table>
 
 ### ไฮไลต์ 7 | สร้างวิดีโอจากหลายภาพอ้างอิง
 
 <p align="center">
-  <a href="../images/screenshots/videoGenerationNode.webp"><img src="../images/screenshots/videoGenerationNode.webp" alt="Toonflow · สร้างวิดีโอจากหลายภาพอ้างอิง" width="100%" /></a>
+  <a href="../images/screenshots/videoGenerationNode.webp"><img src="../images/screenshots/videoGenerationNode.webp" alt="myDream · สร้างวิดีโอจากหลายภาพอ้างอิง" width="100%" /></a>
 </p>
 
 ### ไฮไลต์ 8 | เอกสารบทและพื้นที่ทำงาน
 
 <p align="center">
-  <a href="../images/screenshots/canvasDocument.webp"><img src="../images/screenshots/canvasDocument.webp" alt="Toonflow · เอกสารบทและพื้นที่ทำงาน" width="100%" /></a>
+  <a href="../images/screenshots/canvasDocument.webp"><img src="../images/screenshots/canvasDocument.webp" alt="myDream · เอกสารบทและพื้นที่ทำงาน" width="100%" /></a>
 </p>
 
 ### ไฮไลต์ 9 | หน้าแรกและคลังแอสเซ็ต
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/home.webp"><img src="../images/screenshots/home.webp" alt="Toonflow · หน้าแรกและคลังแอสเซ็ต" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/assetLibrary.webp"><img src="../images/screenshots/assetLibrary.webp" alt="Toonflow · หน้าแรกและคลังแอสเซ็ต" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/home.webp"><img src="../images/screenshots/home.webp" alt="myDream · หน้าแรกและคลังแอสเซ็ต" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/assetLibrary.webp"><img src="../images/screenshots/assetLibrary.webp" alt="myDream · หน้าแรกและคลังแอสเซ็ต" width="100%" /></a></td>
   </tr>
 </table>
 
 ### ไฮไลต์ 10 | ตลาดปลั๊กอิน
 
-ปลั๊กอินเพิ่มเติมดูที่[ตลาดปลั๊กอินเวอร์ชันเว็บ](https://api.toonflow.net/console/plugIn)
+ปลั๊กอินเพิ่มเติมดูที่[ตลาดปลั๊กอินเวอร์ชันเว็บ](https://github.com/caixukunmax/myDream)
 
 <p align="center">
-  <a href="../images/screenshots/pluginMarket.webp"><img src="../images/screenshots/pluginMarket.webp" alt="Toonflow · ตลาดปลั๊กอิน" width="100%" /></a>
+  <a href="../images/screenshots/pluginMarket.webp"><img src="../images/screenshots/pluginMarket.webp" alt="myDream · ตลาดปลั๊กอิน" width="100%" /></a>
 </p>
 
 ---
@@ -354,29 +354,29 @@ https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 
 | ระบบปฏิบัติการ | GitHub |
 | -------- | ------------------------------------------------------------ |
-| Windows | [รุ่นเผยแพร่](https://github.com/HBAI-Ltd/Toonflow-app/releases) |
-| macOS | [รุ่นเผยแพร่](https://github.com/HBAI-Ltd/Toonflow-app/releases) |
-| Android ARM64 | [ดาวน์โหลด APK](https://github.com/HBAI-Ltd/Toonflow-app/releases/latest) |
+| Windows | [รุ่นเผยแพร่](https://github.com/caixukunmax/myDream/releases) |
+| macOS | [รุ่นเผยแพร่](https://github.com/caixukunmax/myDream/releases) |
+| Android ARM64 | [ดาวน์โหลด APK](https://github.com/caixukunmax/myDream/releases/latest) |
 
-แอป Android รองรับเฉพาะอุปกรณ์ ARM64 ดาวน์โหลดและติดตั้ง `toonflow-VERSION-android-arm64.apk` จากหน้ารุ่นเผยแพร่ แอปมีแบ็กเอนด์ Bun ในเครื่องและทำงานได้ด้วยตัวเอง หรือใช้ «การเชื่อมต่ออุปกรณ์» บนหน้าหลักเพื่อสแกน QR code หรือกรอกข้อมูลเชื่อมต่อกับคอมพิวเตอร์หรือแบ็กเอนด์ที่เปิดการแชร์ไว้ผ่านเครือข่ายท้องถิ่นหรืออินเทอร์เน็ต
+แอป Android รองรับเฉพาะอุปกรณ์ ARM64 ดาวน์โหลดและติดตั้ง `mydream-VERSION-android-arm64.apk` จากหน้ารุ่นเผยแพร่ แอปมีแบ็กเอนด์ Bun ในเครื่องและทำงานได้ด้วยตัวเอง หรือใช้ «การเชื่อมต่ออุปกรณ์» บนหน้าหลักเพื่อสแกน QR code หรือกรอกข้อมูลเชื่อมต่อกับคอมพิวเตอร์หรือแบ็กเอนด์ที่เปิดการแชร์ไว้ผ่านเครือข่ายท้องถิ่นหรืออินเทอร์เน็ต
 
 ตัวติดตั้ง Windows จะตรวจสอบและติดตั้ง WebView2 โดยอัตโนมัติ หากแอปปิดตัวเองทันทีหลังเปิดใช้งานเมื่อติดตั้งเสร็จ ให้ไปที่[หน้าดาวน์โหลด WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) เพื่อติดตั้งรันไทม์ด้วยตนเอง
 
-บน macOS (Apple Silicon) ให้ลาก Toonflow ไปไว้ใน “แอปพลิเคชัน” แล้วเปิดใช้งานได้ทันที โดยไม่ต้องเรียกใช้คำสั่งในเทอร์มินัลล่วงหน้า หากพบคำเตือนด้านความปลอดภัยจากระบบ ให้ดำเนินการตามลำดับต่อไปนี้
+บน macOS (Apple Silicon) ให้ลาก myDream ไปไว้ใน “แอปพลิเคชัน” แล้วเปิดใช้งานได้ทันที โดยไม่ต้องเรียกใช้คำสั่งในเทอร์มินัลล่วงหน้า หากพบคำเตือนด้านความปลอดภัยจากระบบ ให้ดำเนินการตามลำดับต่อไปนี้
 
 <details>
 <summary><strong>วิธีแก้ไขเมื่อติดตั้งหรือเปิดใช้งานบน macOS ไม่ได้</strong></summary>
 
-**1. อนุญาต Toonflow ใน “ความเป็นส่วนตัวและความปลอดภัย”**
+**1. อนุญาต myDream ใน “ความเป็นส่วนตัวและความปลอดภัย”**
 
-หากระบบแจ้งว่า “ไม่สามารถยืนยันนักพัฒนาได้” หรือ “Apple ไม่สามารถตรวจสอบว่าแอปมีซอฟต์แวร์ที่เป็นอันตรายหรือไม่” ให้ลองเปิด Toonflow ก่อน จากนั้นไปที่ “การตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย” ค้นหาข้อความที่ระบุว่า Toonflow ถูกบล็อก คลิก “เปิดต่อไป” แล้วทำตามคำแนะนำเพื่อยืนยัน ดูรายละเอียดใน[คำแนะนำอย่างเป็นทางการของ Apple](https://support.apple.com/zh-cn/102445)
+หากระบบแจ้งว่า “ไม่สามารถยืนยันนักพัฒนาได้” หรือ “Apple ไม่สามารถตรวจสอบว่าแอปมีซอฟต์แวร์ที่เป็นอันตรายหรือไม่” ให้ลองเปิด myDream ก่อน จากนั้นไปที่ “การตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย” ค้นหาข้อความที่ระบุว่า myDream ถูกบล็อก คลิก “เปิดต่อไป” แล้วทำตามคำแนะนำเพื่อยืนยัน ดูรายละเอียดใน[คำแนะนำอย่างเป็นทางการของ Apple](https://support.apple.com/zh-cn/102445)
 
 **2. หากยังเปิดไม่ได้เนื่องจากข้อจำกัดการกักกันของระบบ ให้ลองลบแอตทริบิวต์การกักกัน**
 
 ตรวจสอบว่าแอปมาจากหน้าเผยแพร่อย่างเป็นทางการและอยู่ใน “แอปพลิเคชัน” แล้วเรียกใช้คำสั่งต่อไปนี้ในเทอร์มินัล จากนั้นลองเปิดอีกครั้ง หากชื่อแอปหรือตำแหน่งติดตั้งต่างออกไป ให้ปรับเส้นทางให้ตรงกัน
 
 ```bash
-sudo xattr -rd com.apple.quarantine /Applications/toonflow.app
+sudo xattr -rd com.apple.quarantine /Applications/myDream.app
 ```
 
 **3. วิธีสุดท้าย: อนุญาตแอปจากทุกแหล่งเป็นการชั่วคราว**
@@ -407,17 +407,17 @@ sudo spctl --master-disable
 หลังโคลนซอร์สโค้ด ให้เรียกใช้คำสั่งต่อไปนี้ที่ไดเรกทอรีรากของที่เก็บโค้ด:
 
 ```sh
-git clone https://github.com/HBAI-Ltd/Toonflow-app.git
-cd Toonflow-app
+git clone https://github.com/caixukunmax/myDream.git
+cd mydream-app
 docker compose up -d --build
 ```
 
 การบิลด์ครั้งแรกจะติดตั้งแพ็กเกจที่จำเป็นและคอมไพล์โหนด เครื่องมือ Web และ Server ที่มาพร้อมระบบ เมื่อเริ่มทำงานแล้ว ให้เปิด `http://127.0.0.1:3000` หากเป็นเครื่องระยะไกล สามารถเข้าถึงผ่าน SSH tunnel ตามหัวข้อ “การเข้าถึงและข้อมูล” ด้านล่าง การเริ่มทำงานครั้งแรกจะตั้งค่าปลั๊กอินที่มาพร้อมระบบและจัดเตรียมไดเรกทอรีทำงาน `myProject`
 
-การตั้งค่า ปลั๊กอิน และไฟล์โครงการจะถูกบันทึกใน named volume ของ Docker ชื่อ `toonflowData` ซึ่งเมานต์ไปยัง `/app/data/` ในคอนเทนเนอร์ ชื่อวอลุ่มจริงจะมีชื่อโครงการ Compose เป็นคำนำหน้า การหยุดหรือสร้างคอนเทนเนอร์ใหม่จะยังคงเก็บข้อมูลไว้ **ห้ามใช้ `docker compose down -v` เพราะคำสั่งนี้จะลบวอลุ่มข้อมูล**
+การตั้งค่า ปลั๊กอิน และไฟล์โครงการจะถูกบันทึกใน named volume ของ Docker ชื่อ `myDreamData` ซึ่งเมานต์ไปยัง `/app/data/` ในคอนเทนเนอร์ ชื่อวอลุ่มจริงจะมีชื่อโครงการ Compose เป็นคำนำหน้า การหยุดหรือสร้างคอนเทนเนอร์ใหม่จะยังคงเก็บข้อมูลไว้ **ห้ามใช้ `docker compose down -v` เพราะคำสั่งนี้จะลบวอลุ่มข้อมูล**
 
 ```sh
-docker compose logs -f toonflow  # ดูบันทึกการทำงาน
+docker compose logs -f myDream  # ดูบันทึกการทำงาน
 docker compose stop             # หยุดบริการ
 docker compose start            # เริ่มทำงานอีกครั้ง
 docker compose down             # ลบคอนเทนเนอร์ แต่เก็บวอลุ่มข้อมูลไว้
@@ -426,14 +426,14 @@ docker compose down             # ลบคอนเทนเนอร์ แต
 หากต้องการเพิ่มไดเรกทอรีโครงการ ให้คลิก “สร้างโฟลเดอร์ใหม่” ในกล่องโต้ตอบ “เลือกไดเรกทอรีทำงานบนเซิร์ฟเวอร์” บนหน้าเว็บ กล่องโต้ตอบยังรองรับการเปลี่ยนชื่อและลบไฟล์หรือโฟลเดอร์ นอกจากนี้ยังสร้างผ่านบรรทัดคำสั่งได้ขณะบริการกำลังทำงาน:
 
 ```sh
-docker compose exec toonflow mkdir -p /app/data/workspaces/newProject
+docker compose exec myDream mkdir -p /app/data/workspaces/newProject
 ```
 
 เมื่อต้องการสำรองข้อมูล ให้หยุดบริการก่อน และเริ่มใหม่หลังคัดลอกเสร็จ:
 
 ```sh
 docker compose stop
-docker compose cp toonflow:/app/data ./toonflowBackup
+docker compose cp mydream:/app/data ./myDreamBackup
 docker compose start
 ```
 
@@ -461,8 +461,8 @@ bun --version
 โคลนซอร์สโค้ดและเริ่มทำงาน:
 
 ```sh
-git clone https://github.com/HBAI-Ltd/Toonflow-app.git
-cd Toonflow-app
+git clone https://github.com/caixukunmax/myDream.git
+cd mydream-app
 bun install --frozen-lockfile
 
 # บิลด์โหนด เครื่องมือ Web และ Server ที่มาพร้อมระบบ
@@ -488,7 +488,7 @@ bun run start:server
 
 ### 4.5 การติดตั้งบนแพลตฟอร์มคลาวด์
 
-แพลตฟอร์มพันธมิตร [AI-Galaxy (智星云)](https://www.ai-galaxy.com/) ให้บริการอิมเมจ Toonflow เชิงพาณิชย์ที่ได้รับอนุญาตอย่างเป็นทางการ พร้อมสภาพแวดล้อมที่ติดตั้งไว้แล้ว ดูขั้นตอนใน[คู่มือติดตั้งอิมเมจพร้อมภาพประกอบ](https://mp.weixin.qq.com/s/lq9X1ovQ1_TKeXMOLgicKg?scene=1)
+แพลตฟอร์มพันธมิตร [AI-Galaxy (智星云)](https://www.ai-galaxy.com/) ให้บริการอิมเมจ myDream เชิงพาณิชย์ที่ได้รับอนุญาตอย่างเป็นทางการ พร้อมสภาพแวดล้อมที่ติดตั้งไว้แล้ว ดูขั้นตอนใน[คู่มือติดตั้งอิมเมจพร้อมภาพประกอบ](https://mp.weixin.qq.com/s/lq9X1ovQ1_TKeXMOLgicKg?scene=1)
 
 ---
 
@@ -498,14 +498,14 @@ bun run start:server
 
 ### ผลงานยอดนิยมบน Hongguo
 
-🔥 ละครสั้นที่สร้างบนพื้นฐาน Toonflow มียอดชมบน Hongguo ตั้งแต่หลักล้าน หลักสิบล้าน จนถึงกว่า 100 ล้านครั้ง
+🔥 ละครสั้นที่สร้างบนพื้นฐาน myDream มียอดชมบน Hongguo ตั้งแต่หลักล้าน หลักสิบล้าน จนถึงกว่า 100 ล้านครั้ง
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/71164bdf-6abe-42d1-b38f-efd270056033" alt="ละครสั้น 《悍妻进门，扶起一屋软骨头》 ที่สร้างบนพื้นฐาน Toonflow: ยอดชมบน Hongguo 3,500 ล้านครั้ง ทุกแพลตฟอร์ม 5,000 ล้านครั้ง" width="100%" />
+  <img src="https://github.com/user-attachments/assets/71164bdf-6abe-42d1-b38f-efd270056033" alt="ละครสั้น 《悍妻进门，扶起一屋软骨头》 ที่สร้างบนพื้นฐาน myDream: ยอดชมบน Hongguo 3,500 ล้านครั้ง ทุกแพลตฟอร์ม 5,000 ล้านครั้ง" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/2f94bc21-c261-4933-903f-7c7150defb6f" alt="โปสเตอร์ละครสั้นที่สร้างบนพื้นฐาน Toonflow ซึ่งมียอดชมบน Hongguo หลักล้านถึงกว่า 100 ล้านครั้ง" width="100%" />
+  <img src="https://github.com/user-attachments/assets/2f94bc21-c261-4933-903f-7c7150defb6f" alt="โปสเตอร์ละครสั้นที่สร้างบนพื้นฐาน myDream ซึ่งมียอดชมบน Hongguo หลักล้านถึงกว่า 100 ล้านครั้ง" width="100%" />
 </p>
 
 ### วิดีโอโฆษณา
@@ -533,7 +533,7 @@ https://github.com/user-attachments/assets/2d9fddac-dfdf-4640-b030-b09d7f7287e9
 
 ผู้ช่วยสำหรับเข้าร่วมกลุ่ม:
 
-<img src="../images/qr.png" alt="รหัส QR ของชุมชน Toonflow" height="400"/>
+<img src="../images/qr.png" alt="รหัส QR ของชุมชน myDream" height="400"/>
 
 คลิกไอคอนเพื่อเข้าร่วม Discord ได้เช่นกัน:
 
@@ -545,15 +545,15 @@ https://github.com/user-attachments/assets/2d9fddac-dfdf-4640-b030-b09d7f7287e9
 
 ## 7. 💌 ติดต่อเรา
 
-📧 อีเมล: [ltlctools@outlook.com](mailto:ltlctools@outlook.com?subject=Toonflow咨询)
+📧 อีเมล: [ltlctools@outlook.com](mailto:ltlctools@outlook.com?subject=myDream咨询)
 
 ---
 
 ## 8. 📜 สัญญาอนุญาตโอเพนซอร์ส
 
-Toonflow ใช้[สัญญาอนุญาต MIT](../../LICENSE) ส่วนแพ็กเกจและสื่อของบุคคลที่สามอยู่ภายใต้สัญญาอนุญาตและประกาศลิขสิทธิ์ของตน
+myDream ใช้[สัญญาอนุญาต MIT](../../LICENSE) ส่วนแพ็กเกจและสื่อของบุคคลที่สามอยู่ภายใต้สัญญาอนุญาตและประกาศลิขสิทธิ์ของตน
 
-[![ประวัติจำนวนดาวของ Toonflow](https://api.star-history.com/svg?repos=HBAI-Ltd/Toonflow-app&type=Date)](https://www.star-history.com/#HBAI-Ltd/Toonflow-app&Date)
+[![ประวัติจำนวนดาวของ myDream](https://api.star-history.com/svg?repos=caixukunmax/myDream&type=Date)](https://www.star-history.com/#caixukunmax/myDream&Date)
 
 > **ข้อกำหนดไม่มีผลย้อนหลัง**: ผู้ใช้ที่ใช้งานภายใต้ AGPL-3.0 ก่อนการเผยแพร่ v1.0.8 ยังคงอยู่ภายใต้ AGPL-3.0 ส่วนเวอร์ชัน v1.0.8 ~ v1.1.8 ยังคงอยู่ภายใต้ Apache-2.0 และข้อตกลงเพิ่มเติม โดยไม่ได้รับผลจากการเปลี่ยนแปลงสัญญาอนุญาตครั้งนี้
 
@@ -576,4 +576,4 @@ Toonflow ใช้[สัญญาอนุญาต MIT](../../LICENSE) ส่�
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=90&section=footer" alt="ส่วนท้าย Toonflow" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=90&section=footer" alt="ส่วนท้าย myDream" width="100%" />

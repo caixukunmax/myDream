@@ -154,9 +154,10 @@
 </template>
 
 <script setup lang="ts">
+import { hasCanvasMarker } from "@mydream/server/projectData";
 import voiceLibraryDrawer from "@/components/voiceLibraryDrawer.vue";
-import { getCreationNodes } from "@toonflow/server/nodeMenu";
-import { t, translate } from "@toonflow/i18n/vue";
+import { getCreationNodes } from "@mydream/server/nodeMenu";
+import { t, translate } from "@mydream/i18n/vue";
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, onMounted, onScopeDispose, provide, ref, shallowReactive, shallowRef, watch } from "vue";
 import http from "@/lib/http";
 import axios from "axios";
@@ -183,7 +184,7 @@ import {
 } from "@vue-flow/core";
 import { Background } from "@vue-flow/background";
 import { useCanvasTools } from "./useCanvasTools";
-import type { CanvasContext } from "@toonflow/tool-canvas/runtime";
+import type { CanvasContext } from "@mydream/tool-canvas/runtime";
 import { loadNodeComponent } from "./loadNodeComponent";
 import { useCanvasHistory } from "./useCanvasHistory";
 import { useCanvasTags } from "./useCanvasTags";
@@ -204,13 +205,13 @@ import selectionToolbar from "./components/selectionToolbar.vue";
 import nodeSearch from "./components/nodeSearch.vue";
 import { fitGroupBounds, getSelectionTree } from "./selectionNodes";
 import { useCanvasGroups, type CanvasGroupActions } from "./useCanvasGroups";
-import type { NodeOutput } from "@toonflow/nodes-scaffold/values";
-import { getAssetOutputs, validateConnection, type NodeConnectionFeedback, type NodeHandle } from "@toonflow/nodes-scaffold/connection";
-import { acceptsMediaFile, getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import type { PickNodeAssets } from "@toonflow/nodes-scaffold/runtime";
-import { useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
-import type { NodeDocumentContext, NodeDocumentState } from "@toonflow/nodes-scaffold/nodeDocument";
-import { useNodeToolsContext } from "@toonflow/nodes-scaffold/nodeTools";
+import type { NodeOutput } from "@mydream/nodes-scaffold/values";
+import { getAssetOutputs, validateConnection, type NodeConnectionFeedback, type NodeHandle } from "@mydream/nodes-scaffold/connection";
+import { acceptsMediaFile, getMediaMimeType } from "@mydream/node-shared/mediaTypes";
+import type { PickNodeAssets } from "@mydream/nodes-scaffold/runtime";
+import { useNodeEvent } from "@mydream/nodes-scaffold/nodeEvent";
+import type { NodeDocumentContext, NodeDocumentState } from "@mydream/nodes-scaffold/nodeDocument";
+import { useNodeToolsContext } from "@mydream/nodes-scaffold/nodeTools";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { useProjectTagsStore } from "@/stores/projectTags";
 import { currentUser } from "@/stores/multiTenant";
@@ -360,7 +361,7 @@ provide("copyNodeToClipboard", async (node: Parameters<typeof copyNodeToClipboar
   await copyNodeToClipboard(node, directory);
 });
 const flushWorkspaceSave = inject<(() => Promise<void>) | undefined>("flushCanvasWorkspace", undefined);
-provide("copyNodePrompt", async (request: import("@toonflow/nodes-scaffold/runtime").NodePromptRequest) => {
+provide("copyNodePrompt", async (request: import("@mydream/nodes-scaffold/runtime").NodePromptRequest) => {
   const directory = project.value?.directory, canvasPath = canvasId.value;
   const sourceNode = flow.findNode(request.nodeId);
   if (sourceNode?.type !== "remote-textNode") throw new Error("该提示词仅适用于文本节点");
@@ -581,7 +582,7 @@ const { createCanvasContext, getNodeRevision } = useCanvasTools({
   findNode: findPersistentNode,
   flushSave: flushCanvasSave,
   async reloadPlugin(type, name) {
-    const event = new CustomEvent("toonflow:plugin-installed", { detail: { type, name } });
+    const event = new CustomEvent("myDream:plugin-installed", { detail: { type, name } });
     // ACT: 当前画布等待目标节点加载，其他监听者仍通过安装事件刷新，避免本画布重复请求。
     handledPluginEvents.add(event);
     window.dispatchEvent(event);
@@ -770,9 +771,9 @@ function documentHandles(node: Node<DocumentNodeData>) {
 async function readDocumentCanvas(directory: string, canvasPath: string, nodeId: string) {
   checkDocumentDirectory(directory);
   const files = useWorkspaceFiles(directory);
-  const canvas = await files.readJson<{ toonflowCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
+  const canvas = await files.readJson<{ myDreamCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
   checkDocumentDirectory(directory);
-  if (canvas?.toonflowCanvas !== true || !Array.isArray(canvas.nodes)) throw new Error("文件不是有效画布");
+  if (!hasCanvasMarker(canvas) || !Array.isArray(canvas.nodes)) throw new Error("文件不是有效画布");
   const node = canvas.nodes.find((item) => item && item.id === nodeId);
   if (!node) throw new Error("节点已删除，请刷新文件树");
   if (node.data !== undefined && (!node.data || typeof node.data !== "object" || Array.isArray(node.data))) throw new Error("节点数据无效");
@@ -956,7 +957,7 @@ const saveCanvas = debounce((directory: string, fileName: string) => {
   // ACT: 同页保存按顺序完成，防止慢请求覆盖后续修改；不处理多个客户端的并发编辑。
   saving = saving.then(async () => {
     try {
-      await useWorkspaceFiles(directory).writeJson(fileName, { toonflowCanvas: true, nodes: flow.nodes, edges: flow.edges, viewport: flow.viewport });
+      await useWorkspaceFiles(directory).writeJson(fileName, { myDreamCanvas: true, nodes: flow.nodes, edges: flow.edges, viewport: flow.viewport });
       saveError = undefined;
       canvasSaveError.value = "";
       if (revision === saveRevision) canvasDirty.value = false;
@@ -1548,7 +1549,7 @@ function resetCanvasKeys() {
 
 watch([() => props.active, () => props.settingsVisible, () => generalSettings.value.canvasShortcuts], resetCanvasKeys, { deep: true, flush: "sync", immediate: true });
 
-function refreshInstalled(event: WindowEventMap["toonflow:plugin-installed"]) {
+function refreshInstalled(event: WindowEventMap["myDream:plugin-installed"]) {
   if (event.detail.type === "node" && !handledPluginEvents.has(event)) void loadRemoteNodes(event.detail.name);
 }
 
@@ -1559,8 +1560,8 @@ onMounted(() => {
   window.addEventListener("keydown", updateCanvasKeys, true);
   window.addEventListener("keyup", updateCanvasKeys, true);
   window.addEventListener("blur", resetCanvasKeys);
-  window.addEventListener("toonflow:plugin-installed", refreshInstalled);
-  window.addEventListener("toonflow:node-config-updated", refreshNodeConfig);
+  window.addEventListener("myDream:plugin-installed", refreshInstalled);
+  window.addEventListener("myDream:node-config-updated", refreshNodeConfig);
   document.addEventListener("paste", pasteNode);
   document.addEventListener("copy", copyNode);
   document.addEventListener("beforecopy", beforeClipboard);
@@ -1571,8 +1572,8 @@ onBeforeUnmount(() => {
   window.removeEventListener("keydown", updateCanvasKeys, true);
   window.removeEventListener("keyup", updateCanvasKeys, true);
   window.removeEventListener("blur", resetCanvasKeys);
-  window.removeEventListener("toonflow:plugin-installed", refreshInstalled);
-  window.removeEventListener("toonflow:node-config-updated", refreshNodeConfig);
+  window.removeEventListener("myDream:plugin-installed", refreshInstalled);
+  window.removeEventListener("myDream:node-config-updated", refreshNodeConfig);
   document.removeEventListener("paste", pasteNode);
   document.removeEventListener("copy", copyNode);
   document.removeEventListener("beforecopy", beforeClipboard);
@@ -1588,7 +1589,7 @@ provide("nodeConfig", (nodeType: string) => nodeConfigs.value[nodeType] ?? {});
 // 生成节点上次手动选择的模型按媒体类型写入用户设置，新建节点优先使用。
 function readModelMemory(): Record<string, unknown> {
   try {
-    const value = JSON.parse(settingsStorage.getItem("toonflow.nodeModels") ?? "{}");
+    const value = JSON.parse(settingsStorage.getItem("myDream.nodeModels") ?? "{}");
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch { return {}; }
 }
@@ -1599,7 +1600,7 @@ provide("nodeModelMemory", {
   },
   set: (type: string, key: string) => {
     const memory = readModelMemory();
-    if (memory[type] !== key) settingsStorage.setItem("toonflow.nodeModels", JSON.stringify({ ...memory, [type]: key }));
+    if (memory[type] !== key) settingsStorage.setItem("myDream.nodeModels", JSON.stringify({ ...memory, [type]: key }));
   },
 });
 provide("workspaceFiles", () => {
@@ -1667,7 +1668,7 @@ async function loadRemoteNodes(reloadName?: string, requireReload = false) {
   try {
     const { data } = await axios.get<{ code: number; data: { name: string; displayName: string; url: string; enabled?: boolean; config?: Record<string, unknown> }[] }>(
       "/api/nodes/get",
-      { headers: { "Cache-Control": "no-cache", "x-toonflow-workspace": "1" } }
+      { headers: { "Cache-Control": "no-cache", "x-mydream-workspace": "1" } }
     );
     if (requestId !== loadRequest) {
       if (requireReload) throw new Error("画布正在加载或编辑，请稍后重试");

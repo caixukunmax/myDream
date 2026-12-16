@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mydream/i18n";
 
 export const canvasLayouts = markMessages({
   desktop: { label: "桌面工作台", shortName: "", side: true, centerControls: true, cornerSearch: false, agent: "beside", primary: ["add", "pointer", "search", "assets"], controls: ["view", "zoom"] },

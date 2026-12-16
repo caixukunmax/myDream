@@ -78,14 +78,14 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mydream/i18n/vue";
 import axios from "axios";
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import { defineAsyncComponent, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox, type ScrollbarInstance } from "element-plus";
 import { IconHome, IconCompass, IconFolder, IconFolderOpen } from "@tabler/icons-vue";
-import type { HomeAdvertisement, HomeAdvertisements } from "@toonflow/server/channel";
+import type { HomeAdvertisement, HomeAdvertisements } from "@mydream/server/channel";
 import dreamMark from "@/components/dreamMark.vue";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
@@ -156,9 +156,9 @@ async function loadAdvertisements() {
   if (import.meta.env.DEV && typeof preview === "string" && ["text", "image", "web", "carousel", "stack"].includes(preview)) {
     const now = Date.now();
     const previewSlides: { title: string; subtitle: string; color: string; actionType: HomeAdvertisement["actionType"]; actionTarget: string }[] = [
-      { title: "探索创作灵感", subtitle: "从一个想法，开始你的下一个作品", color: "#273442", actionType: preview === "web" ? "web" : "path", actionTarget: preview === "web" ? "https://github.com/HBAI-Ltd/Toonflow-app" : "/home?section=explore" },
+      { title: "探索创作灵感", subtitle: "从一个想法，开始你的下一个作品", color: "#273442", actionType: preview === "web" ? "web" : "path", actionTarget: preview === "web" ? "https://github.com/caixukunmax/myDream" : "/home?section=explore" },
       { title: "搭建你的工作流", subtitle: "前往插件市场，发现更多创作工具", color: "#2c303b", actionType: "settings", actionTarget: "pluginMarket" },
-      { title: "一起创造更多", subtitle: "在 GitHub 了解 Toonflow 的新进展", color: "#243734", actionType: "web", actionTarget: "https://github.com/HBAI-Ltd/Toonflow-app" },
+      { title: "一起创造更多", subtitle: "在 GitHub 了解 myDream 的新进展", color: "#243734", actionType: "web", actionTarget: "https://github.com/caixukunmax/myDream" },
     ];
     const sidebar = previewSlides.map((slide, index): HomeAdvertisement => ({
       title: slide.title,
@@ -174,7 +174,7 @@ async function loadAdvertisements() {
         <circle cx="330" cy="237" r="12" fill="#fff" opacity=".85"/>
         <path d="m495 146 25 14-25 14z" fill="#fff"/>
         <g fill="#fff" font-family="Arial, Microsoft YaHei, sans-serif">
-          <text x="40" y="58" font-size="17" letter-spacing="3" opacity=".7">TOONFLOW · PREVIEW</text>
+          <text x="40" y="58" font-size="17" letter-spacing="3" opacity=".7">MYDREAM · PREVIEW</text>
           <text x="40" y="136" font-size="38" font-weight="bold">${slide.title}</text>
           <text x="40" y="177" font-size="19" opacity=".7">${slide.subtitle}</text>
           <text x="40" y="303" font-size="16" opacity=".6">侧栏轮播预览 · ${index + 1} / 3</text>
@@ -196,7 +196,7 @@ async function loadAdvertisements() {
       </svg>`)}`;
     const banner: HomeAdvertisement = {
       title: "创作灵感，从这里开始",
-      content: "探索 **节点与技能**，开始你的下一个作品。\n[创作灵感](/home?section=explore) · [插件市场](settings:pluginMarket) · [项目主页](https://github.com/HBAI-Ltd/Toonflow-app)",
+      content: "探索 **节点与技能**，开始你的下一个作品。\n[创作灵感](/home?section=explore) · [插件市场](settings:pluginMarket) · [项目主页](https://github.com/caixukunmax/myDream)",
       imageUrl: preview === "image" ? bannerImage : "",
       buttonText: "发现工具",
       actionType: "settings",
@@ -306,7 +306,7 @@ async function chooseProject(mode: "create" | "open") {
     const { directory, empty } = await useWorkspaceFiles(path).list();
     if (mode === "create" && !empty) return void ElMessage.warning("新建项目请选择空文件夹；已有项目请使用“打开项目”。");
     if (mode === "open" && empty) return void ElMessage.warning("此文件夹为空，请使用“新建项目”开始创作。");
-    if (mode === "create") await useWorkspaceFiles(directory).writeJson("画布1.json", { toonflowCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
+    if (mode === "create") await useWorkspaceFiles(directory).writeJson("画布1.json", { myDreamCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
     await workspaceStore.openProject(directory);
     await enterWorkspace();
   } catch (err) {

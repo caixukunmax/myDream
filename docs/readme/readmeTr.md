@@ -1,15 +1,15 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=200&section=header&text=Toonflow&fontSize=90&fontColor=ffffff&animation=fadeIn&fontAlignY=50" alt="Toonflow" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=200&section=header&text=myDream&fontSize=90&fontColor=ffffff&animation=fadeIn&fontAlignY=50" alt="myDream" width="100%" />
 
 <p>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://github.com/caixukunmax/myDream">
     <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" />
   </a>
   &nbsp;|&nbsp;
-  <a href="https://gitee.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://gitee.com/caixukunmax/myDream">
     <img src="https://img.shields.io/badge/Gitee-C71D23?style=flat-square&logo=gitee&logoColor=white" alt="Gitee" />
   </a>
   &nbsp;|&nbsp;
-  <a href="https://atomgit.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://atomgit.com/caixukunmax/myDream">
     <img src="../images/atomgitLogo.svg" alt="AtomGit" height="20" />
   </a>
 </p>
@@ -45,32 +45,32 @@
 <div align="center">
 
 <p align="center">
-  <img src="../images/logo.png" alt="Toonflow Logosu" width="120" height="120" />
+  <img src="../images/logo.png" alt="myDream Logosu" width="120" height="120" />
 </p>
 
 <a href="https://git.io/typing-svg">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=FFFFFF&center=true&vCenter=true&width=600&lines=Toonflow;AI%20Short%20Drama%20Studio;Turn%20ideas%20into%20stories" />
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=000000&center=true&vCenter=true&width=600&lines=Toonflow;AI%20Short%20Drama%20Studio;Turn%20ideas%20into%20stories" alt="Toonflow · Yapay Zekâ Kısa Drama Stüdyosu · Fikirleri hikâyelere dönüştürün" width="600" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=FFFFFF&center=true&vCenter=true&width=600&lines=myDream;AI%20Short%20Drama%20Studio;Turn%20ideas%20into%20stories" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=40&duration=3000&pause=1000&color=000000&center=true&vCenter=true&width=600&lines=myDream;AI%20Short%20Drama%20Studio;Turn%20ideas%20into%20stories" alt="myDream · Yapay Zekâ Kısa Drama Stüdyosu · Fikirleri hikâyelere dönüştürün" width="600" />
   </picture>
 </a>
 
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/stargazers">
-    <img src="https://img.shields.io/github/stars/HBAI-Ltd/Toonflow-app?style=for-the-badge&logo=github" alt="Yıldız Rozeti" />
+  <a href="https://github.com/caixukunmax/myDream/stargazers">
+    <img src="https://img.shields.io/github/stars/caixukunmax/myDream?style=for-the-badge&logo=github" alt="Yıldız Rozeti" />
   </a>
   <a href="../../LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="MIT License Rozeti" />
   </a>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">
-    <img src="https://img.shields.io/github/v/release/HBAI-Ltd/Toonflow-app?style=for-the-badge" alt="Sürüm" />
+  <a href="https://github.com/caixukunmax/myDream/releases">
+    <img src="https://img.shields.io/github/v/release/caixukunmax/myDream?style=for-the-badge" alt="Sürüm" />
   </a>
 </p>
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/network/members">
-    <img src="https://img.shields.io/github/forks/HBAI-Ltd/Toonflow-app?style=for-the-badge&logo=github&color=orange" alt="Çatallama Rozeti" />
+  <a href="https://github.com/caixukunmax/myDream/network/members">
+    <img src="https://img.shields.io/github/forks/caixukunmax/myDream?style=for-the-badge&logo=github&color=orange" alt="Çatallama Rozeti" />
   </a>
-  <a href="https://atomgit.com/HBAI-Ltd/Toonflow-app">
+  <a href="https://atomgit.com/caixukunmax/myDream">
     <img src="https://img.shields.io/badge/AtomGit-G--Star%20No.540-FF6B35?style=for-the-badge&logo=git&logoColor=white" alt="AtomGit G-Star No.540" />
   </a>
   <a href="https://discord.gg/HEjKmpNpAZ">
@@ -78,14 +78,14 @@
   </a>
 </p>
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/issues">
-    <img src="https://img.shields.io/github/issues/HBAI-Ltd/Toonflow-app?style=for-the-badge&color=F48D73" alt="Sorunlar" />
+  <a href="https://github.com/caixukunmax/myDream/issues">
+    <img src="https://img.shields.io/github/issues/caixukunmax/myDream?style=for-the-badge&color=F48D73" alt="Sorunlar" />
   </a>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/graphs/contributors">
-    <img src="https://img.shields.io/github/contributors/HBAI-Ltd/Toonflow-app?style=for-the-badge&color=2088FF" alt="Katkıda Bulunanlar" />
+  <a href="https://github.com/caixukunmax/myDream/graphs/contributors">
+    <img src="https://img.shields.io/github/contributors/caixukunmax/myDream?style=for-the-badge&color=2088FF" alt="Katkıda Bulunanlar" />
   </a>
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/commits">
-    <img src="https://img.shields.io/github/last-commit/HBAI-Ltd/Toonflow-app?style=for-the-badge&color=blueviolet" alt="Son Commit" />
+  <a href="https://github.com/caixukunmax/myDream/commits">
+    <img src="https://img.shields.io/github/last-commit/caixukunmax/myDream?style=for-the-badge&color=blueviolet" alt="Son Commit" />
   </a>
 </p>
 <p align="center">
@@ -97,29 +97,29 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=HTML" alt="HBAI-Ltd/Toonflow-app | Trendshift HTML Repository Of The Day" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=HTML" alt="caixukunmax/myDream | Trendshift HTML Repository Of The Day" width="250" height="55" />
   </a>
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=Vue" alt="HBAI-Ltd/Toonflow-app | Trendshift Vue Repository Of The Day" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=Vue" alt="caixukunmax/myDream | Trendshift Vue Repository Of The Day" width="250" height="55" />
   </a>
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=TypeScript" alt="HBAI-Ltd/Toonflow-app | Trendshift TypeScript Repository Of The Day" width="250" height="55" />
-  </a>
-</p>
-<p align="center">
-  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=Vue" alt="HBAI-Ltd/Toonflow-app | Trendshift Vue Repository Of The Week" width="250" height="55" />
-  </a>
-  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=HTML" alt="HBAI-Ltd/Toonflow-app | Trendshift HTML Repository Of The Week" width="250" height="55" />
-  </a>
-  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=TypeScript" alt="HBAI-Ltd/Toonflow-app | Trendshift TypeScript Repository Of The Week" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/daily?language=TypeScript" alt="caixukunmax/myDream | Trendshift TypeScript Repository Of The Day" width="250" height="55" />
   </a>
 </p>
 <p align="center">
   <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/monthly?language=HTML" alt="HBAI-Ltd/Toonflow-app | Trendshift HTML Repository Of The Month" width="250" height="55" />
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=Vue" alt="caixukunmax/myDream | Trendshift Vue Repository Of The Week" width="250" height="55" />
+  </a>
+  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=HTML" alt="caixukunmax/myDream | Trendshift HTML Repository Of The Week" width="250" height="55" />
+  </a>
+  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/weekly?language=TypeScript" alt="caixukunmax/myDream | Trendshift TypeScript Repository Of The Week" width="250" height="55" />
+  </a>
+</p>
+<p align="center">
+  <a href="https://trendshift.io/repositories/24197?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-24197#achievements" target="_blank" rel="noopener noreferrer">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24197/monthly?language=HTML" alt="caixukunmax/myDream | Trendshift HTML Repository Of The Month" width="250" height="55" />
   </a>
 </p>
 
@@ -134,12 +134,12 @@
     <tr>
       <td width="50%" align="center">
         <a href="../images/gStar.png">
-          <img src="../images/gStar.png" alt="Toonflow AtomGit G-Star Sertifikası No.540" width="100%" />
+          <img src="../images/gStar.png" alt="myDream AtomGit G-Star Sertifikası No.540" width="100%" />
         </a>
       </td>
       <td width="50%" align="center">
         <a href="../images/gvp.jpg">
-          <img src="../images/gvp.jpg" alt="Toonflow Gitee GVP Sertifikası" width="100%" />
+          <img src="../images/gvp.jpg" alt="myDream Gitee GVP Sertifikası" width="100%" />
         </a>
       </td>
     </tr>
@@ -147,11 +147,11 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/HBAI-Ltd/Toonflow-app/releases">İndir</a> ·
+  <a href="https://github.com/caixukunmax/myDream/releases">İndir</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf">Kullanıcı Kılavuzu</a> ·
-  <a href="https://api.toonflow.net/console/plugIn">Eklenti Pazarı</a> ·
+  <a href="https://github.com/caixukunmax/myDream">Eklenti Pazarı</a> ·
   <a href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd">Geliştirici Belgeleri</a> ·
-  <a href="https://api.toonflow.net/">Resmî Model Platformu</a>
+  <a href="https://github.com/caixukunmax/myDream">Resmî Model Platformu</a>
 </p>
 
 <p align="center">
@@ -159,7 +159,7 @@
   <a href="https://www.bilibili.com/video/BV1z4sS6NEA3">TrumanMap ön görselleştirme demosu</a>
 </p>
 
-<p align="center">🔥 Toonflow tabanlı kısa diziler Hongguo'da milyonlarca, on milyonlarca ve 100 milyonu aşan izlenmeye ulaştı. <a href="#works">Eserleri gör</a></p>
+<p align="center">🔥 myDream tabanlı kısa diziler Hongguo'da milyonlarca, on milyonlarca ve 100 milyonu aşan izlenmeye ulaştı. <a href="#works">Eserleri gör</a></p>
 
 https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
 
@@ -167,7 +167,7 @@ https://github.com/user-attachments/assets/56d81114-7521-454c-9ec9-972567eddda9
 
 ## 1. 💛 Sponsorlar ve Destek
 
-Toonflow açık kaynak projesini destekleyen aşağıdaki iş ortaklarına teşekkür ederiz.
+myDream açık kaynak projesini destekleyen aşağıdaki iş ortaklarına teşekkür ederiz.
 
 <table>
   <tr>
@@ -177,18 +177,18 @@ Toonflow açık kaynak projesini destekleyen aşağıdaki iş ortaklarına teşe
       <sub>Uygun maliyetli MiniMax H3 video üretimi: 768P için saniyede yalnızca ¥0.09, 2K için ¥0.15 (CNY, Çin yuanı). Kendi GPU altyapınızı kurmadan doğal 2K çözünürlük, eşzamanlı ses ve video, OpenAI uyumlu API, ComfyUI ve sonsuz tuval desteği sunar. Ek kredi ve özel fırsatlardan yararlanmak için <a href="https://metaso.cn/minimax-h3/?s=toon">bu özel bağlantı üzerinden kaydolun</a>. Ticari sorularınız için WeChat üzerinden metasota12 ile iletişime geçin.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://go.apimart.ai/gh-toonflow-app"><img src="../images/sponsors/apiMart.jpg" alt="APIMart" height="28" valign="middle" /> <strong>APIMart</strong></a>
+      <a href="https://go.apimart.ai/gh-myDream"><img src="../images/sponsors/apiMart.jpg" alt="APIMart" height="28" valign="middle" /> <strong>APIMart</strong></a>
       <br />
-      <sub>Bu projeye sponsor olan APIMart’a teşekkür ederiz! APIMart, yapay zekâyla görsel ve video üretimi için uygun fiyatlı bir API platformudur. GPT-Image-2 görsel başına $0.006’dan başlar; $1 ile 160’tan fazla görsel üretilebilir. Görseller ve videolar aynı asenkron API’yi kullanır: görevi gönderin, kimliğini alın ve sonuçları geri çağrı yoluyla edinin. 10,000 görsellik toplu işleri zaman aşımı olmadan işleyin, kodu değiştirmeden model değiştirin. Aylık ücret olmadan kullandıkça ödeyin. Başlamak için <a href="https://go.apimart.ai/gh-toonflow-app">buradan kaydolun</a>.</sub>
+      <sub>Bu projeye sponsor olan APIMart’a teşekkür ederiz! APIMart, yapay zekâyla görsel ve video üretimi için uygun fiyatlı bir API platformudur. GPT-Image-2 görsel başına $0.006’dan başlar; $1 ile 160’tan fazla görsel üretilebilir. Görseller ve videolar aynı asenkron API’yi kullanır: görevi gönderin, kimliğini alın ve sonuçları geri çağrı yoluyla edinin. 10,000 görsellik toplu işleri zaman aşımı olmadan işleyin, kodu değiştirmeden model değiştirin. Aylık ücret olmadan kullandıkça ödeyin. Başlamak için <a href="https://go.apimart.ai/gh-myDream">buradan kaydolun</a>.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_toonflow"><img src="../images/sponsors/compShare.png" alt="CompShare" height="28" valign="middle" /> <strong>CompShare</strong></a>
+      <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_myDream"><img src="../images/sponsors/compShare.png" alt="CompShare" height="28" valign="middle" /> <strong>CompShare</strong></a>
       <br />
       <sub>CompShare, metinden video üretimi, ilk ve son kare kontrolü ve hepsi bir arada referans modları dâhil olmak üzere uygun maliyetli H3 video üretimi sunar. Doğal 2K çözünürlükte 30 saniyeye kadar videolar üretin; 768P için fiyat saniyede yalnızca CNY 0.08’dir. API erişimi, kurumlar için yüksek eşzamanlılık ve kendi kendine fatura oluşturma olanağı sağlar.</sub>
       <br /><br />
-      <sub>🎁 Platformu denemek için CNY 5 değerinde ücretsiz kredi almak üzere <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_toonflow">bu özel bağlantı üzerinden kaydolun</a>!</sub>
+      <sub>🎁 Platformu denemek için CNY 5 değerinde ücretsiz kredi almak üzere <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_myDream">bu özel bağlantı üzerinden kaydolun</a>!</sub>
     </td>
     <td width="50%" valign="top">
       <a href="https://weimeta.cn/console/invite/accept?aff=INV202611191734123p9JeY"><img src="../images/sponsors/weimeta.svg" alt="WEIMETA AI" height="28" valign="middle" /> <strong>WEIMETA AI</strong></a>
@@ -230,7 +230,7 @@ Toonflow açık kaynak projesini destekleyen aşağıdaki iş ortaklarına teşe
 
 ### Sık sorulan sorular
 
-**Toonflow nedir?** Yapay zekâ ile kısa dizi, çizgi roman ve video üretmek için açık kaynaklı platform.
+**myDream nedir?** Yapay zekâ ile kısa dizi, çizgi roman ve video üretmek için açık kaynaklı platform.
 
 **Ücretsiz mi?** MIT lisanslı, kendi sunucunuzda ücretsiz; üçüncü taraf model API'leri ücretli olabilir.
 
@@ -257,13 +257,13 @@ Desteklenen diller: 简体中文, 繁體中文, English, 日本語, Русски
 https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 
 <p align="center">
-  <a href="../images/screenshots/trumanMapTimeline.webp"><img src="../images/screenshots/trumanMapTimeline.webp" alt="Toonflow · Senaryoyu yapıştırın, 3D ön görselleştirme hazır" width="100%" /></a>
+  <a href="../images/screenshots/trumanMapTimeline.webp"><img src="../images/screenshots/trumanMapTimeline.webp" alt="myDream · Senaryoyu yapıştırın, 3D ön görselleştirme hazır" width="100%" /></a>
 </p>
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapShot.webp"><img src="../images/screenshots/trumanMapShot.webp" alt="Toonflow · Senaryoyu yapıştırın, 3D ön görselleştirme hazır" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapStreet.webp"><img src="../images/screenshots/trumanMapStreet.webp" alt="Toonflow · Senaryoyu yapıştırın, 3D ön görselleştirme hazır" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapShot.webp"><img src="../images/screenshots/trumanMapShot.webp" alt="myDream · Senaryoyu yapıştırın, 3D ön görselleştirme hazır" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapStreet.webp"><img src="../images/screenshots/trumanMapStreet.webp" alt="myDream · Senaryoyu yapıştırın, 3D ön görselleştirme hazır" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -272,13 +272,13 @@ https://github.com/user-attachments/assets/bb2f7bfe-46de-44ff-b3b3-95379f9d4b20
 Surlar, sokaklar, kanallar, tapınaklar ve dağlar: 1.500'den fazla nesne.
 
 <p align="center">
-  <a href="../images/screenshots/trumanMapTown.webp"><img src="../images/screenshots/trumanMapTown.webp" alt="Toonflow · Uçsuz bucaksız bir Jiangnan su kasabası" width="100%" /></a>
+  <a href="../images/screenshots/trumanMapTown.webp"><img src="../images/screenshots/trumanMapTown.webp" alt="myDream · Uçsuz bucaksız bir Jiangnan su kasabası" width="100%" /></a>
 </p>
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapAerial.webp"><img src="../images/screenshots/trumanMapAerial.webp" alt="Toonflow · Uçsuz bucaksız bir Jiangnan su kasabası" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapTemple.webp"><img src="../images/screenshots/trumanMapTemple.webp" alt="Toonflow · Uçsuz bucaksız bir Jiangnan su kasabası" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapAerial.webp"><img src="../images/screenshots/trumanMapAerial.webp" alt="myDream · Uçsuz bucaksız bir Jiangnan su kasabası" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapTemple.webp"><img src="../images/screenshots/trumanMapTemple.webp" alt="myDream · Uçsuz bucaksız bir Jiangnan su kasabası" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -286,8 +286,8 @@ Surlar, sokaklar, kanallar, tapınaklar ve dağlar: 1.500'den fazla nesne.
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapSets.webp"><img src="../images/screenshots/trumanMapSets.webp" alt="Toonflow · 64 hazır set + 80.000+ varlık" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapAssets.webp"><img src="../images/screenshots/trumanMapAssets.webp" alt="Toonflow · 64 hazır set + 80.000+ varlık" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapSets.webp"><img src="../images/screenshots/trumanMapSets.webp" alt="myDream · 64 hazır set + 80.000+ varlık" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapAssets.webp"><img src="../images/screenshots/trumanMapAssets.webp" alt="myDream · 64 hazır set + 80.000+ varlık" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -295,12 +295,12 @@ Surlar, sokaklar, kanallar, tapınaklar ve dağlar: 1.500'den fazla nesne.
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapRain.webp"><img src="../images/screenshots/trumanMapRain.webp" alt="Toonflow · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapBrush.webp"><img src="../images/screenshots/trumanMapBrush.webp" alt="Toonflow · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapRain.webp"><img src="../images/screenshots/trumanMapRain.webp" alt="myDream · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapBrush.webp"><img src="../images/screenshots/trumanMapBrush.webp" alt="myDream · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
   </tr>
   <tr>
-    <td width="50%"><a href="../images/screenshots/trumanMapWorld.webp"><img src="../images/screenshots/trumanMapWorld.webp" alt="Toonflow · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/trumanMapHome.webp"><img src="../images/screenshots/trumanMapHome.webp" alt="Toonflow · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapWorld.webp"><img src="../images/screenshots/trumanMapWorld.webp" alt="myDream · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/trumanMapHome.webp"><img src="../images/screenshots/trumanMapHome.webp" alt="myDream · Hava, zaman ve arazi tek tıkla" width="100%" /></a></td>
   </tr>
 </table>
 
@@ -312,38 +312,38 @@ Storyboard, dört görünüş, ön görselleştirme videosu, animatik ve çekim 
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/canvasNodeMenu.webp"><img src="../images/screenshots/canvasNodeMenu.webp" alt="Toonflow · Sonsuz tuval + yapay zekâ asistanı" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/canvasAgent.webp"><img src="../images/screenshots/canvasAgent.webp" alt="Toonflow · Sonsuz tuval + yapay zekâ asistanı" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/canvasNodeMenu.webp"><img src="../images/screenshots/canvasNodeMenu.webp" alt="myDream · Sonsuz tuval + yapay zekâ asistanı" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/canvasAgent.webp"><img src="../images/screenshots/canvasAgent.webp" alt="myDream · Sonsuz tuval + yapay zekâ asistanı" width="100%" /></a></td>
   </tr>
 </table>
 
 ### Özellik 7 | Çok referanslı video üretimi
 
 <p align="center">
-  <a href="../images/screenshots/videoGenerationNode.webp"><img src="../images/screenshots/videoGenerationNode.webp" alt="Toonflow · Çok referanslı video üretimi" width="100%" /></a>
+  <a href="../images/screenshots/videoGenerationNode.webp"><img src="../images/screenshots/videoGenerationNode.webp" alt="myDream · Çok referanslı video üretimi" width="100%" /></a>
 </p>
 
 ### Özellik 8 | Senaryo belgeleri ve çalışma alanı
 
 <p align="center">
-  <a href="../images/screenshots/canvasDocument.webp"><img src="../images/screenshots/canvasDocument.webp" alt="Toonflow · Senaryo belgeleri ve çalışma alanı" width="100%" /></a>
+  <a href="../images/screenshots/canvasDocument.webp"><img src="../images/screenshots/canvasDocument.webp" alt="myDream · Senaryo belgeleri ve çalışma alanı" width="100%" /></a>
 </p>
 
 ### Özellik 9 | Ana sayfa ve varlık kütüphanesi
 
 <table>
   <tr>
-    <td width="50%"><a href="../images/screenshots/home.webp"><img src="../images/screenshots/home.webp" alt="Toonflow · Ana sayfa ve varlık kütüphanesi" width="100%" /></a></td>
-    <td width="50%"><a href="../images/screenshots/assetLibrary.webp"><img src="../images/screenshots/assetLibrary.webp" alt="Toonflow · Ana sayfa ve varlık kütüphanesi" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/home.webp"><img src="../images/screenshots/home.webp" alt="myDream · Ana sayfa ve varlık kütüphanesi" width="100%" /></a></td>
+    <td width="50%"><a href="../images/screenshots/assetLibrary.webp"><img src="../images/screenshots/assetLibrary.webp" alt="myDream · Ana sayfa ve varlık kütüphanesi" width="100%" /></a></td>
   </tr>
 </table>
 
 ### Özellik 10 | Eklenti pazarı
 
-Daha fazla eklenti için [web eklenti pazarı](https://api.toonflow.net/console/plugIn).
+Daha fazla eklenti için [web eklenti pazarı](https://github.com/caixukunmax/myDream).
 
 <p align="center">
-  <a href="../images/screenshots/pluginMarket.webp"><img src="../images/screenshots/pluginMarket.webp" alt="Toonflow · Eklenti pazarı" width="100%" /></a>
+  <a href="../images/screenshots/pluginMarket.webp"><img src="../images/screenshots/pluginMarket.webp" alt="myDream · Eklenti pazarı" width="100%" /></a>
 </p>
 
 ---
@@ -354,29 +354,29 @@ Daha fazla eklenti için [web eklenti pazarı](https://api.toonflow.net/console/
 
 | İşletim Sistemi | GitHub |
 | --- | --- |
-| Windows | [Sürümler](https://github.com/HBAI-Ltd/Toonflow-app/releases) |
-| macOS | [Sürümler](https://github.com/HBAI-Ltd/Toonflow-app/releases) |
-| Android ARM64 | [APK indir](https://github.com/HBAI-Ltd/Toonflow-app/releases/latest) |
+| Windows | [Sürümler](https://github.com/caixukunmax/myDream/releases) |
+| macOS | [Sürümler](https://github.com/caixukunmax/myDream/releases) |
+| Android ARM64 | [APK indir](https://github.com/caixukunmax/myDream/releases/latest) |
 
-Android uygulaması yalnızca ARM64 cihazları destekler. Sürüm sayfasından `toonflow-VERSION-android-arm64.apk` dosyasını indirip yükleyin. Uygulama yerel bir Bun arka ucu içerir ve bağımsız çalışabilir. Ana sayfadaki Cihaz Bağlantısı ile QR kodunu tarayarak veya bağlantı bilgilerini elle girerek paylaşımı etkinleştirilmiş bir bilgisayara veya uzak arka uca yerel ağ ya da internet üzerinden bağlanabilirsiniz.
+Android uygulaması yalnızca ARM64 cihazları destekler. Sürüm sayfasından `mydream-VERSION-android-arm64.apk` dosyasını indirip yükleyin. Uygulama yerel bir Bun arka ucu içerir ve bağımsız çalışabilir. Ana sayfadaki Cihaz Bağlantısı ile QR kodunu tarayarak veya bağlantı bilgilerini elle girerek paylaşımı etkinleştirilmiş bir bilgisayara veya uzak arka uca yerel ağ ya da internet üzerinden bağlanabilirsiniz.
 
 Windows yükleyicisi WebView2’yi otomatik olarak algılar ve kurar. Uygulama kurulumdan hemen sonra kapanırsa çalışma zamanını [WebView2 indirme sayfasından](https://developer.microsoft.com/microsoft-edge/webview2/) indirip elle kurun.
 
-macOS (Apple Silicon) üzerinde Toonflow’u Uygulamalar klasörüne sürükleyip doğrudan açın. Önceden terminal komutu çalıştırmanız gerekmez. macOS bir güvenlik uyarısı gösterirse aşağıdaki adımları sırayla uygulayın.
+macOS (Apple Silicon) üzerinde myDream’u Uygulamalar klasörüne sürükleyip doğrudan açın. Önceden terminal komutu çalıştırmanız gerekmez. macOS bir güvenlik uyarısı gösterirse aşağıdaki adımları sırayla uygulayın.
 
 <details>
-<summary><strong>Toonflow macOS üzerinde kurulamıyor veya açılamıyorsa</strong></summary>
+<summary><strong>myDream macOS üzerinde kurulamıyor veya açılamıyorsa</strong></summary>
 
-**1. Gizlilik ve Güvenlik bölümünde Toonflow’a izin verin**
+**1. Gizlilik ve Güvenlik bölümünde myDream’a izin verin**
 
-Geliştiricinin doğrulanamadığını veya Apple’ın uygulamayı kötü amaçlı yazılımlara karşı denetleyemediğini belirten bir uyarı görürseniz önce Toonflow’u açmayı deneyin. Ardından Sistem Ayarları → Gizlilik ve Güvenlik bölümüne gidin, Toonflow’un engellendiğini belirten mesajı bulun, Yine de Aç’a tıklayın ve istenen onayı verin. [Apple’ın resmî yönergelerine](https://support.apple.com/zh-cn/102445) bakın.
+Geliştiricinin doğrulanamadığını veya Apple’ın uygulamayı kötü amaçlı yazılımlara karşı denetleyemediğini belirten bir uyarı görürseniz önce myDream’u açmayı deneyin. Ardından Sistem Ayarları → Gizlilik ve Güvenlik bölümüne gidin, myDream’un engellendiğini belirten mesajı bulun, Yine de Aç’a tıklayın ve istenen onayı verin. [Apple’ın resmî yönergelerine](https://support.apple.com/zh-cn/102445) bakın.
 
 **2. Karantina kısıtlaması hâlâ açılmasını engelliyorsa karantina niteliğini kaldırmayı deneyin**
 
 Uygulamanın resmî sürüm sayfasından geldiğini ve Uygulamalar klasöründe bulunduğunu doğruladıktan sonra Terminal’de aşağıdaki komutu çalıştırıp yeniden açmayı deneyin. Uygulama adı veya kurulum konumu farklıysa yolu buna göre değiştirin.
 
 ```bash
-sudo xattr -rd com.apple.quarantine /Applications/toonflow.app
+sudo xattr -rd com.apple.quarantine /Applications/myDream.app
 ```
 
 **3. Son çare: her kaynaktan uygulamalara geçici olarak izin verin**
@@ -407,17 +407,17 @@ Daha fazla bilgi için [Kullanıcı Kılavuzu’na](https://qcn7xdsqgc4z.feishu.
 Kaynak kodu klonlayın ve deponun kök dizininde şu komutları çalıştırın:
 
 ```sh
-git clone https://github.com/HBAI-Ltd/Toonflow-app.git
-cd Toonflow-app
+git clone https://github.com/caixukunmax/myDream.git
+cd mydream-app
 docker compose up -d --build
 ```
 
 İlk derleme bağımlılıkları kurar ve birlikte gelen düğümleri, araçları, Web’i ve Server’ı derler. Başladıktan sonra `http://127.0.0.1:3000` adresini açın. Uzak bir sunucu için aşağıdaki “Erişim ve Veriler” bölümünde anlatılan SSH tünelini kullanın. İlk başlatma, birlikte gelen eklentileri hazırlar ve `myProject` adlı bir çalışma dizini sağlar.
 
-Ayarlar, eklentiler ve proje dosyaları, konteyner içinde `/app/data/` konumuna bağlanan `toonflowData` adlı Docker biriminde saklanır. Gerçek birim adı Compose proje önekini de içerir. Konteyneri durdurmak veya yeniden oluşturmak verilerinizi korur. **`docker compose down -v` kullanmayın: bu komut veri birimini siler.**
+Ayarlar, eklentiler ve proje dosyaları, konteyner içinde `/app/data/` konumuna bağlanan `myDreamData` adlı Docker biriminde saklanır. Gerçek birim adı Compose proje önekini de içerir. Konteyneri durdurmak veya yeniden oluşturmak verilerinizi korur. **`docker compose down -v` kullanmayın: bu komut veri birimini siler.**
 
 ```sh
-docker compose logs -f toonflow  # View logs
+docker compose logs -f myDream  # View logs
 docker compose stop             # Stop the service
 docker compose start            # Start it again
 docker compose down             # Remove containers, retaining the data volume
@@ -426,14 +426,14 @@ docker compose down             # Remove containers, retaining the data volume
 Proje dizini eklemek için “Sunucu Çalışma Dizinini Seç” penceresinde “Yeni Klasör”e tıklayın. Bu pencere dosya ve klasörleri yeniden adlandırmayı ve silmeyi de destekler. Alternatif olarak hizmet çalışırken komut satırından bir dizin oluşturabilirsiniz:
 
 ```sh
-docker compose exec toonflow mkdir -p /app/data/workspaces/newProject
+docker compose exec myDream mkdir -p /app/data/workspaces/newProject
 ```
 
 Yedek almak için önce hizmeti durdurun, verileri kopyalayın ve ardından hizmeti yeniden başlatın:
 
 ```sh
 docker compose stop
-docker compose cp toonflow:/app/data ./toonflowBackup
+docker compose cp mydream:/app/data ./myDreamBackup
 docker compose start
 ```
 
@@ -461,8 +461,8 @@ bun --version
 Kaynak kodu klonlayın ve hizmeti başlatın:
 
 ```sh
-git clone https://github.com/HBAI-Ltd/Toonflow-app.git
-cd Toonflow-app
+git clone https://github.com/caixukunmax/myDream.git
+cd mydream-app
 bun install --frozen-lockfile
 
 # Build bundled nodes, tools, Web, and Server
@@ -488,7 +488,7 @@ bun run start:server
 
 ### 4.5 Buluta Dağıtım
 
-İş ortağımız [AI Galaxy (智星云)](https://www.ai-galaxy.com/), kullanıma hazır bir ortam içeren, resmî olarak yetkilendirilmiş ticari Toonflow imajı sunar. Yönergeler için [görselli imaj dağıtım kılavuzuna](https://mp.weixin.qq.com/s/lq9X1ovQ1_TKeXMOLgicKg?scene=1) bakın.
+İş ortağımız [AI Galaxy (智星云)](https://www.ai-galaxy.com/), kullanıma hazır bir ortam içeren, resmî olarak yetkilendirilmiş ticari myDream imajı sunar. Yönergeler için [görselli imaj dağıtım kılavuzuna](https://mp.weixin.qq.com/s/lq9X1ovQ1_TKeXMOLgicKg?scene=1) bakın.
 
 ---
 
@@ -498,14 +498,14 @@ bun run start:server
 
 ### Hongguo'daki Hit Diziler
 
-🔥 Toonflow tabanlı kısa diziler Hongguo'da milyonlarca, on milyonlarca ve 100 milyonu aşan izlenmeye ulaştı.
+🔥 myDream tabanlı kısa diziler Hongguo'da milyonlarca, on milyonlarca ve 100 milyonu aşan izlenmeye ulaştı.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/71164bdf-6abe-42d1-b38f-efd270056033" alt="Toonflow tabanlı kısa dizi 《悍妻进门，扶起一屋软骨头》: Hongguo'da 3,5 milyar, tüm platformlarda 5 milyar izlenme" width="100%" />
+  <img src="https://github.com/user-attachments/assets/71164bdf-6abe-42d1-b38f-efd270056033" alt="myDream tabanlı kısa dizi 《悍妻进门，扶起一屋软骨头》: Hongguo'da 3,5 milyar, tüm platformlarda 5 milyar izlenme" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/2f94bc21-c261-4933-903f-7c7150defb6f" alt="Hongguo'da milyonlardan 100 milyonun üzerine izlenme alan Toonflow tabanlı kısa dizilerin afişleri" width="100%" />
+  <img src="https://github.com/user-attachments/assets/2f94bc21-c261-4933-903f-7c7150defb6f" alt="Hongguo'da milyonlardan 100 milyonun üzerine izlenme alan myDream tabanlı kısa dizilerin afişleri" width="100%" />
 </p>
 
 ### Reklam filmleri
@@ -533,7 +533,7 @@ Demo videosu 480p'ye sıkıştırılmış sürümdür.
 
 Gruba davet asistanıyla iletişime geçmek için QR kodunu tarayın:
 
-<img src="../images/qr.png" alt="Toonflow topluluğu QR kodu" height="400"/>
+<img src="../images/qr.png" alt="myDream topluluğu QR kodu" height="400"/>
 
 Simgeye tıklayarak Discord’a da katılabilirsiniz:
 
@@ -545,15 +545,15 @@ Veya davet bağlantısını kullanın: [https://discord.gg/HEjKmpNpAZ](https://d
 
 ## 7. 💌 Bize Ulaşın
 
-📧 E-posta: [ltlctools@outlook.com](mailto:ltlctools@outlook.com?subject=Toonflow咨询)
+📧 E-posta: [ltlctools@outlook.com](mailto:ltlctools@outlook.com?subject=myDream咨询)
 
 ---
 
 ## 8. 📜 Açık Kaynak Lisansı
 
-Toonflow, [MIT License](../../LICENSE) kapsamında lisanslanmıştır. Üçüncü taraf bağımlılıklar ve varlıklar kendi lisanslarına ve telif hakkı bildirimlerine tabi olmaya devam eder.
+myDream, [MIT License](../../LICENSE) kapsamında lisanslanmıştır. Üçüncü taraf bağımlılıklar ve varlıklar kendi lisanslarına ve telif hakkı bildirimlerine tabi olmaya devam eder.
 
-[![Toonflow Yıldız Geçmişi](https://api.star-history.com/svg?repos=HBAI-Ltd/Toonflow-app&type=Date)](https://www.star-history.com/#HBAI-Ltd/Toonflow-app&Date)
+[![myDream Yıldız Geçmişi](https://api.star-history.com/svg?repos=caixukunmax/myDream&type=Date)](https://www.star-history.com/#caixukunmax/myDream&Date)
 
 > **Geriye yürümezlik maddesi**: v1.0.8 öncesi sürümleri AGPL-3.0 kapsamında kullanan kullanıcılar AGPL-3.0’a tabi olmaya devam eder. v1.0.8 ile v1.1.8 arasındaki sürümler Apache-2.0’a ve ek sözleşmesine tabi olmaya devam eder. Bu lisans değişikliği söz konusu kullanıcılar için geçerli değildir.
 
@@ -576,4 +576,4 @@ Telif Hakkı © 2026 北京爱阿科技有限公司
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=90&section=footer" alt="Toonflow alt bilgisi" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=90&section=footer" alt="myDream alt bilgisi" width="100%" />

@@ -2,15 +2,18 @@ import logger from "morgan";
 import express from "express";
 import cors from "cors";
 import { dirname, resolve } from "node:path";
-import { lstat, readdir, unlink } from "@toonflow/file";
+import { lstat, readdir, unlink } from "@mydream/file";
 import type { Request, Response, NextFunction } from "express";
 import buildRoute from "@/core";
 import { errorFromCause } from "@/lib/responseFormat";
 import desktopRequest from "@/lib/desktop";
 import { getRuntimePlatform } from "@/lib/platform";
+import { createResourceLibrary } from "@/utils/assets/resourceLibrary";
+import { sendFile } from "@/utils/fileHttp";
+import type { ResourceDownload } from "@/types/resources";
 import initializePlugins from "@/utils/plugins/initialize";
 import { languageRequest, setLocaleFallback, translateError, translateMessage } from "@/lib/i18n";
-import { detectLocale, normalizeLocale } from "@toonflow/i18n";
+import { detectLocale, normalizeLocale } from "@mydream/i18n";
 import type { ResolveModelRunner } from "@/types/localModels";
 import { configureModelRunners } from "@/utils/localModel/runners";
 import { appProduct } from "@/lib/product";
@@ -25,6 +28,7 @@ export async function createApp({
   skillsRoot,
   agentsRoot,
   librariesRoot,
+  resourceDownload,
   providersRoot,
   pluginRevision,
   libtvAccount,
@@ -39,18 +43,21 @@ export async function createApp({
   skillsRoot?: string;
   agentsRoot?: string;
   librariesRoot?: string;
+  resourceDownload?: ResourceDownload;
   providersRoot?: string;
   pluginRevision?: string;
   libtvAccount?: import("@/utils/libtv/balance").AccountWindow;
   resolveModelRunner?: ResolveModelRunner;
 }) {
   // conf 由下方的路由动态加载，必须先确定整个进程共用的数据目录。
-  if (dataDirectory) process.env.TOONFLOW_DATA_DIR = resolve(dataDirectory);
+  if (dataDirectory) process.env.MYDREAM_DATA_DIR = resolve(dataDirectory);
   if (libtvAccount && appProduct.localOnly) (await import("@/utils/libtv/balance")).useAccountWindow(libtvAccount);
   const { default: conf } = await import("@/utils/conf");
+  const resources = appProduct.localOnly && librariesRoot
+    ? await createResourceLibrary(librariesRoot, dirname(conf.path), resourceDownload) : undefined;
   if (appProduct.localOnly && librariesRoot) {
     const { default: initializeLibrary } = await import("@/utils/assets/initializeLibrary");
-    await initializeLibrary(resolve(librariesRoot, "voiceLibrary"), resolve(dirname(conf.path), "assets"));
+    await initializeLibrary(resolve(librariesRoot, "voiceLibrary"), resolve(dirname(conf.path), "assets"), !!resources);
   }
   const { startResourcePolicy } = await import("@/utils/localEngines/control");
   startResourcePolicy();
@@ -124,7 +131,7 @@ export async function createApp({
   router.default(app);
   if (appProduct.agentEnabled) {
     const [{ createMcpRouter }, { getMcpTools, runInMcpRequest }, { authorizeMcp }, { skillResources }] = await Promise.all([
-      import("@toonflow/mcp"),
+      import("@mydream/mcp"),
       import("@/utils/mcp/tools"),
       import("@/utils/mcp/control"),
       import("@/utils/mcp/resources"),
@@ -136,6 +143,22 @@ export async function createApp({
     }));
     const { createA2aRouter } = await import("@/agent/a2a");
     app.use("/a2a", createA2aRouter());
+  }
+  if (resources) {
+    app.locals.resources = resources;
+    app.use(async (req, res, next) => {
+      if (!["GET", "HEAD"].includes(req.method) || !/^\/(directorStyles\/images|promptLibrary\/media|handbooks)\//.test(req.path)) return next();
+      try {
+        const path = await resources.resolveFile(req.path.slice(1));
+        if (!path) return next();
+        res.set("X-Content-Type-Options", "nosniff");
+        if (path.endsWith(".html")) res.set("Content-Security-Policy", "sandbox allow-scripts allow-downloads allow-modals; default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'");
+        await sendFile(res, path, { dotfiles: "allow" }, err => { if (err) next(err); });
+      } catch (cause) {
+        if (!req.path.endsWith(".html")) return next(cause);
+        res.status(503).type("text").send("用光手册暂不可用。请检查网络后重新打开，或在「设置 → 资源管理」中导入离线包。");
+      }
+    });
   }
   app.use(express.static(webRoot));
 

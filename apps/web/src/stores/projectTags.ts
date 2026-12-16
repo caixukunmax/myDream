@@ -1,11 +1,11 @@
 import { defineStore } from "pinia";
 import { reactive } from "vue";
 import axios from "axios";
-import { projectTagsSchema, type ProjectTag } from "@toonflow/tool-canvas/runtime";
+import { projectTagsSchema, type ProjectTag } from "@mydream/tool-canvas/runtime";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 
 type TagState = { tags: ProjectTag[]; ready: boolean; error: string };
-const catalogPath = ".toonflowTags.json";
+const catalogPath = ".myDreamTags.json";
 const initialTags: ProjectTag[] = [
   { id: "needsWork", name: "待完善", color: "#eab968" },
   { id: "needsReview", name: "待审核", color: "#f69c42" },
@@ -30,7 +30,13 @@ export const useProjectTagsStore = defineStore("projectTags", () => {
       return { tags: projectTagsSchema.parse(JSON.parse(snapshot.text)).tags, snapshot };
     } catch (error) {
       if (!axios.isAxiosError(error) || error.response?.status !== 404) throw error;
-      return { tags: initialTags.map(tag => ({ ...tag })), snapshot: undefined };
+      try {
+        const old = await files.readTextSnapshot(".toonflowTags.json", { maxBytes: 65536 });
+        return { tags: projectTagsSchema.parse(JSON.parse(old.text)).tags, snapshot: undefined };
+      } catch (cause) {
+        if (!axios.isAxiosError(cause) || cause.response?.status !== 404) throw cause;
+        return { tags: initialTags.map(tag => ({ ...tag })), snapshot: undefined };
+      }
     }
   }
   function load(directory: string, refresh = false): Promise<void> {

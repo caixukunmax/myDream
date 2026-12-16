@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { openDatabase } from "@toonflow/multi-tenant-db";
-import type { AdminDatabase, BillingRecord, WalletRecord } from "@toonflow/multi-tenant-db";
-import { calculateModelPrice } from "@toonflow/multi-tenant-models";
-import { modelPriceSchema, modelRouteSchema } from "@toonflow/multi-tenant-models/config";
-import type { ModelRoute } from "@toonflow/multi-tenant-models/config";
+import { openDatabase } from "@mydream/multi-tenant-db";
+import type { AdminDatabase, BillingRecord, WalletRecord } from "@mydream/multi-tenant-db";
+import { calculateModelPrice } from "@mydream/multi-tenant-models";
+import { modelPriceSchema, modelRouteSchema } from "@mydream/multi-tenant-models/config";
+import type { ModelRoute } from "@mydream/multi-tenant-models/config";
 import { billingCreditSchema, billingCurrencySchema, billingUsageSchema } from "./config";
 import type { BillingChargeReceipt, BillingCredit, BillingReleaseMetadata, BillingSettlement, BillingSnapshot, BillingUsage } from "./config";
 

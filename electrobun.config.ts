@@ -32,7 +32,7 @@ export default {
       "build/desktop/photon": "bun/node_modules/@silvia-odwyer/photon-node",
       "build/xyqCli": "bun/xyq",
       // 本机显式准备的官方 CLI 与公开模型快照。始终排除用户配置和授权目录。
-      ...(process.platform === "win32" && process.arch === "x64" && process.env.MYDREAM_BUNDLE_LIBTV === "1" ? {
+      ...(process.platform === "win32" && process.arch === "x64" && (process.env.MYDREAM_BUNDLE_LIBTV === "1" || appProduct.localOnly && process.env.MYDREAM_BUNDLE_LIBTV !== "0") ? {
         "build/server/libtv/libtv.exe": "bun/libtv/libtv.exe",
         "build/server/libtv/catalog.json": "bun/libtv/catalog.json",
       } : {}),
@@ -49,9 +49,9 @@ export default {
       ...(process.platform === "linux" ? {
         "build/desktop/linux/linuxLauncher.js": "linuxLauncher.js",
       } : {}),
-      "build/web": "views/mainview",
+      [appProduct.localOnly ? "build/desktop/lean/web" : "build/web"]: "views/mainview",
       "packages/providers/wxksai.ts": "providers/wxksai.ts",
-      "resources/voiceLibrary": "libraries/voiceLibrary",
+      ...(appProduct.localOnly ? { "build/desktop/lean/libraries": "libraries" } : { "resources/voiceLibrary": "libraries/voiceLibrary" }),
       "build/mcp": "mcp",
       "build/tools": "tools",
       // ACT: 团队暂不打包，恢复时取消注释。

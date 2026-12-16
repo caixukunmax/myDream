@@ -1,6 +1,6 @@
 import { $ } from "bun";
-import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync, writeAtomic } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync, writeAtomic } from "@mydream/file";
+import { file } from "@mydream/file/bun";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -79,7 +79,7 @@ if (!initial) {
     previousHash = previous.hash;
     if (platform === "linux" && previous.deb !== undefined) {
       const deb = previous.deb;
-      if (deb?.file !== `toonflow-${previous.version}-linux-${process.arch}.deb`
+      if (deb?.file !== `mydream-${previous.version}-linux-${process.arch}.deb`
         || !Number.isSafeInteger(deb.size) || deb.size <= 0 || typeof deb.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(deb.sha256)) {
         throw new Error("上一构建的 Debian 安装包信息无效。");
       }
@@ -109,11 +109,11 @@ if (typeof manifest.hash !== "string" || !manifest.hash || checksum?.hash !== ma
 }
 const names: string[] = [manifest.artifact.file, checksumName];
 if (isMac) {
-  const packageName = `toonflow-${version}-macos-${process.arch}.pkg`;
+  const packageName = `mydream-${version}-macos-${process.arch}.pkg`;
   if (manifest.pkg?.file !== packageName) throw new Error("本次 macOS 构建缺少 PKG 安装包清单。");
   names.push(packageName);
 } else if (platform === "linux") {
-  const packageName = `toonflow-${version}-linux-${process.arch}.deb`;
+  const packageName = `mydream-${version}-linux-${process.arch}.deb`;
   if (manifest.deb?.file !== packageName) throw new Error("本次 Linux 构建缺少 Debian 安装包清单。");
   names.push(packageName);
   if (previousDeb) {
@@ -123,7 +123,17 @@ if (isMac) {
     await writeAtomic(join(artifactDir, manifestName), JSON.stringify(manifest));
   }
 }
-else names.push(`myDream-${version}${process.arch === "arm64" ? "-win-arm64" : ""}-Setup.exe`);
+else {
+  const variant = process.env.MYDREAM_OFFLINE === "1" ? "Offline" : "Setup";
+  names.push(`myDream-${version}${process.arch === "arm64" ? "-win-arm64" : ""}-${variant}.exe`);
+  const indexPath = join(projectDir, "build/desktop/lean/libraries/resources.json");
+  const resources = await file(indexPath).json();
+  if (!/^myDreamResources[a-f0-9]{20}\.pack$/.test(resources.name)) throw new Error("无效的离线资源包名称");
+  const pack = join(projectDir, "build/desktop/resourcePacks", resources.name);
+  if (file(pack).size !== resources.size) throw new Error("离线资源包不完整");
+  copyFileSync(pack, join(artifactDir, resources.name));
+  names.push(resources.name);
+}
 if (previousHash) names.push(`${prefix}-${previousHash}.patch`);
 for (const name of names) {
   if (!existsSync(join(artifactDir, name))) throw new Error(`构建产物缺失，未创建发布快照：${name}`);

@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
-import { builtInPromptPresets, readPromptPresets, promptPresetsKey } from "@toonflow/node-text/promptPresets";
-import type { PromptLibraryKind } from "@toonflow/node-shared/promptLibrary";
+import { builtInPromptPresets, readPromptPresets, promptPresetsKey } from "@mydream/node-text/promptPresets";
+import type { PromptLibraryKind } from "@mydream/node-shared/promptLibrary";
 import { settings, settingsStorage, saveSettings } from "./settings";
 
 export type LibraryPrompt = {

@@ -17,7 +17,7 @@
             <span>已加载</span>
           </span>
           <el-text v-if="provider" class="modelCount" size="small">{{ provider.models.length }} 个模型</el-text>
-          <el-link class="websiteLink" href="https://api.toonflow.net/" target="_blank" rel="noopener noreferrer" type="primary">
+          <el-link class="websiteLink" href="https://github.com/caixukunmax/myDream" target="_blank" rel="noopener noreferrer" type="primary">
             跳转至网页查看<icon-external-link :size="12" aria-hidden="true" />
           </el-link>
         </div>
@@ -31,10 +31,10 @@
   </el-card>
   <el-dialog
     v-model="catalogVisible"
-    class="toonflowCatalogDialog"
-    :class="{ catalogReady: !!toonflowAccountToken }"
+    class="myDreamCatalogDialog"
+    :class="{ catalogReady: !!myDreamAccountToken }"
     title="云端账号"
-    :width="toonflowAccountToken ? 'min(1040px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))'"
+    :width="myDreamAccountToken ? 'min(1040px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))'"
     alignCenter
     appendToBody
     destroyOnClose>
@@ -47,30 +47,30 @@
         </div>
       </div>
     </template>
-    <el-alert v-if="!toonflowAccountToken" title="请先在账号与余额中登录云端账号" type="info" :closable="false" showIcon />
+    <el-alert v-if="!myDreamAccountToken" title="请先在账号与余额中登录云端账号" type="info" :closable="false" showIcon />
     <modelCatalog
       v-else-if="catalogVisible"
       class="dialogCatalog"
       :class="{ textCatalog: scope === 'text' }"
       :visible="catalogVisible"
-      :token="toonflowAccountToken"
+      :token="myDreamAccountToken"
       :scope="scope" />
   </el-dialog>
-  <component :is="rechargeDialog" v-model="rechargeVisible" :token="toonflowAccountToken" />
+  <component :is="rechargeDialog" v-model="rechargeVisible" :token="myDreamAccountToken" />
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from "vue";
 import { IconCircleCheck, IconCreditCard, IconExternalLink, IconEye } from "@tabler/icons-vue";
-import logoUrl from "@toonflow/assets/logo.svg";
-import { toonflowAccountToken } from "@/stores/settings";
+import logoUrl from "@mydream/assets/logo.svg";
+import { myDreamAccountToken } from "@/stores/settings";
 
 const props = defineProps<{ scope: "text" | "media"; provider?: { models: unknown[]; loadError?: string } }>();
 const modelCatalog = defineAsyncComponent(() => import("./panels/account/modelCatalog.vue"));
 const rechargeDialog = defineAsyncComponent(() => import("./panels/account/rechargeDialog.vue"));
 const catalogVisible = ref(false);
 const rechargeVisible = ref(false);
-const providerLoaded = computed(() => !!toonflowAccountToken.value && !!props.provider && !props.provider.loadError);
+const providerLoaded = computed(() => !!myDreamAccountToken.value && !!props.provider && !props.provider.loadError);
 </script>
 
 <style lang="scss" scoped>
@@ -219,7 +219,7 @@ const providerLoaded = computed(() => !!toonflowAccountToken.value && !!props.pr
 </style>
 
 <style lang="scss">
-.toonflowCatalogDialog {
+.myDreamCatalogDialog {
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 48px);

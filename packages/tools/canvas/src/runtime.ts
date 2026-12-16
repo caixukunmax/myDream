@@ -1,5 +1,5 @@
 import { z } from "zod";
-export type { CanvasToolCall, CanvasInfo, CanvasContext } from "@toonflow/tools-scaffold/runtime";
+export type { CanvasToolCall, CanvasInfo, CanvasContext } from "@mydream/tools-scaffold/runtime";
 
 const additionalNodeToolNames = z.array(z.string().regex(/^[a-z][a-zA-Z0-9]{0,63}$/, "名称需以小写字母开头，只能包含字母和数字，最多 64 个字符")).max(100, "每类最多追加 100 个工具名称").default([]);
 export const nodeToolPermissionsSchema = z.strictObject({
@@ -31,7 +31,7 @@ export const projectTagsSchema = z.strictObject({ version: z.literal(1), tags: z
 const tagIds = z.array(z.string().min(1).max(128)).max(32).refine(ids => new Set(ids).size === ids.length, "标签 ID 不能重复");
 
 export const nodeReferenceSchema = z.strictObject({
-  type: z.literal("toonflow.nodeRef"), version: z.literal(1),
+  type: z.literal("myDream.nodeRef"), version: z.literal(1),
   directory: z.string().min(1).max(4096), canvasId: z.uuid(),
   canvasPath: z.string().min(1).max(4096), nodeId: z.string().min(1).max(256),
   name: z.string().max(255), kind: z.enum(["node", "group"]),
@@ -119,7 +119,7 @@ export const canvasOperations = [
   { name: "saveProjectTag", label: "创建或修改项目标签", description: "省略 id 新建标签，传 id 修改已有标签名称或颜色；同名复用，名称限 24 字，颜色为 #RRGGBB。修改在项目所有画布生效，不改变节点内容或生成媒体。", parameters: canvasSchemas.saveProjectTag },
   { name: "setNodeTags", label: "批量修改节点标签", description: "对 nodeIds 的所有类型节点（含组）添加 add、移除 remove 中的标签 ID，保留其他标签。先查询真实标签和节点，单节点最多 32 个标签；本操作支持撤销，不触发生成、不改变组类型或任务状态。", parameters: canvasSchemas.setNodeTags },
   { name: "addGroup", label: "新建节点组", description: "在目标画布的 position 创建空节点组，label 为组名，groupType 可选 character 角色、map 地图或 prop 道具。返回组 ID；后续 addNode 的 groupId 可将新节点直接放入此组，自动排列用 setGroupLayout。先查已有组避免同一资产重复创建，不移动原剧本、不触发生成。", parameters: canvasSchemas.addGroup },
-  { name: "resolveNodeReference", label: "解析节点引用", description: "解析用户粘贴的 toonflow.nodeRef JSON 引用，按稳定画布 ID 和节点 ID 精确找到当前项目内的对象，返回当前 canvasId（路径）、nodeIds、节点摘要及组的最新直接成员。引用内 canvasId 是稳定 UUID，不能直接当作其他工具的 canvasId 路径使用；先解析再读取最新状态和操作。名称和路径只是提示，改名不影响定位；跨项目、已删除、重复 ID 或类型不符时拒绝，不按同名对象猜测。复制引用不授权生成或删除。", parameters: canvasSchemas.resolveNodeReference },
+  { name: "resolveNodeReference", label: "解析节点引用", description: "解析用户粘贴的 myDream.nodeRef JSON 引用，按稳定画布 ID 和节点 ID 精确找到当前项目内的对象，返回当前 canvasId（路径）、nodeIds、节点摘要及组的最新直接成员。引用内 canvasId 是稳定 UUID，不能直接当作其他工具的 canvasId 路径使用；先解析再读取最新状态和操作。名称和路径只是提示，改名不影响定位；跨项目、已删除、重复 ID 或类型不符时拒绝，不按同名对象猜测。复制引用不授权生成或删除。", parameters: canvasSchemas.resolveNodeReference },
   { name: "setGroupType", label: "设置组类型", description: "设置节点组的分类：character 角色、map 地图、prop 道具；传 null 清除类型。类型独立于组名和背景色，不限制组内节点，也不触发生成。保存到组的 data.groupType。", parameters: canvasSchemas.setGroupType },
   { name: "setGroupLayout", label: "设置组自动排列", description: "开启或关闭按组框宽高自适应的紧凑排列；不设横纵方向或固定列数。节点保持自身尺寸，按排序优先在给定框内寻找靠近左上的空位，远近按组框宽高比例计算，可填补空隙；不保证全局最优装箱。width 为期望宽度 120 到 20000，height 为期望高度 80 到 20000；宽高保留，空间不足时只撑开必要边界，避免重叠和裁切。gap 是统一边缘间距，0 到 1000，默认 16，0 表示贴合。enabled:false 为自由摆放，关闭保留当前位置；配合 once:true 只整理一次，仍保持自由。只调整布局，不修改连线或生成媒体。", parameters: canvasSchemas.setGroupLayout },
   { name: "reorderGroupNodes", label: "组内插队排序", description: "把自动排列组中的直接成员按 nodeIds 顺序插入 index（从 0 开始，按移除这些成员之后的 order 计数）。这是紧凑排布的放置优先顺序，不是固定行列或绝对位置；后续节点可填补上方空隙。只调整排序与位置，不修改连线或生成媒体。", parameters: canvasSchemas.reorderGroupNodes },

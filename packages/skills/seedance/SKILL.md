@@ -4,7 +4,7 @@ description: 为 Seedance 2.0、2.0 Fast、2.5、2.5 Flash、2.5 Draft 编写、
 metadata:
  version: "1.0.3"
  displayName: Seedance 提示词编写与检查
- author: Toonflow
+ author: myDream
 ---
 
 # Seedance 提示词编写与检查
@@ -25,7 +25,7 @@ metadata:
 
 2.0 Fast 不等于 2.5 Flash。Mini、Lite、其他版本及未核实的别名不自动套用上述型号；不得把 Fast/Flash 都归成一个“快速版”。专用文件共用本技能内的资料，不依赖旧项目或其他已安装技能。
 
-在 Toonflow 中使用时先读 [宿主适配](references/toonflow.md)：
+在 myDream 中使用时先读 [宿主适配](references/myDream.md)：
 
 1. 用户给了节点引用，先定位真实节点，再查询 `getConfig`。以当前 `providerId/modelId` 查对应模型，不凭节点名或自动默认值替用户选模型。
 2. `getConfig.promptRules` 若明确给出本技能及专用 `path`，读取该文件；它来自当前模型的能力数据，不是提示词正文。仍需核对实际模式、参考与可选规格。

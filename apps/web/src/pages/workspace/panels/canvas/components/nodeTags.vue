@@ -41,7 +41,7 @@ import { computed, inject, ref } from "vue";
 import { useVueFlow } from "@vue-flow/core";
 import { ElButton, ElCheckbox, ElInput, ElMessage, ElPopover } from "element-plus";
 import { IconTag, IconPencil } from "@tabler/icons-vue";
-import type { ProjectTag } from "@toonflow/tool-canvas/runtime";
+import type { ProjectTag } from "@mydream/tool-canvas/runtime";
 import type { CanvasTags } from "../useCanvasTags";
 
 const props = defineProps<{ nodeIds: string[]; disabled?: boolean; alwaysVisible?: boolean }>();

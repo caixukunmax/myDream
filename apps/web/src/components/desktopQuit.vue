@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ElButton, ElDialog, type ButtonInstance } from "element-plus";
 
@@ -83,12 +83,12 @@ function confirmQuit(event: Event) {
 }
 
 onMounted(() => {
-  window.addEventListener("toonflow:confirm-quit", confirmQuit);
+  window.addEventListener("myDream:confirm-quit", confirmQuit);
   hostWindow.__electrobunSendToHost?.({ type: "quitReady", ready: true });
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("toonflow:confirm-quit", confirmQuit);
+  window.removeEventListener("myDream:confirm-quit", confirmQuit);
   cancel();
   hostWindow.__electrobunSendToHost?.({ type: "quitReady", ready: false });
 });

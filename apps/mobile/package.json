@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/mobile",
+  "name": "@mydream/mobile",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,9 +9,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@toonflow/file": "workspace:*",
-    "@toonflow/server": "workspace:*",
-    "@toonflow/web": "workspace:*",
+    "@mydream/file": "workspace:*",
+    "@mydream/server": "workspace:*",
+    "@mydream/web": "workspace:*",
     "express": "^5.2.1"
   },
   "devDependencies": {

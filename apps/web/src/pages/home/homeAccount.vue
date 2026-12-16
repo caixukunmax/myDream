@@ -33,22 +33,22 @@
 </template>
 
 <script setup lang="ts">
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconBrandGithub, IconDeviceDesktop, IconDownload, IconLogin, IconLogout, IconQrcode, IconSettings } from "@tabler/icons-vue";
-import { locale, translate } from "@toonflow/i18n/vue";
-import type { Login, PreviewData } from "@toonflow/server/channel";
+import { locale, translate } from "@mydream/i18n/vue";
+import type { Login, PreviewData } from "@mydream/server/channel";
 import http from "@/lib/http";
-import { multiTenantEnabled, saveSettings, settings, toonflowAccountToken } from "@/stores/settings";
+import { multiTenantEnabled, saveSettings, settings, myDreamAccountToken } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import { desktopUpdateAction, desktopUpdateSnapshot, hasDesktopUpdate } from "@/stores/desktopUpdate";
 import { deviceHubEnabled, mobileConnection, mobileConnectionLabel } from "@/lib/mobile";
 
 defineProps<{ collapsed: boolean }>();
 const emit = defineEmits<{ openSettings: []; openAccount: []; openUpdate: []; openDeviceLink: [] }>();
-const loggedIn = computed(() => publicWeb.value ? !!currentUser.value : !!toonflowAccountToken.value);
-const accountName = computed(() => (publicWeb.value ? currentUser.value?.userName : (settings.value.toonflowAccount as Partial<Login> | null)?.info?.userName) || translate("未登录"));
+const loggedIn = computed(() => publicWeb.value ? !!currentUser.value : !!myDreamAccountToken.value);
+const accountName = computed(() => (publicWeb.value ? currentUser.value?.userName : (settings.value.myDreamAccount as Partial<Login> | null)?.info?.userName) || translate("未登录"));
 const showBalance = computed(() => loggedIn.value && (publicWeb.value ? currentUser.value?.role === "user" : !multiTenantEnabled.value));
 const updateDownloading = computed(() => desktopUpdateAction.value === "download"
   || (!!desktopUpdateSnapshot.value?.updating && !desktopUpdateSnapshot.value.updateReady));
@@ -73,9 +73,9 @@ async function refreshBalance() {
       const result = await http<{ wallets: { currency: "CNY" | "USD"; balance: string }[] }>({ method: "GET", url: "/api/multiTenant/user/balance", signal: request.signal });
       if (!request.signal.aborted) balanceText.value = result.wallets.map(wallet => `${wallet.balance} ${wallet.currency}`).join(" / ");
     } else {
-      const token = toonflowAccountToken.value;
+      const token = myDreamAccountToken.value;
       const result = await http<PreviewData>({ method: "GET", url: "/api/channel/account/getPreviewData", signal: request.signal, headers: { Authorization: `Bearer ${token}` } });
-      if (!request.signal.aborted && toonflowAccountToken.value === token) balanceText.value = moneyFormat.value.format(result.totalPoints);
+      if (!request.signal.aborted && myDreamAccountToken.value === token) balanceText.value = moneyFormat.value.format(result.totalPoints);
     }
   } catch (error) {
     if (!request.signal.aborted) balanceError.value = error instanceof Error ? error.message : translate("加载余额失败，请刷新重试");
@@ -86,7 +86,7 @@ async function handleCommand(command: string) {
   if (command === "settings") emit("openSettings");
   if (command === "account") emit("openAccount");
   if (command === "deviceLink") emit("openDeviceLink");
-  if (command === "github") window.open("https://github.com/HBAI-Ltd/Toonflow-app", "_blank", "noopener,noreferrer");
+  if (command === "github") window.open("https://github.com/caixukunmax/myDream", "_blank", "noopener,noreferrer");
   if (command !== "logout" || loggingOut.value) return;
   loggingOut.value = true;
   try {
@@ -94,8 +94,8 @@ async function handleCommand(command: string) {
       await http({ method: "POST", url: "/api/multiTenant/user/logout" });
       window.location.reload();
     } else {
-      const token = toonflowAccountToken.value;
-      const saved = await saveSettings(() => toonflowAccountToken.value === token ? { toonflowAccount: null } : undefined);
+      const token = myDreamAccountToken.value;
+      const saved = await saveSettings(() => myDreamAccountToken.value === token ? { myDreamAccount: null } : undefined);
       if (saved) ElMessage.success("已退出登录");
     }
   } catch (error) {
@@ -105,7 +105,7 @@ async function handleCommand(command: string) {
   }
 }
 
-watch([publicWeb, currentUser, toonflowAccountToken, multiTenantEnabled, locale], () => {
+watch([publicWeb, currentUser, myDreamAccountToken, multiTenantEnabled, locale], () => {
   controller?.abort();
   balanceText.value = "";
   balanceError.value = "";

@@ -139,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import { nextTick, ref, watchEffect } from "vue";
 import {
   IconSun,

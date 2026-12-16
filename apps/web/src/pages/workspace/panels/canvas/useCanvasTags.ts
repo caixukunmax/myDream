@@ -1,7 +1,7 @@
 import { computed, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { useVueFlow } from "@vue-flow/core";
-import { canvasSchemas } from "@toonflow/tool-canvas/runtime";
+import { canvasSchemas } from "@mydream/tool-canvas/runtime";
 import { useProjectTagsStore } from "@/stores/projectTags";
 
 export function useCanvasTags(options: {

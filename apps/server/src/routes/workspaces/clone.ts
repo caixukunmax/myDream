@@ -1,5 +1,6 @@
+import { hasCanvasMarker } from "@/lib/projectData";
 import { Router } from "express";
-import { lstat, mkdir, mkdtemp, realpath, rm } from "@toonflow/file";
+import { lstat, mkdir, mkdtemp, realpath, rm } from "@mydream/file";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import u from "@/utils";
@@ -39,7 +40,7 @@ export default Router().post("/", validateFields(inputSchema.shape), async (req,
       if (path.split("/").some(part => part.toLowerCase() === "assets") || !/\.json$/i.test(path) || content.byteLength > 20 * 1024 * 1024) return false;
       try {
         const canvas = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(content));
-        if (canvas?.toonflowCanvas !== true || !Array.isArray(canvas.nodes) || !Array.isArray(canvas.edges) || !canvas.viewport
+        if (!hasCanvasMarker(canvas) || !Array.isArray(canvas.nodes) || !Array.isArray(canvas.edges) || !canvas.viewport
           || ![canvas.viewport.x, canvas.viewport.y, canvas.viewport.zoom].every(Number.isFinite) || canvas.viewport.zoom <= 0) return false;
         const nodeIds = new Set<string>();
         for (const node of canvas.nodes) {

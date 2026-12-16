@@ -25,4 +25,4 @@
 
 自定义提示词及收藏通过现有设置保存队列写入 `settings.stores.promptLibrary`，跨项目共用。文本模板读写原 `settings.stores.textNodePromptPresets`，不另建重复记录。自有目录为 `apps/web/public/promptLibrary/catalog.json`，配套媒体位于同级 `media/`；原框架公共目录为 `frameworkCatalog.json`，完整来源索引为 `frameworkSources.json`，权利说明为 `sourceNotice.md` 与 `registryLicense.txt`，前端构建会随站点打包。两份目录独立读取，一份失败时保留另一份可用内容并提供重试。
 
-工作区注入 `promptLibrary` 控制器；跨节点接口位于 `@toonflow/node-shared/promptLibrary`。宿主负责侧栏与全局存储，节点只提供固定目标、当前正文和明确的写入回调。节点生命周期结束后回调不可再用。
+工作区注入 `promptLibrary` 控制器；跨节点接口位于 `@mydream/node-shared/promptLibrary`。宿主负责侧栏与全局存储，节点只提供固定目标、当前正文和明确的写入回调。节点生命周期结束后回调不可再用。

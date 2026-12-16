@@ -21,8 +21,8 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { IconRefresh, IconSearch } from "@tabler/icons-vue";
-import type { MediaTaskPage, MediaTaskSummary } from "@toonflow/server/mediaTasks";
-import type { LocalEnginesStatus } from "@toonflow/server/localEngines";
+import type { MediaTaskPage, MediaTaskSummary } from "@mydream/server/mediaTasks";
+import type { LocalEnginesStatus } from "@mydream/server/localEngines";
 import http from "@/lib/http";
 const props = defineProps<{ active: boolean; directory: string }>();
 const emit = defineEmits<{ locate: [canvasPath: string, nodeId: string] }>();
@@ -37,7 +37,7 @@ async function refresh() {
   const request = controller = new AbortController();
   loading.value = true; error.value = "";
   const results = await Promise.allSettled([
-    http<MediaTaskPage>({ method: "GET", url: "/api/ai/media/tasks/list", params: { directory: props.directory, offset: (page.value - 1) * 30, limit: 30 }, headers: { "x-toonflow-workspace": "1" }, signal: request.signal }),
+    http<MediaTaskPage>({ method: "GET", url: "/api/ai/media/tasks/list", params: { directory: props.directory, offset: (page.value - 1) * 30, limit: 30 }, headers: { "x-mydream-workspace": "1" }, signal: request.signal }),
     http<LocalEnginesStatus>({ method: "GET", url: "/api/localEngines/status", signal: request.signal }),
   ]);
   if (request.signal.aborted || controller !== request) return;

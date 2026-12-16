@@ -1,6 +1,6 @@
 # 本地桌面改造：第一阶段
 
-日期：2026-12-11。实施目录：`frameworkRepo`，原运行工程 `Toonflow-source-review` 保持原状。
+日期：2026-12-11。实施目录：`frameworkRepo`，原运行工程 `mydream-source-review` 保持原状。
 
 ## 产品边界
 
@@ -37,7 +37,7 @@ bun run build:desktop
 
 环境准备独立执行，不隐式绑定安装或构建。本次 SDK 为 Electrobun 2.0.7 / Hutch 0.30.0 / 托管 Bun 1.4.5。
 
-本机验证复用了原工程已编译的小云雀 CLI，核对 `source.json` 中版本、固定 revision 与补丁标识，并逐文件核对复制前后哈希；没有复制 Key、会话或项目数据。可执行文件 SHA-256：`ed2f363bf6f52b4fd2d039b604e024c6334a0babf755fb7bcb5d1cb831665123`，`--version` 为 `1.0.57-toonflow.1`。
+本机验证复用了原工程已编译的小云雀 CLI，核对 `source.json` 中版本、固定 revision 与补丁标识，并逐文件核对复制前后哈希；没有复制 Key、会话或项目数据。可执行文件 SHA-256：`ed2f363bf6f52b4fd2d039b604e024c6334a0babf755fb7bcb5d1cb831665123`，`--version` 为 `1.0.57-myDream.1`。
 
 ## 验证记录
 

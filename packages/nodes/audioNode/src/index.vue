@@ -64,16 +64,16 @@
 import { computed, ref, watch } from "vue";
 import { IconMusic, IconUpload, IconFolder, IconTransfer, IconScissors, IconGauge, IconTextRecognition, IconPlayerStop } from "@tabler/icons-vue";
 import { ElButton, ElMessage } from "element-plus";
-import { nodeSkeleton, nodeTools, useNode, z, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
-import { useAudioTranscription } from "@toonflow/node-shared/useAudioTranscription";
-import { useAudioPadding } from "@toonflow/node-shared/useAudioPadding";
-import audioPaddingSettings from "@toonflow/node-shared/audioPaddingSettings";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import { isPcmMimeType, type PcmOptions } from "@toonflow/node-shared/pcmPreview";
-import { useMediaToolResult } from "@toonflow/node-shared/mediaTools";
+import { nodeSkeleton, nodeTools, useNode, z, type NodeHandle } from "@mydream/nodes-scaffold/runtime";
+import { useAudioTranscription } from "@mydream/node-shared/useAudioTranscription";
+import { useAudioPadding } from "@mydream/node-shared/useAudioPadding";
+import audioPaddingSettings from "@mydream/node-shared/audioPaddingSettings";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
+import { isPcmMimeType, type PcmOptions } from "@mydream/node-shared/pcmPreview";
+import { useMediaToolResult } from "@mydream/node-shared/mediaTools";
 import audioPlayer from "./components/audioPlayer.vue";
 import audioActions from "./components/audioActions.vue";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
+import mediaToolMenu from "@mydream/node-shared/mediaToolMenu";
 
 defineOptions({
   inheritAttrs: false,

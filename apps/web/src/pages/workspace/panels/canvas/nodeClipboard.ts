@@ -1,17 +1,17 @@
 import type { Edge, GraphEdge, GraphNode, Node } from "@vue-flow/core";
-import { isNodeOutput } from "@toonflow/nodes-scaffold/values";
+import { isNodeOutput } from "@mydream/nodes-scaffold/values";
 import { writeClipboardText } from "@/lib/clipboard";
 import { useProjectTagsStore } from "@/stores/projectTags";
-import { projectTagsSchema, type ProjectTag } from "@toonflow/tool-canvas/runtime";
+import { projectTagsSchema, type ProjectTag } from "@mydream/tool-canvas/runtime";
 
-export const nodeClipboardCommand = /^toonflow:paste-node:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const nodeClipboardCommand = /^myDream:paste-node:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type ClipboardNode = { type: string; data: Record<string, unknown> };
 type ClipboardEntry = { command: string; directory: string; node?: ClipboardNode; nodes?: Node[]; edges?: Edge[]; tags?: ProjectTag[] };
 
 async function openClipboardDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("toonflow.nodeClipboard", 1);
+    const request = indexedDB.open("myDream.nodeClipboard", 1);
     request.onupgradeneeded = () => request.result.createObjectStore("nodes");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -41,7 +41,7 @@ export function copyNodeToClipboard(node: Pick<Node, "type" | "data">, directory
 export async function copyNodesToClipboard(nodes: Node[], edges: Edge[], directory: string) {
   if (!directory) throw new Error("请先打开项目");
   if (!nodes.length || nodes.some(node => !node.type)) throw new Error("节点类型无效");
-  const command = `toonflow:paste-node:${crypto.randomUUID()}`;
+  const command = `myDream:paste-node:${crypto.randomUUID()}`;
   const catalog = useProjectTagsStore();
   await catalog.load(directory, true);
   const usedTags = new Set(nodes.flatMap(node => Array.isArray(node.data?.tagIds) ? node.data.tagIds : []));

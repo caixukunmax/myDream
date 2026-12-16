@@ -1,23 +1,24 @@
-import { setLocaleFallback, t, translateMessage } from "@toonflow/server/i18n";
-import { setRuntimeHost } from "@toonflow/server/platform";
-import { appProduct } from "@toonflow/server/product";
-import { detectLocale, normalizeLocale } from "@toonflow/i18n";
+import { setLocaleFallback, t, translateMessage } from "@mydream/server/i18n";
+import { setRuntimeHost } from "@mydream/server/platform";
+import { appProduct } from "@mydream/server/product";
+import { detectLocale, normalizeLocale } from "@mydream/i18n";
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { existsSync, writeAtomicSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { existsSync, writeAtomicSync } from "@mydream/file";
+import { file } from "@mydream/file/bun";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { dlopen, ptr } from "bun:ffi";
-import type { DesktopRuntime, PluginInstallRequest } from "@toonflow/server/desktop";
-import { showNativeSplash } from "@toonflow/startup";
+import type { DesktopRuntime, PluginInstallRequest } from "@mydream/server/desktop";
+import { showNativeSplash } from "@mydream/startup";
 import Electrobun, { ApplicationMenu, BrowserWindow, PATHS, Screen, Tray, Utils, Updater } from "electrobun/main";
 import { parseInstallUrl } from "./protocol";
 import saveFile, { selectSaveFile } from "./saveFile";
 import createLinuxDebUpdater from "./update/linuxDebUpdater";
 import createMacPkgUpdater from "./update/macPkgUpdater";
+import { windowsUpdateNetwork } from "./update/windowsUpdateNetwork";
 import createWindowsUpdater, { confirmWindowsUpdateStartup } from "./update/windowsUpdater";
 import showWindowsNotification from "./windowsNotification";
 import { libtvAccount, closeLibTvAccount } from "./libtvAccount";
@@ -45,8 +46,8 @@ Electrobun.events.on("open-url", event => {
 });
 
 // ACT: 原生运行时准备窗口收到的安装链接，在主进程接管后交回同一安装队列。
-const pendingUrlData = process.env.TOONFLOW_PENDING_URLS;
-delete process.env.TOONFLOW_PENDING_URLS;
+const pendingUrlData = process.env.MYDREAM_PENDING_URLS;
+delete process.env.MYDREAM_PENDING_URLS;
 if (process.platform === "darwin" && pendingUrlData) {
   try {
     if (pendingUrlData.length > 65536) throw new Error("待处理安装链接过长");
@@ -108,7 +109,7 @@ async function start() {
   try {
     // Linux 安装目录由包管理器管理，数据使用 XDG 用户目录；Windows/macOS 保留原位置。
     const installDirectory = resolve(PATHS.RESOURCES_FOLDER, process.platform === "darwin" ? "../../.." : "../..");
-    const dataDirectory = process.env.TOONFLOW_DATA_DIR ?? (process.platform === "linux"
+    const dataDirectory = process.env.MYDREAM_DATA_DIR ?? (process.platform === "linux"
       ? resolve(Utils.paths.appData, "myDream/data") : resolve(installDirectory, "data"));
     const traySupported = appProduct.localOnly && process.platform === "win32";
     let activateWindow: (() => void) | undefined;
@@ -163,11 +164,16 @@ async function start() {
       return;
     }
     setRuntimeHost("desktop");
-    const { createApp } = await import("@toonflow/server/app");
-    const browserRuntime = appProduct.agentEnabled ? await import("@toonflow/server/browser") : undefined;
+    const { createApp } = await import("@mydream/server/app");
+    const browserRuntime = appProduct.agentEnabled ? await import("@mydream/server/browser") : undefined;
     const { hash, version, identifier, channel } = await file(resolve(PATHS.RESOURCES_FOLDER, "version.json")).json();
     if (typeof hash !== "string" || !hash) throw new Error(t`应用构建标识缺失，无法同步内置插件`);
+    let resourceNetwork: ReturnType<typeof windowsUpdateNetwork> | undefined;
     const app = await createApp({
+      resourceDownload: async (name, start, length, signal) => {
+        resourceNetwork ??= windowsUpdateNetwork(appProduct.releaseUrl);
+        return (await resourceNetwork).resource(name, version, start, length, signal);
+      },
       webRoot: resolve(PATHS.VIEWS_FOLDER, "mainview"),
       appVersion: typeof version === "string" ? version : "",
       dataDirectory,
@@ -182,10 +188,10 @@ async function start() {
       pluginRevision: hash,
       libtvAccount: appProduct.localOnly ? libtvAccount : undefined,
     });
-    const mediaRuntime = appProduct.localOnly ? await import("@toonflow/server/mediaRuntime") : undefined;
+    const mediaRuntime = appProduct.localOnly ? await import("@mydream/server/mediaRuntime") : undefined;
     const hostSecret = randomBytes(32).toString("hex");
     if (!appProduct.localOnly) {
-      const { registerHostClient } = await import("@toonflow/server/multiTenant");
+      const { registerHostClient } = await import("@mydream/server/multiTenant");
       registerHostClient(app, hostSecret);
     }
     const connection = desktopConnection = appProduct.localOnly
@@ -216,12 +222,12 @@ async function start() {
       preload: `
         (() => {
           window.myDreamWindowChrome = ${appProduct.localOnly && process.platform === "win32"};
-          window.toonflowHostReady = window !== window.top || location.protocol !== "http:" || location.hostname !== "127.0.0.1"
+          window.myDreamHostReady = window !== window.top || location.protocol !== "http:" || location.hostname !== "127.0.0.1"
             || new URLSearchParams(location.search).get("remote") === "1" || new URLSearchParams(location.search).get("host") !== "1"
             ? Promise.resolve()
             : fetch("/api/multiTenant/hostSession", {
               method: "POST",
-              headers: { "x-toonflow-host-token": ${JSON.stringify(hostSecret)}, "x-toonflow-workspace": "1" },
+              headers: { "x-mydream-host-token": ${JSON.stringify(hostSecret)}, "x-mydream-workspace": "1" },
             }).then(async response => {
               if (!response.ok) {
                 const body = await response.json().catch(() => ({}));
@@ -319,14 +325,14 @@ async function start() {
             restoreWindow();
             // ACT: 只限制页面接收请求的时间，不限制用户阅读弹窗；页面失去响应时仍可退出。
             quitAckTimer = setTimeout(() => request.resolve(undefined), 3000);
-            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, activity, traySupported })} }));`);
+            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("myDream:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, activity, traySupported })} }));`);
             const confirmed = await promise;
             if (confirmed === "tray") {
               if (traySupported) await minimizeToTray();
               return false;
             }
             if (confirmed !== undefined) return confirmed;
-            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, cancelled: true })} }));`);
+            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("myDream:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, cancelled: true })} }));`);
           } catch (error) {
             console.error("应用内退出弹窗显示失败：", error);
           } finally {
@@ -394,12 +400,12 @@ async function start() {
           preload: `
             (() => {
               if (window !== window.top || location.origin !== "http://127.0.0.1:10888") return;
-              const bootstrapKey = "toonflow.hostWebReady";
+              const bootstrapKey = "myDream.hostWebReady";
               let bootstrapped = window.name === bootstrapKey;
               try { bootstrapped ||= sessionStorage.getItem(bootstrapKey) === "1"; } catch {}
-              window.toonflowHostReady = bootstrapped ? Promise.resolve() : fetch("/api/multiTenant/user/host", {
+              window.myDreamHostReady = bootstrapped ? Promise.resolve() : fetch("/api/multiTenant/user/host", {
                 method: "POST",
-                headers: { "x-toonflow-host-token": ${JSON.stringify(hostSecret)}, "x-toonflow-workspace": "1" },
+                headers: { "x-mydream-host-token": ${JSON.stringify(hostSecret)}, "x-mydream-workspace": "1" },
               }).then(async response => {
                 if (!response.ok) {
                   const body = await response.json().catch(() => ({}));
@@ -486,7 +492,7 @@ async function start() {
     const usesSystemInstaller = process.platform === "darwin";
     const updater = usesSystemInstaller ? createMacPkgUpdater(PATHS.RESOURCES_FOLDER)
       : process.platform === "win32" ? createWindowsUpdater(PATHS.RESOURCES_FOLDER, lifecycle)
-      : process.platform === "linux" && process.env.TOONFLOW_INSTALL_METHOD === "deb"
+      : process.platform === "linux" && process.env.MYDREAM_INSTALL_METHOD === "deb"
         ? createLinuxDebUpdater(PATHS.RESOURCES_FOLDER, dataDirectory, lifecycle) : Updater;
     app.locals.desktop = {
       openUrl,
@@ -553,7 +559,7 @@ async function start() {
           mainWindow.unminimize();
           mainWindow.show();
           mainWindow.activate();
-          mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:install-plugin", { detail: ${JSON.stringify(request)} }));`);
+          mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("myDream:install-plugin", { detail: ${JSON.stringify(request)} }));`);
         };
         while (pendingInstalls.length) {
           deliverInstall(pendingInstalls[0]!);

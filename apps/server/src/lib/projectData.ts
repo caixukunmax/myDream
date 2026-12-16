@@ -27,7 +27,7 @@ type Shelf = {
   imports?: Record<string, { project: string; at: number }>;
 };
 export type Stores = Record<string, unknown> & {
-  "toonflow.projectList"?: {
+  "myDream.projectList"?: {
     project?: Entry | null; projectList: Entry[]; removedProjects?: Entry[]; projectDetails?: Record<string, ProjectData["details"]>;
     projectSessions?: Record<string, NonNullable<ProjectData["session"]>>;
   };
@@ -50,7 +50,7 @@ function assetPath(id: string, directory: string) {
 }
 
 export function projectData(stores: Stores, directory: string): ProjectData {
-  const projects = stores["toonflow.projectList"];
+  const projects = stores["myDream.projectList"];
   const shelf = stores.assetShelf;
   const name = projects?.projectList.find(p => p.directory === directory)?.name || directory.split(/[\\/]/).pop() || "未命名项目";
   function relative<T>(map: Record<string, T> = {}) {
@@ -61,7 +61,7 @@ export function projectData(stores: Stores, directory: string): ProjectData {
   }
   return projectDataSchema.parse({
     name, details: projects?.projectDetails?.[directory] ?? {}, session: projects?.projectSessions?.[directory],
-    document: stores["toonflow:documentLayout:" + directory],
+    document: stores["myDream:documentLayout:" + directory],
     assets: {
       folders: (shelf?.roots[directory] ?? []).map(root => localPath(directory, root)).filter(Boolean),
       ratings: relative(shelf?.ratings), labels: relative(shelf?.labels),
@@ -72,7 +72,7 @@ export function projectData(stores: Stores, directory: string): ProjectData {
 
 // 项目目录是唯一依据。只恢复相对路径，外部文件夹授权、个人素材及其他项目不随副本导入。
 export function restoreProjectData(stores: Stores, directory: string, data: ProjectData) {
-  const projects = stores["toonflow.projectList"];
+  const projects = stores["myDream.projectList"];
   if (projects) {
     const item = projects.projectList.find(p => p.directory === directory) ?? projects.removedProjects?.find(p => p.directory === directory);
     if (item) item.name = data.name;
@@ -81,7 +81,7 @@ export function restoreProjectData(stores: Stores, directory: string, data: Proj
     if (data.session) (projects.projectSessions ??= {})[directory] = data.session;
     else if (projects.projectSessions) delete projects.projectSessions[directory];
   }
-  const layoutKey = "toonflow:documentLayout:" + directory;
+  const layoutKey = "myDream:documentLayout:" + directory;
   if (data.document) stores[layoutKey] = data.document;
   else delete stores[layoutKey];
   const shelf: Shelf = stores.assetShelf ??= { roots: {}, ratings: {}, labels: {}, tags: [] };
@@ -109,12 +109,12 @@ export function restoreProjectData(stores: Stores, directory: string, data: Proj
 // 仅在项目提交成功后精简全局配置。保留最近项目索引、外部连接、全局库和未迁移项目的旧值。
 export function deviceStores(source: Stores, managed: ReadonlySet<string>) {
   const stores: Stores = JSON.parse(JSON.stringify(source));
-  const projects = stores["toonflow.projectList"];
+  const projects = stores["myDream.projectList"];
   const shelf = stores.assetShelf;
   for (const directory of managed) {
     if (projects?.projectDetails) delete projects.projectDetails[directory];
     if (projects?.projectSessions) delete projects.projectSessions[directory];
-    delete stores["toonflow:documentLayout:" + directory];
+    delete stores["myDream:documentLayout:" + directory];
     if (!shelf) continue;
     if (shelf.roots[directory]) shelf.roots[directory] = shelf.roots[directory].filter(root => !localPath(directory, root));
     for (const field of [shelf.ratings, shelf.labels]) {
@@ -122,4 +122,11 @@ export function deviceStores(source: Stores, managed: ReadonlySet<string>) {
     }
   }
   return stores;
+}
+
+// 2.0.5 及以前的画布沿用旧标记。只读识别，普通 JSON 不参与迁移。
+export function hasCanvasMarker<T>(value: T): value is NonNullable<T> {
+  if (!value || typeof value !== "object") return false;
+  const document = value as Record<string, unknown>;
+  return document.myDreamCanvas === true || (document.myDreamCanvas === undefined && document.toonflowCanvas === true);
 }

@@ -1,8 +1,9 @@
-import { constants, copyFile, createReadStream, lstat, mkdir, readFile, readdir, unlink, writeAtomic } from "@toonflow/file";
+import { hasCanvasMarker } from "@/lib/projectData";
+import { constants, copyFile, createReadStream, lstat, mkdir, readFile, readdir, unlink, writeAtomic } from "@mydream/file";
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
 import { z } from "zod";
-import { projectTagsSchema } from "@toonflow/tool-canvas/runtime";
+import { projectTagsSchema } from "@mydream/tool-canvas/runtime";
 import { mentionNodeName, mentionNodeOutputs, mentionOutputValue, mentionRecord, type MentionCanvasNode } from "@/agent/mentionSources";
 import { lockWorkspaceFiles, resolveWorkspacePath } from "./files";
 
@@ -19,20 +20,28 @@ async function digest(path: string) {
   return hash.digest("hex");
 }
 
+async function readCatalog(directory: string, path: string, legacy: string) {
+  try { return await readFile(path, "utf8"); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return readFile((await resolveWorkspacePath(directory, legacy)).path, "utf8");
+  }
+}
+
 // ACT: 打开时汇总磁盘中所有画布的当前输出；仅管理清单中校验值未变的副本，原素材及手动放入的文件不动。
 export async function syncFinalAssets(directory: string) {
   const target = await resolveWorkspacePath(directory, "定稿");
   const release = lockWorkspaceFiles([target.path]);
   try {
     await mkdir(target.path, { recursive: true });
-    const manifestPath = (await resolveWorkspacePath(directory, "定稿/.toonflowFinalAssets.json")).path;
+    const manifestPath = (await resolveWorkspacePath(directory, "定稿/.myDreamFinalAssets.json")).path;
     let previous: z.infer<typeof manifestSchema> = { version: 1, files: [] };
-    try { previous = manifestSchema.parse(JSON.parse(await readFile(manifestPath, "utf8"))); }
+    try { previous = manifestSchema.parse(JSON.parse(await readCatalog(directory, manifestPath, "定稿/.toonflowFinalAssets.json"))); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
     let approved = new Set(["approved"]);
     try {
-      const catalog = (await resolveWorkspacePath(directory, ".toonflowTags.json")).path;
-      const tags = projectTagsSchema.parse(JSON.parse(await readFile(catalog, "utf8"))).tags;
+      const catalog = (await resolveWorkspacePath(directory, ".myDreamTags.json")).path;
+      const tags = projectTagsSchema.parse(JSON.parse(await readCatalog(directory, catalog, ".toonflowTags.json"))).tags;
       approved = new Set(tags.filter(tag => tag.id === "approved" || tag.name === "已定稿").map(tag => tag.id));
     } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
     const files: z.infer<typeof manifestSchema>["files"] = [];
@@ -53,10 +62,10 @@ export async function syncFinalAssets(directory: string) {
         const info = await lstat(source);
         bytes += info.size;
         if (info.size > 32 * 1024 * 1024 || bytes > 128 * 1024 * 1024) throw new Error("项目画布过大，无法完整汇总定稿资产");
-        let canvas: { toonflowCanvas?: boolean; nodes?: MentionCanvasNode[] };
+        let canvas: { myDreamCanvas?: boolean; nodes?: MentionCanvasNode[] };
         try { canvas = JSON.parse((await readFile(source, "utf8")).trimStart()); }
         catch (error) { if (error instanceof SyntaxError) continue; throw error; }
-        if (!canvas || canvas.toonflowCanvas !== true || !Array.isArray(canvas.nodes)) continue;
+        if (!canvas || !hasCanvasMarker(canvas) || !Array.isArray(canvas.nodes)) continue;
         for (const node of canvas.nodes) {
           if (!node || typeof node.id !== "string" || !mentionRecord(node.data)
             || !Array.isArray(node.data.tagIds) || !node.data.tagIds.some(id => typeof id === "string" && approved.has(id))) continue;

@@ -67,7 +67,7 @@ import { ElMessage } from "element-plus";
 import { IconRefresh, IconUser } from "@tabler/icons-vue";
 import type { Presence } from "../mediaModel/channelPresence.vue";
 import http from "@/lib/http";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { invalidateNodeModels } from "@mydream/nodes-scaffold/nodeAi";
 
 interface Snapshot {
   revision: string; hasKey: boolean; browserLinked: boolean; teamId: string; cliReady: boolean; syncedAt: string; reuseCanvas: boolean; threadId: string;

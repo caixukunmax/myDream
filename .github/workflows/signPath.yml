@@ -56,7 +56,7 @@ jobs:
       - name: 标记测试签名批次
         run: |
           bun -e '
-          import { constants, copyFileSync } from "@toonflow/file";
+          import { constants, copyFileSync } from "@mydream/file";
           import config from "./electrobun.config.ts";
           const source = `build/desktop/artifacts/toonflow-${config.app.version}-Setup.exe`;
           copyFileSync(source, source.replace("-Setup.exe", `-test${process.env.GITHUB_RUN_ATTEMPT}-Setup.exe`), constants.COPYFILE_EXCL);

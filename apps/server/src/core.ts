@@ -1,6 +1,6 @@
 import fg from "fast-glob";
 import path from "node:path";
-import { readFile, writeAtomic } from "@toonflow/file";
+import { readFile, writeAtomic } from "@mydream/file";
 import { appProduct } from "./lib/product";
 
 function fileNameToRoutePath(fileName: string): string {

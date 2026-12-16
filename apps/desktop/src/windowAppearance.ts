@@ -1,4 +1,4 @@
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import { dlopen, ptr } from "bun:ffi";
 import Electrobun, { type BrowserWindow } from "electrobun/main";
 

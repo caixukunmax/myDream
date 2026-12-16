@@ -151,7 +151,7 @@ import { copyPreviewImage, imagePngBlob } from "@/lib/clipboard";
 import { actualPlatform } from "@/lib/platform";
 import saveFile from "@/lib/saveFile";
 import { IconSearch, IconX, IconMaximize, IconMinimize, IconAdjustmentsHorizontal, IconStar, IconLayoutGrid, IconCarouselHorizontal, IconChevronLeft, IconChevronRight, IconPlus, IconDots } from "@tabler/icons-vue";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import workspacePicker from "@/pages/home/workspacePicker.vue";
 import { settings, saveSettings } from "@/stores/settings";
@@ -161,7 +161,7 @@ import entryEditor from "./entryEditor.vue";
 import { panelState, presets, filters, roleViews, type Kind, type Entry, type Library } from "./catalog";
 import { describeChoice, directorChoices } from "./guidance";
 import { previewClip, previewSheet } from "./previewMedia";
-import type { PlazaSelection } from "@toonflow/node-shared/plazaSelection";
+import type { PlazaSelection } from "@mydream/node-shared/plazaSelection";
 
 const clipCredit = "Tears of Steel · (CC) Blender Foundation | mango.blender.org · CC BY 3.0";
 

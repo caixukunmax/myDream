@@ -1,11 +1,11 @@
 import { createApp, watch, type App } from "vue";
 import { createPinia } from "pinia";
 import { createPersistedState } from "pinia-plugin-persistedstate";
-import type { UserSession } from "@toonflow/multi-tenant-user-web/types";
+import type { UserSession } from "@mydream/multi-tenant-user-web/types";
 import { actualPlatform } from "@/lib/platform";
-import { pluginServerKey } from "@toonflow/plugin-server/vue";
+import { pluginServerKey } from "@mydream/plugin-server/vue";
 import { createPluginServerHost } from "@/lib/pluginServer";
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 
 export async function createCreationApp(session: UserSession): Promise<App<Element>> {
   // ACT: 创作端的模块会注册设备轮询和 MCP 等能力；确认身份后才加载，登录页不接触全局设置。

@@ -1,10 +1,11 @@
-import { readFile, readdir, stat } from "@toonflow/file";
+import { hasCanvasMarker } from "@/lib/projectData";
+import { readFile, readdir, stat } from "@mydream/file";
 import { isAbsolute, resolve } from "node:path";
-import { nodeReferenceSchema, type NodeReference } from "@toonflow/tool-canvas/runtime";
+import { nodeReferenceSchema, type NodeReference } from "@mydream/tool-canvas/runtime";
 import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "./files";
 
 type CanvasNode = { id: string; type?: string; parentNode?: string; label?: unknown; data?: { label?: unknown } };
-type CanvasDocument = { toonflowCanvas: true; canvasUid?: string; nodes: CanvasNode[]; edges: unknown[]; [key: string]: unknown };
+type CanvasDocument = { myDreamCanvas: true; canvasUid?: string; nodes: CanvasNode[]; edges: unknown[]; [key: string]: unknown };
 function invalid(message: string, status = 400): never { throw Object.assign(new Error(message), { status }); }
 function sameDirectory(left: string, right: string) {
   if (!isAbsolute(left)) return false;
@@ -16,7 +17,7 @@ async function readCanvas(directory: string, path: string) {
   const info = await stat(file.path);
   if (!info.isFile() || info.size > 32 * 1024 * 1024) invalid("引用目标须为不超过 32 MB 的画布文件");
   const document = JSON.parse((await readFile(file.path, "utf8")).trimStart()) as CanvasDocument;
-  if (document?.toonflowCanvas !== true || !Array.isArray(document.nodes) || !Array.isArray(document.edges)) invalid("引用目标不是有效画布");
+  if (!hasCanvasMarker(document) || !Array.isArray(document.nodes) || !Array.isArray(document.edges)) invalid("引用目标不是有效画布");
   return document;
 }
 function nodeSummary(node: CanvasNode) {
@@ -55,7 +56,7 @@ async function findCanvas(directory: string, uid: string) {
       let document: CanvasDocument;
       try { document = JSON.parse((await readFile(file.path, "utf8")).trimStart()); }
       catch (error) { if (error instanceof SyntaxError) continue; throw error; }
-      if (document?.toonflowCanvas === true && document.canvasUid === uid) matches.push({ canvasPath: path, document });
+      if (hasCanvasMarker(document) && document.canvasUid === uid) matches.push({ canvasPath: path, document });
       if (matches.length > 1) invalid("项目中存在重复画布 ID，引用有歧义，请先处理重复画布", 409);
     }
   }
@@ -75,7 +76,7 @@ export async function createNodeReference(directory: string, canvasPath: string,
     }
   } finally { release(); }
   const node = targetNode(document, nodeId);
-  const reference = nodeReferenceSchema.parse({ type: "toonflow.nodeRef", version: 1, directory, canvasId: document.canvasUid, canvasPath, nodeId, name: nodeSummary(node).name, kind: node.type === "canvasGroup" ? "group" : "node" });
+  const reference = nodeReferenceSchema.parse({ type: "myDream.nodeRef", version: 1, directory, canvasId: document.canvasUid, canvasPath, nodeId, name: nodeSummary(node).name, kind: node.type === "canvasGroup" ? "group" : "node" });
   await resolveNodeReference(directory, reference);
   return reference;
 }

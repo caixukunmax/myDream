@@ -90,15 +90,15 @@ import { ElMessage, ElSelect, ElOption, ElButton, ElCard, ElCheckbox, ElPopover,
 import {
   findNodeModel, getNodeModelKey, isNodeOutput, nodeSkeleton, useNode, useNodeInputs, useNodeModelSelection, uploadNodeFile,
   type NodeHandle, type NodeMediaValue, type WorkspaceFiles, type NodeAiModel, type BrowserFfmpegFactory,
-} from "@toonflow/nodes-scaffold/runtime";
+} from "@mydream/nodes-scaffold/runtime";
 import { analyzeVideo, type AnalysisResult } from "./videoAnalysis";
 import { useResultNodes } from "./resultNodes";
 import { analyzeSceneDescriptions } from "./aiAnalysis";
 import analysisReport from "./analysisReport.vue";
-import videoPlayer from "@toonflow/node-video/videoPlayer";
-import promptInput from "@toonflow/node-shared/promptInput";
-import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import modelSelect from "@toonflow/node-shared/modelSelect";
+import videoPlayer from "@mydream/node-video/videoPlayer";
+import promptInput from "@mydream/node-shared/promptInput";
+import { groupNodeModels } from "@mydream/node-shared/groupNodeModels";
+import modelSelect from "@mydream/node-shared/modelSelect";
 
 defineOptions({
   inheritAttrs: false,

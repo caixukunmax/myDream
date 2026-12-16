@@ -1,5 +1,5 @@
 import { computed } from "vue";
-import { localProfileSchema, type LocalProfile } from "@toonflow/server/localProfile";
+import { localProfileSchema, type LocalProfile } from "@mydream/server/localProfile";
 import { settings, saveSettings } from "./settings";
 
 export const localProfile = computed<LocalProfile>(() => localProfileSchema.safeParse(settings.value.localProfile).data

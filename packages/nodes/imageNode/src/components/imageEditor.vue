@@ -61,12 +61,12 @@ import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useKeyPress, useNode, useVueFlow } from "@vue-flow/core";
 import { ElButton, ElMessage } from "element-plus";
 import { IconBrush, IconEraser, IconSquare, IconCircle, IconTypography, IconArrowBackUp, IconArrowForwardUp, IconTrash, IconCheck, IconX } from "@tabler/icons-vue";
-import { uploadNodeFile, useNodeFiles } from "@toonflow/nodes-scaffold/runtime";
-import { translate } from "@toonflow/i18n/vue";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
-import { startNodeImageDrag } from "@toonflow/node-shared/nodeReferenceDrag";
-import { isNodeOutput } from "@toonflow/nodes-scaffold/values";
+import { uploadNodeFile, useNodeFiles } from "@mydream/nodes-scaffold/runtime";
+import { translate } from "@mydream/i18n/vue";
+import { showNodeError } from "@mydream/node-shared/showNodeError";
+import { useMediaPreview } from "@mydream/node-shared/mediaPreview";
+import { startNodeImageDrag } from "@mydream/node-shared/nodeReferenceDrag";
+import { isNodeOutput } from "@mydream/nodes-scaffold/values";
 import { useImageVariationNode } from "../useImageVariationNode";
 import { buildInpaintPrompt, type InpaintDraftInput } from "../imageInpaint";
 

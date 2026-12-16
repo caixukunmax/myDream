@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { join } from "node:path";
-import { existsSync, mkdir, writeAtomic } from "@toonflow/file";
+import { existsSync, mkdir, writeAtomic } from "@mydream/file";
 import { xyqDirectory, type XyqConfig } from "./config";
 
 const execute = promisify(execFile);
@@ -25,7 +25,7 @@ function runtimeDirectory() {
   })().catch(error => { preparing = undefined; throw error; });
 }
 function xyqEnv(accessKey?: string) {
-  const env: NodeJS.ProcessEnv = { ...process.env, PIPPIT_CLI_DISABLE_UPDATE_CHECK: "1", PIPPIT_CLI_SOURCE: "toonflow" };
+  const env: NodeJS.ProcessEnv = { ...process.env, PIPPIT_CLI_DISABLE_UPDATE_CHECK: "1", PIPPIT_CLI_SOURCE: "myDream" };
   for (const name of Object.keys(env)) if (name.toUpperCase() === "XYQ_ACCESS_KEY") delete env[name];
   if (accessKey) env.XYQ_ACCESS_KEY = accessKey;
   return env;

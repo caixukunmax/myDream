@@ -9,9 +9,9 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
-import icon from "@toonflow/assets/logo.iconset/icon_256x256.png";
-import flightLoop from "@toonflow/assets/flightLoop.webp";
-import flightReady from "@toonflow/assets/flightReady.webp";
+import icon from "@mydream/assets/logo.iconset/icon_256x256.png";
+import flightLoop from "@mydream/assets/flightLoop.webp";
+import flightReady from "@mydream/assets/flightReady.webp";
 
 const props = defineProps<{ active: boolean }>();
 const visible = defineModel<boolean>("visible", { default: false });

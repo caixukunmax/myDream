@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 import { VueDraggable } from "vue-draggable-plus";
-import type { NodeInputValue } from "@toonflow/nodes-scaffold/values";
+import type { NodeInputValue } from "@mydream/nodes-scaffold/values";
 import referenceCard from "./referenceCard.vue";
 
 const items = defineModel<NodeInputValue[]>({ required: true });

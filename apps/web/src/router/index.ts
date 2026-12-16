@@ -3,7 +3,7 @@ import { useHelloStore } from "@/stores/hello";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { publicWeb } from "@/stores/multiTenant";
 import { adminRoute } from "@/pages/multiTenant/router";
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [

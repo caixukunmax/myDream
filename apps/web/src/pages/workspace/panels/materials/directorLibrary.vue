@@ -31,7 +31,7 @@
               <div class="colorGrid"><div v-for="(color, index) in selected.primary" :key="index" class="colorItem"><span class="colorSwatch" :style="{ backgroundColor: color.hex }" /><strong>{{ color.hex }}</strong><small>{{ color.name_zh }}{{ color.ratio !== undefined ? ` ${Math.round(color.ratio * 100)}%` : '' }}</small></div></div>
               <template v-if="selected.emotional.length"><h3>情绪配色</h3><div class="emotionalColors"><span v-for="(color, index) in selected.emotional" :key="index"><i :style="{ backgroundColor: color.hex }" />{{ color.name_zh }} {{ color.hex }}</span></div></template>
               <dl v-if="selected.profile.lighting || selected.profile.framing || selected.profile.grading" class="styleNotes"><template v-if="selected.profile.lighting"><dt>光线</dt><dd>{{ selected.profile.lighting }}</dd></template><template v-if="selected.profile.framing"><dt>构图与摄影</dt><dd>{{ selected.profile.framing }}</dd></template><template v-if="selected.profile.grading"><dt>调色与材质</dt><dd>{{ selected.profile.grading }}</dd></template></dl>
-              <div v-for="card in selected.cards" :key="card.id" class="filmCard"><h3>电影截图取色色卡</h3><el-image :src="assetUrl(card.image)" :previewSrcList="selected.cards.map(item => assetUrl(item.image))" fit="contain" previewTeleported /><p class="sourcePath">来源：{{ card.source }}</p><details v-if="card.sources"><summary>电影画面来源</summary><pre>{{ card.sources }}</pre></details></div>
+              <div v-for="card in selected.cards" :key="card.id" class="filmCard"><h3>电影截图取色色卡</h3><el-image :src="thumbnail(card.image)" :initialIndex="selected.cards.indexOf(card)" :previewSrcList="selected.cards.map(item => assetUrl(item.image))" fit="contain" previewTeleported /><p class="sourcePath">来源：{{ card.source }}</p><details v-if="card.sources"><summary>电影画面来源</summary><pre>{{ card.sources }}</pre></details></div>
               <details v-if="selected.document" class="originalDocument"><summary>查看完整导演风格档案</summary><pre>{{ selected.document }}</pre></details>
             </el-tab-pane>
             <el-tab-pane label="提示词" name="prompts">
@@ -64,6 +64,7 @@ const detailVisible = ref(false), detailLoading = ref(false), detailError = ref(
 const detailCache = new Map<string, DirectorDetail>();
 const lifetime = new AbortController();
 let detailRequest: AbortController | undefined;
+const thumbnail = (path: string) => assetUrl(document.documentElement.hasAttribute("data-local-resources") ? path.replace("images/", "thumbs/").replace(/\.png$/, ".jpg") : path);
 const assetUrl = (path: string) => `${import.meta.env.BASE_URL}directorStyles/${path}`;
 const categories = computed(() => [...new Set(catalog.value.map(item => item.category))].map(name => ({ name, count: catalog.value.filter(item => item.category === name).length })));
 const cardCount = computed(() => catalog.value.reduce((count, item) => count + item.cardCount, 0));

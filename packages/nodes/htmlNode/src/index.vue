@@ -28,7 +28,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { useVueFlow } from "@vue-flow/core";
 import { ElButton, ElDialog, ElMessage, ElMessageBox } from "element-plus";
 import { IconCode } from "@tabler/icons-vue";
-import { isNodeOutput, nodeSkeleton, nodeTools, useNode, z, type NodeHandle, type WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import { isNodeOutput, nodeSkeleton, nodeTools, useNode, z, type NodeHandle, type WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
 import { artifactSchema, artifactText, blankArtifact, imageMime, importStoryboard, referenceSchema, storyboardHtml, workspacePath, type Artifact, type MediaReference, type PromptMedia } from "./artifact";
 import artifactViewer from "./artifactViewer.vue";
 import mediaImage from "./mediaImage.vue";

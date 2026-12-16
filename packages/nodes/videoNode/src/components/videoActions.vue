@@ -80,12 +80,12 @@ import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import videoFilmstrip from "./videoFilmstrip.vue";
 import { useNode, useVueFlow, type Node } from "@vue-flow/core";
 import { ElButton, ElDialog, ElMessage, ElProgress } from "element-plus";
-import { useNodeFiles, useNodeFfmpeg, useNodeEvent, type WorkspaceFiles, type NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
+import { useNodeFiles, useNodeFfmpeg, useNodeEvent, type WorkspaceFiles, type NodeMediaValue } from "@mydream/nodes-scaffold/runtime";
+import { showNodeError } from "@mydream/node-shared/showNodeError";
 import { processVideo } from "../videoProcessing";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
-import mediaToolDialog from "@toonflow/node-shared/mediaToolDialog";
-import type { MediaToolSelection } from "@toonflow/node-shared/mediaTools";
+import { useMediaPreview } from "@mydream/node-shared/mediaPreview";
+import mediaToolDialog from "@mydream/node-shared/mediaToolDialog";
+import type { MediaToolSelection } from "@mydream/node-shared/mediaTools";
 import { videoTools, runVideoTool } from "../videoTools";
 
 const props = defineProps<{ file?: NodeMediaValue; src: string; disabled?: boolean }>();

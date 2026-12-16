@@ -1,5 +1,5 @@
-import { appProduct } from "@toonflow/server/product";
-import { existsSync } from "@toonflow/file";
+import { appProduct } from "@mydream/server/product";
+import { existsSync } from "@mydream/file";
 import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
@@ -12,8 +12,8 @@ const execFileAsync = promisify(execFile);
 const attempts = 4;
 
 type Route = { proxy?: string; label: string };
-type Request = { url: URL; route: Route; native: boolean; signal: AbortSignal; host: string; total?: number };
-type Job = { stage: string; file: string; version?: string; binary?: boolean };
+type Request = { url: URL; route: Route; native: boolean; signal: AbortSignal; host: string; total?: number; range?: string };
+type Job = { stage: string; file: string; version?: string; binary?: boolean; range?: string; signal?: AbortSignal };
 
 class TransferError extends Error {
   constructor(message: string, readonly retryable = true) { super(message); }
@@ -66,8 +66,12 @@ async function* fetchBytes(req: Request) {
     const timer = setTimeout(() => stall.abort(), 45000);
     try {
       const signal = AbortSignal.any([req.signal, stall.signal]);
-      const res = await fetch(url, { redirect: "manual", signal, proxy: req.route.proxy });
-      if (res.status === 200 && res.body) {
+      const res = await fetch(url, { redirect: "manual", signal, headers: req.range ? { Range: "bytes=" + req.range, "Accept-Encoding": "identity" } : undefined, proxy: req.route.proxy });
+      if (res.status === (req.range ? 206 : 200) && res.body) {
+        if (req.range && !res.headers.get("content-range")?.startsWith("bytes " + req.range + "/")) {
+          await res.body.cancel();
+          throw new TransferError("资源范围错误");
+        }
         const length = Number(res.headers.get("content-length"));
         if (!res.headers.has("content-encoding") && Number.isSafeInteger(length) && length > 0) req.total = length;
         let received = 0;
@@ -97,6 +101,7 @@ async function* curlBytes(req: Request) {
     "--proto", req.url.protocol === "https:" ? "=https" : "=http,https",
     "--connect-timeout", "12", "--speed-limit", "1", "--speed-time", "45",
     "--write-out", "%{stderr}%{http_code}", "--globoff"];
+  if (req.range) args.push("--range", req.range);
   if (req.route.proxy) args.push("--proxy", req.route.proxy);
   const child = spawn(curl, [...args, "--url", req.url.href], { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
   let status = "";
@@ -123,7 +128,7 @@ async function* curlBytes(req: Request) {
       };
       throw new TransferError(code === null ? "下载工具启动失败" : `${reasons[code] ?? "下载失败"}（curl ${code}）`);
     }
-    if (!received || (status && status !== "200")) throw new TransferError("响应不完整");
+    if (!received || (status && status !== (req.range ? "206" : "200"))) throw new TransferError("响应不完整");
   } finally {
     req.signal.removeEventListener("abort", stop);
     stop();
@@ -159,11 +164,13 @@ export async function windowsUpdateNetwork(baseUrl: string) {
     const deadline = job.binary ? Date.now() + 15 * 60_000 : undefined;
     let version = job.version;
     for (let i = 0; i < attempts; i++) {
-      if (i) await delay(600 * 2 ** (i - 1));
+      job.signal?.throwIfAborted();
+      if (i) await delay(600 * 2 ** (i - 1), undefined, { signal: job.signal });
       const remaining = deadline ? deadline - Date.now() : 12000;
       if (remaining <= 0) break;
-      const signal = AbortSignal.timeout(remaining);
-      const req: Request = { url: new URL(job.file, base), route, native: hasCurl && i % 2 === 1, signal, host: base.hostname };
+      const timeout = AbortSignal.timeout(remaining);
+      const signal = job.signal ? AbortSignal.any([job.signal, timeout]) : timeout;
+      const req: Request = { url: new URL(job.file, base), route, native: hasCurl && i % 2 === 1, signal, range: job.range, host: base.hostname };
       try {
         // 仅内置源允许切换 GitHub 版本直链。自定义更新源始终留在用户配置的渠道。
         if (github && !version && i === 2) {
@@ -171,7 +178,7 @@ export async function windowsUpdateNetwork(baseUrl: string) {
           const release = await readJson({ ...req, url: api, host: api.hostname, native: hasCurl, signal: AbortSignal.timeout(4500) }, 512 * 1024).catch(() => null);
           if (/^v\d+\.\d+\.\d+$/.test(release?.tag_name)) version = release.tag_name.slice(1);
         }
-        if (github && version && i >= 2) req.url = new URL(`../../download/v${version}/${job.file}`, base);
+        if (github && version && (job.range ? i < 2 : i >= 2)) req.url = new URL(`../../download/v${version}/${job.file}`, base);
         req.url.searchParams.set("transaction", randomUUID());
         const result = await consume(req);
         console.info(`[更新] ${job.stage}完成 · ${route.label} · ${req.native ? "Windows" : "内置"} · 重试 ${i} 次`);
@@ -187,6 +194,18 @@ export async function windowsUpdateNetwork(baseUrl: string) {
   }
 
   return {
+    resource: (file: string, version: string, start: number, length: number, signal: AbortSignal) =>
+      transfer({ file, version, stage: "下载资源", binary: true, range: start + "-" + (start + length - 1), signal }, async request => {
+        const data = new Uint8Array(length);
+        let offset = 0;
+        for await (const chunk of bytes(request)) {
+          if (offset + chunk.length > length) throw new TransferError("服务器未按范围返回资源");
+          data.set(chunk, offset);
+          offset += chunk.length;
+        }
+        if (offset !== length) throw new TransferError("资源不完整");
+        return data;
+      }),
     manifest: (job: Job) => transfer(job, request => readJson(request)),
     download: (job: Job, save: (stream: AsyncIterable<Uint8Array>, total: () => number | undefined, signal: AbortSignal) => Promise<void>) =>
       transfer({ ...job, binary: true }, request => save(bytes(request), () => request.total, request.signal)),

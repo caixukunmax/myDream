@@ -117,10 +117,10 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mydream/i18n/vue";
 import { IconChartBar, IconExternalLink, IconSearch } from "@tabler/icons-vue";
-import { modelIcon } from "@toonflow/model-icons";
-import type { PointsConsumption, TaskRecord, TaskRecordsPage } from "@toonflow/server/channel";
+import { modelIcon } from "@mydream/model-icons";
+import type { PointsConsumption, TaskRecord, TaskRecordsPage } from "@mydream/server/channel";
 import http from "@/lib/http";
 
 const props = defineProps<{ visible: boolean; token: string }>();

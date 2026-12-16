@@ -51,7 +51,7 @@ export function isMcpUnauthorized(error: unknown) {
   return error instanceof UnauthorizedError || error instanceof SdkHttpError && error.data.status === 401;
 }
 
-export async function connectMcpServer(server: McpServerConfig, clientInfo = { name: "toonflow", version: "0.0.0" }) {
+export async function connectMcpServer(server: McpServerConfig, clientInfo = { name: "myDream", version: "0.0.0" }) {
   const transport = server.transport === "stdio"
     ? new StdioClientTransport({ command: server.command, args: server.args, env: server.env, cwd: server.cwd || undefined, stderr: "pipe" })
     : server.transport === "sse"

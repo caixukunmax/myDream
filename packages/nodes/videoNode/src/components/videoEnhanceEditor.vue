@@ -25,13 +25,13 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { ElButton } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import { useNodeFfmpeg, useNodeFiles, type NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
-import { probeMedia, runCommand } from "@toonflow/node-shared/mediaCommands";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import type { MediaTool } from "@toonflow/node-shared/mediaTools";
-import { fitsUpscaleSize, upscaleScales } from "@toonflow/node-image/upscaleTiles";
-import imageUpscaleEditor from "@toonflow/node-image/imageUpscaleEditor";
+import { translate } from "@mydream/i18n/vue";
+import { useNodeFfmpeg, useNodeFiles, type NodeMediaValue } from "@mydream/nodes-scaffold/runtime";
+import { probeMedia, runCommand } from "@mydream/node-shared/mediaCommands";
+import { showNodeError } from "@mydream/node-shared/showNodeError";
+import type { MediaTool } from "@mydream/node-shared/mediaTools";
+import { fitsUpscaleSize, upscaleScales } from "@mydream/node-image/upscaleTiles";
+import imageUpscaleEditor from "@mydream/node-image/imageUpscaleEditor";
 import videoPlayer from "./videoPlayer.vue";
 import videoScaleOptions, { interpolationFactors } from "./videoScaleOptions.vue";
 import { videoFrameRate } from "../videoToolJob";

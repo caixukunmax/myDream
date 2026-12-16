@@ -24,8 +24,8 @@
 <script setup lang="ts">
 import { IconBox, IconClick } from "@tabler/icons-vue";
 import { getNodeIcon } from "../loadNodeComponent";
-import { localCreationNodes } from "@toonflow/server/nodeMenu";
-import { appProduct } from "@toonflow/server/product";
+import { localCreationNodes } from "@mydream/server/nodeMenu";
+import { appProduct } from "@mydream/server/product";
 
 defineProps<{ availableNodes: { type: string }[] }>();
 const emit = defineEmits<{ create: [type: string] }>();

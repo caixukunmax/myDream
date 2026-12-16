@@ -1,4 +1,4 @@
-import type { PlazaSelection } from "@toonflow/node-shared/plazaSelection";
+import type { PlazaSelection } from "@mydream/node-shared/plazaSelection";
 import type { Entry } from "./catalog";
 
 // 本地编写的画面指导。预览文件只用于浏览，不作为生成请求的附件。

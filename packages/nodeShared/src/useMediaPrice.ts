@@ -1,7 +1,7 @@
 import { computed, inject, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
-import { getQuoteTotal } from "@toonflow/providers";
+import { getQuoteTotal } from "@mydream/providers";
 import { wxksaiEstimate } from "./wxksaiRates";
-import { getMediaPriceKey, subscribeNodeModels, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@toonflow/nodes-scaffold/nodeAi";
+import { getMediaPriceKey, subscribeNodeModels, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@mydream/nodes-scaffold/nodeAi";
 
 type MediaPriceState = { supported: boolean; loading: boolean; price: NodeMediaPrice | null; error: string };
 type MediaPriceInput = Omit<NodeMediaPriceRequest, "directory" | "mediaType">;
@@ -12,7 +12,7 @@ export type MediaHistory = { estimate: number | null; inferred: boolean; samples
 export async function requestConsumption(key: string, edit?: { taskId: string; credits: number | null }, signal?: AbortSignal): Promise<MediaHistory> {
   const timeout = AbortSignal.timeout(15000);
   const response = await fetch("/api/ai/media/consumption", {
-    method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+    method: "POST", headers: { "Content-Type": "application/json", "x-mydream-workspace": "1" },
     body: JSON.stringify({ ...JSON.parse(key), edit }), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   if (!response.ok) throw new Error(response.status === 404 ? "请重启桌面应用以启用消耗记录。" : "读取或保存失败，请重新打开消耗记录。");

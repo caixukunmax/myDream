@@ -22,7 +22,7 @@ import { computed, inject, onErrorCaptured, ref, watch, type Component } from "v
 import { useNode, useVueFlow } from "@vue-flow/core";
 import { ElButton, ElCard } from "element-plus";
 import { IconRefresh, IconTrash } from "@tabler/icons-vue";
-import { nodeSkeleton, type NodeData } from "@toonflow/nodes-scaffold/runtime";
+import { nodeSkeleton, type NodeData } from "@mydream/nodes-scaffold/runtime";
 import nodeTags from "./nodeTags.vue";
 import type { CanvasTags } from "../useCanvasTags";
 

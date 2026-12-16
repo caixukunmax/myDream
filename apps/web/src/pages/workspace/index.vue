@@ -55,21 +55,21 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
-import { appProduct } from "@toonflow/server/product";
+import { translate } from "@mydream/i18n/vue";
+import { appProduct } from "@mydream/server/product";
 import dreamMark from "@/components/dreamMark.vue";
 import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, provide, ref, shallowRef, watch, type ComponentPublicInstance } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import axios from "axios";
 import { IconVector, IconFileText, IconBooks, IconListDetails, IconPlus, IconFolders, IconFolderOpen, IconSearch, IconX, IconStack2, IconTriangleSquareCircle } from "@tabler/icons-vue";
-import type { PromptLibraryController, PromptLibraryRequest } from "@toonflow/node-shared/promptLibrary";
+import type { PromptLibraryController, PromptLibraryRequest } from "@mydream/node-shared/promptLibrary";
 import { getClipboardFiles } from "@/lib/clipboard";
 import { usePromptLibraryStore } from "@/stores/promptLibrary";
 import { ElMessage, ElMessageBox } from "element-plus";
 import settings from "@/components/settings/index.vue";
 import modelInstallDialog from "@/components/settings/panels/pluginMarket/modelInstallDialog.vue";
 import modelLoginGuide from "@/components/modelLoginGuide.vue";
-import { multiTenantEnabled, toonflowAccountToken, settingsStorage, saveSettings } from "@/stores/settings";
+import { multiTenantEnabled, myDreamAccountToken, settingsStorage, saveSettings } from "@/stores/settings";
 
 import { useWorkspaceStore } from "@/stores/workspace";
 import { registerWorkspaceControl, waitForControlValue } from "@/lib/mcpControl";
@@ -160,7 +160,7 @@ if (appProduct.localOnly) provide("openProjectTasks", async () => {
   if (await switchPanel("tasks")) settingsVisible.value = false;
 });
 provide("openModelInstaller", (id: string) => modelInstaller.value?.open(id));
-provide("modelLoginGuide", computed(() => !appProduct.localOnly && !multiTenantEnabled.value && !toonflowAccountToken.value ? modelLoginGuide : undefined));
+provide("modelLoginGuide", computed(() => !appProduct.localOnly && !multiTenantEnabled.value && !myDreamAccountToken.value ? modelLoginGuide : undefined));
 const canvasPanelRef = ref<InstanceType<typeof canvasPanel>>();
 watch(() => canvasPanelRef.value?.canvasListReady ? { ...canvasPanelRef.value.getSession(), panel: activePanel.value } : undefined, session => {
   const directory = workspaceStore.project?.directory;

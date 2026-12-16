@@ -74,7 +74,7 @@ export function saveManualProject(directory: string, project: string, expected: 
 
 function projectName(directory: string) {
   const stores = conf.get("settings", {}).stores as Record<string, unknown> | undefined;
-  const workspace = stores?.["toonflow.projectList"] as { projectList?: { directory: string; name: string }[] } | undefined;
+  const workspace = stores?.["myDream.projectList"] as { projectList?: { directory: string; name: string }[] } | undefined;
   const name = Array.isArray(workspace?.projectList) ? workspace.projectList.find(item => item?.directory === directory)?.name : undefined;
   const label = (typeof name === "string" && name.trim()) || basename(directory) || "项目";
   return "myDream-" + Array.from(label.replace(/\s+/g, " ")).slice(0, 60).join("");

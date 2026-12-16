@@ -1,7 +1,7 @@
-import { markMessages, translate } from "@toonflow/i18n/vue";
+import { markMessages, translate } from "@mydream/i18n/vue";
 import { IconMovie, IconUserScan, IconZoomScan } from "@tabler/icons-vue";
-import { runMediaModelJob } from "@toonflow/node-shared/mediaModelJob";
-import type { MediaTool, MediaToolContext, MediaToolResult } from "@toonflow/node-shared/mediaTools";
+import { runMediaModelJob } from "@mydream/node-shared/mediaModelJob";
+import type { MediaTool, MediaToolContext, MediaToolResult } from "@mydream/node-shared/mediaTools";
 import videoEnhanceEditor from "./components/videoEnhanceEditor.vue";
 import portraitMattingEditor from "./components/portraitMattingEditor.vue";
 import { subjectTools } from "./videoSubjectTools";

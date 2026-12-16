@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import type { WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import type { WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
 import type { MediaReference } from "./artifact";
 const props = defineProps<{ reference: MediaReference; files: WorkspaceFiles }>();
 const url = ref("");

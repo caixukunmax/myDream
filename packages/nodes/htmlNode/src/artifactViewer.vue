@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
-import type { WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import type { WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
 import { artifactSchema, blankShot, type Artifact, type MediaReference, type NavigationItem, type PromptMedia, type Shot } from "./artifact";
 import mediaImage from "./mediaImage.vue";
 import htmlPreview from "./htmlPreview.vue";

@@ -1,8 +1,8 @@
 import { computed, reactive } from "vue";
 import axios from "axios";
 import { IconFolder, IconHistory, IconFolderOpen, IconUpload } from "@tabler/icons-vue";
-import type { MediaTaskPage } from "@toonflow/server/mediaTasks";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import type { MediaTaskPage } from "@mydream/server/mediaTasks";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
 import http from "@/lib/http";
 import saveFile from "@/lib/saveFile";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
@@ -86,7 +86,7 @@ export async function history(directory: string, signal: AbortSignal, warn: () =
   const items: Item[] = [];
   for (let offset = 0; ; offset += 50) {
     const page = await http<MediaTaskPage>({ method: "GET", url: "/api/ai/media/tasks/list", params: { directory, offset, limit: 50 },
-      headers: { "x-toonflow-history": "1" }, signal });
+      headers: { "x-mydream-history": "1" }, signal });
     if (page.unreadable) warn();
     const done = page.items.filter(task => task.state === "succeeded" && !task.active && task.resultCount);
     // 旧版桌面没有只读结果字段。仅查询本地列表中已经成功且停止的任务，不查询运行中或中断的任务。

@@ -1,4 +1,5 @@
-import { constants, copyFile, cp, lstat, mkdir, open, readdir, readFile, rename, rm, rmdir, unlink, realpath, writeAtomic } from "@toonflow/file";
+import { hasCanvasMarker } from "@/lib/projectData";
+import { constants, copyFile, cp, lstat, mkdir, open, readdir, readFile, rename, rm, rmdir, unlink, realpath, writeAtomic } from "@mydream/file";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -12,7 +13,9 @@ export async function writeWorkspaceFile(path: string, content: string | Uint8Ar
     let canvas: Record<string, unknown> | undefined;
     try { canvas = JSON.parse((typeof content === "string" ? content : Buffer.from(content).toString("utf8")).trimStart()); }
     catch { /* 非 JSON 内容沿用普通文件写入，不根据扩展名强制转换格式。 */ }
-    if (canvas?.toonflowCanvas === true && Array.isArray(canvas.nodes) && Array.isArray(canvas.edges)) {
+    if (hasCanvasMarker(canvas) && Array.isArray(canvas.nodes) && Array.isArray(canvas.edges)) {
+      canvas.myDreamCanvas = true;
+      delete canvas.toonflowCanvas;
       if (canvas.canvasUid !== undefined && !z.uuid().safeParse(canvas.canvasUid).success) throw Object.assign(new Error("画布稳定 ID 无效"), { status: 400 });
       if (!canvas.canvasUid) {
         let previous: Record<string, unknown> | undefined;
@@ -20,7 +23,7 @@ export async function writeWorkspaceFile(path: string, content: string | Uint8Ar
           try { previous = JSON.parse((await readFile(path, "utf8")).trimStart()); }
           catch (error) { if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
         }
-        canvas.canvasUid = previous?.toonflowCanvas === true && z.uuid().safeParse(previous.canvasUid).success ? previous.canvasUid : randomUUID();
+        canvas.canvasUid = hasCanvasMarker(previous) && z.uuid().safeParse(previous.canvasUid).success ? previous.canvasUid : randomUUID();
       }
       // 旧客户端保存时可能不携带元数据；在同一业务写锁内保留身份，重命名文件不改变身份。
       if (appProduct.localOnly) {
@@ -111,8 +114,8 @@ async function hasCanvasFile(path: string, excludedPath?: string): Promise<boole
     const header = buffer.toString("utf8", 0, bytesRead);
     if (!/^\s*\{/.test(header)) return false;
     // ACT: 与前端一致，只快速识别根对象首字段；其他顺序完整解析，避免嵌套标记误判。
-    if (/^\s*\{\s*"toonflowCanvas"\s*:\s*true\s*[,}]/.test(header)) return true;
-    return JSON.parse((bytesRead < buffer.length ? header : await file.readFile("utf8")).trimStart())?.toonflowCanvas === true;
+    if (/^\s*\{\s*"(?:myDreamCanvas|toonflowCanvas)"\s*:\s*true\s*[,}]/.test(header)) return true;
+    return hasCanvasMarker(JSON.parse((bytesRead < buffer.length ? header : await file.readFile("utf8")).trimStart()));
   } catch (error) {
     if (error instanceof SyntaxError) return false;
     throw error;

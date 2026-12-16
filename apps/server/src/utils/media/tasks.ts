@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { basename, dirname, join, relative } from "node:path";
-import { lstat, mkdir, readFile, readdir, realpath, writeAtomic } from "@toonflow/file";
+import { lstat, mkdir, readFile, readdir, realpath, writeAtomic } from "@mydream/file";
 import type { MediaTaskPage, MediaTaskSummary } from "@/types/mediaTasks";
-import type { ProviderTaskData } from "@toonflow/providers";
-import type { GeneratedMedia, MediaGenerationRequest } from "@toonflow/tools-scaffold/runtime";
-import type { AuthIdentity } from "@toonflow/multi-tenant-auth";
-import type { ModelOutcome } from "@toonflow/multi-tenant-gateway/types";
+import type { ProviderTaskData } from "@mydream/providers";
+import type { GeneratedMedia, MediaGenerationRequest } from "@mydream/tools-scaffold/runtime";
+import type { AuthIdentity } from "@mydream/multi-tenant-auth";
+import type { ModelOutcome } from "@mydream/multi-tenant-gateway/types";
 import { audioGenerationSchema, imageGenerationSchema, videoGenerationSchema } from "@/utils/media/schemas";
 import { z } from "zod";
 import { error, errorFromCause, success } from "@/lib/responseFormat";
@@ -97,7 +97,7 @@ let activeCount = 0;
 
 function invalid(message: string, status = 400): never { throw Object.assign(new Error(message), { status }); }
 function requireOwner(owner?: AuthIdentity | null) {
-  if (modelGateway.enabled() && !owner) invalid("请先登录 Toonflow", 401);
+  if (modelGateway.enabled() && !owner) invalid("请先登录 myDream", 401);
 }
 function assertOwner(task: MediaTask, owner?: AuthIdentity | null) {
   if (owner?.role === "admin") return;
@@ -772,7 +772,7 @@ export function mediaActivity() {
 export async function recoverMediaTasks() {
   if (!localProject() || scanning || pendingRecovery.size) return;
   const stores = conf.get("settings", {}).stores as Stores | undefined;
-  const projects = stores?.["toonflow.projectList"]?.projectList ?? [];
+  const projects = stores?.["myDream.projectList"]?.projectList ?? [];
   const seen = new Set<string>();
   const queue: { cwd: string; key: string; taskId: string; updatedAt: number }[] = [];
   let unreadable = 0;

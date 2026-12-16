@@ -1,8 +1,8 @@
-import { cp, lstat, mkdir } from "@toonflow/file";
+import { cp, lstat, mkdir } from "@mydream/file";
 import { dirname, resolve } from "node:path";
 
 const projectDirectory = resolve(import.meta.dirname, "../../..");
-const dataDirectory = resolve(process.env.TOONFLOW_DATA_DIR ?? resolve(projectDirectory, "data"));
+const dataDirectory = resolve(process.env.MYDREAM_DATA_DIR ?? resolve(projectDirectory, "data"));
 const sourceDirectory = resolve(projectDirectory, "resources/voiceLibrary");
 const targetDirectory = resolve(dataDirectory, "assets/voiceLibrary");
 

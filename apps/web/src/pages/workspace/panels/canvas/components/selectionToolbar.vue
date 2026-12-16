@@ -105,7 +105,7 @@ import {
   IconCopyPlus, IconBoxMultiple, IconDeselect, IconTrash, IconChevronDown,
   IconLayoutGrid, IconLayoutColumns, IconLayoutRows, IconLink,
 } from "@tabler/icons-vue";
-import { useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
+import { useNodeEvent } from "@mydream/nodes-scaffold/nodeEvent";
 import { getSelectionRoots, getSelectionTree } from "../selectionNodes";
 import { arrangeSelection, type ArrangeSelectionMode } from "../arrangeSelection";
 import { remapNodeReferences } from "../canvasFiles";

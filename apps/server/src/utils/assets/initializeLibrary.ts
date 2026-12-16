@@ -1,8 +1,8 @@
-import { lstat, mkdir, readFile, writeAtomic } from "@toonflow/file";
+import { lstat, mkdir, readFile, writeAtomic } from "@mydream/file";
 import { resolve } from "node:path";
 
 // 首次补齐随包提供的通用样音；已有目录中的文件不覆盖，目录不完整时可继续补齐。
-export default async function initializeLibrary(source: string, assets: string) {
+export default async function initializeLibrary(source: string, assets: string, lazy = false) {
   async function directory(path: string) {
     await mkdir(path, { recursive: true });
     const info = await lstat(path);
@@ -22,7 +22,8 @@ export default async function initializeLibrary(source: string, assets: string) 
   if (value.schemaVersion !== 1 || !Array.isArray(value.voices) || value.total !== value.voices.length || value.voices.length > 10000
     || value.voices.some((voice: { file?: unknown }) => typeof voice.file !== "string" || !/^media\/voice[a-f0-9]{64}\.(wav|mp3|m4a|flac)$/.test(voice.file))) throw new Error("内置声音库目录无效");
   await directory(resolve(target, "media"));
-  for (const name of [...new Set<string>(value.voices.map((voice: { file: string }) => voice.file)), "sourceNotice.md"]) {
+  const samples = lazy ? [] : value.voices.map((voice: { file: string }) => voice.file);
+  for (const name of [...new Set<string>(samples), "sourceNotice.md"]) {
     const from = resolve(source, name), to = resolve(target, name);
     const info = await lstat(from);
     if (!info.isFile() || info.isSymbolicLink()) throw new Error("内置声音素材必须是普通文件");

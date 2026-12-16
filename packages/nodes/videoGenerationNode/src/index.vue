@@ -237,38 +237,38 @@
 </template>
 
 <script setup lang="ts">
-import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
+import mediaNodePreview from "@mydream/node-shared/mediaNodePreview";
 import { computed, inject, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch, type Component } from "vue";
 import { ElDialog } from "element-plus";
-import type { PlazaSelection } from "@toonflow/node-shared/plazaSelection";
+import type { PlazaSelection } from "@mydream/node-shared/plazaSelection";
 import { cameraLabel, guidanceText, type CameraSettings, type Guidance } from "./guidance";
 import cameraPicker from "./components/cameraPicker.vue";
 import { ElButton, ElCard, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
 import { IconPlayerPlayFilled, IconSparkles, IconPlayerPlay, IconPlayerPause, IconTrash, IconTransfer, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconChevronDown, IconUserScan, IconWorld, IconLayoutGrid, IconUpload, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize, IconMinimize } from "@tabler/icons-vue";
-import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeMediaResult, type NodeVideoRequest, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
-import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import { getVideoModeRatios } from "@toonflow/providers";
-import modelSelect from "@toonflow/node-shared/modelSelect";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import { useNodeGeneration, type NodeGenerationTask } from "@toonflow/node-shared/useNodeGeneration";
-import { useNodePersistence } from "@toonflow/nodes-scaffold/nodeDocument";
-import { getModelFormValues, useModelForm } from "@toonflow/node-shared/useModelForm";
-import { useNodeReferences, useReferenceUpload } from "@toonflow/node-shared/useNodeReferences";
-import { getPromptText } from "@toonflow/node-shared/promptText";
-import promptInput from "@toonflow/node-shared/promptInput";
-import videoPlayer from "@toonflow/node-video/videoPlayer";
-import videoFilmstrip from "@toonflow/node-video/videoFilmstrip";
-import { processVideo, spliceVideo } from "@toonflow/node-video/videoProcessing";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
-import videoActions from "@toonflow/node-video/videoActions";
-import referenceItem from "@toonflow/node-shared/referenceItem";
-import mediaHistory from "@toonflow/node-shared/mediaHistory";
-import { mediaGenerationButton, mediaGenerationCard } from "@toonflow/node-shared/mediaStudio";
-import mediaEmpty from "@toonflow/node-shared/mediaEmpty";
-import guideArtwork from "@toonflow/node-shared/guideArtwork";
-import mediaPrice from "@toonflow/node-shared/mediaPrice";
-import { useMediaPrice } from "@toonflow/node-shared/useMediaPrice";
+import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeMediaResult, type NodeVideoRequest, type NodeHandle } from "@mydream/nodes-scaffold/runtime";
+import { groupNodeModels } from "@mydream/node-shared/groupNodeModels";
+import { getVideoModeRatios } from "@mydream/providers";
+import modelSelect from "@mydream/node-shared/modelSelect";
+import { showNodeError } from "@mydream/node-shared/showNodeError";
+import { useNodeGeneration, type NodeGenerationTask } from "@mydream/node-shared/useNodeGeneration";
+import { useNodePersistence } from "@mydream/nodes-scaffold/nodeDocument";
+import { getModelFormValues, useModelForm } from "@mydream/node-shared/useModelForm";
+import { useNodeReferences, useReferenceUpload } from "@mydream/node-shared/useNodeReferences";
+import { getPromptText } from "@mydream/node-shared/promptText";
+import promptInput from "@mydream/node-shared/promptInput";
+import videoPlayer from "@mydream/node-video/videoPlayer";
+import videoFilmstrip from "@mydream/node-video/videoFilmstrip";
+import { processVideo, spliceVideo } from "@mydream/node-video/videoProcessing";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
+import mediaToolMenu from "@mydream/node-shared/mediaToolMenu";
+import videoActions from "@mydream/node-video/videoActions";
+import referenceItem from "@mydream/node-shared/referenceItem";
+import mediaHistory from "@mydream/node-shared/mediaHistory";
+import { mediaGenerationButton, mediaGenerationCard } from "@mydream/node-shared/mediaStudio";
+import mediaEmpty from "@mydream/node-shared/mediaEmpty";
+import guideArtwork from "@mydream/node-shared/guideArtwork";
+import mediaPrice from "@mydream/node-shared/mediaPrice";
+import { useMediaPrice } from "@mydream/node-shared/useMediaPrice";
 import generationSettings from "./components/generationSettings.vue";
 import frameReferences from "./components/frameReferences.vue";
 
@@ -1016,19 +1016,19 @@ async function togglePreview(mode: PreviewMode) {
 }
 
 onMounted(() => {
-  window.addEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.addEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.addEventListener("myDream:plugin-installed", refreshProviderModels);
+  window.addEventListener("myDream:provider-config-changed", refreshProviderModels);
   void loadModels().catch(error => { if (!disposed) showNodeError(error, "模型读取失败"); });
 });
 onScopeDispose(() => {
   disposed = true;
-  window.removeEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.removeEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.removeEventListener("myDream:plugin-installed", refreshProviderModels);
+  window.removeEventListener("myDream:provider-config-changed", refreshProviderModels);
   generationController?.abort();
 });
 
 async function refreshProviderModels(event?: Event) {
-  if (event?.type === "toonflow:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
+  if (event?.type === "myDream:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
   try {
     await generation;
     if (!disposed && !deleting.value) await loadModels();
@@ -1067,7 +1067,7 @@ function loadModels() {
   modelsLoading.value = true;
   modelsRequest = ai.getMediaModels().then((items) => {
     if (disposed || deleting.value || generating.value && models.value.length) return;
-    models.value = items.filter(item => item.type === "video" && (!data.value.retake || (item.providerId.toLowerCase() === "toonflow" && item.modelId === "Seedance 2.5")));
+    models.value = items.filter(item => item.type === "video" && (!data.value.retake || (item.providerId.toLowerCase() === "mydream" && item.modelId === "Seedance 2.5")));
     // ACT: 只给空配置选默认模型（优先上次手动选择的），保留暂时不可用的旧选择及其参数。
     if (!data.value.model || (data.value.retake && !findNodeModel(models.value, data.value.model))) {
       const choice = findNodeModel(models.value, modelMemory.get()) ?? modelGroups.value[0]?.models[0];
@@ -1318,7 +1318,7 @@ async function prepareVideo(signal?: AbortSignal, requireDriver = false) {
   if (/@(?:首帧|时长)\s*\(/.test(request.prompt)) throw new Error("首帧或时长语法尚未解析，请检查素材、模型和时长档位，再重新粘贴");
   await context.save(signal);
   const response = await fetch("/api/localEngines/prepareVideo", {
-    method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+    method: "POST", headers: { "Content-Type": "application/json", "x-mydream-workspace": "1" },
     body: JSON.stringify({ directory: context.directory, request }), signal,
   });
   const result = await response.json();

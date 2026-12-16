@@ -31,10 +31,10 @@
 import { computed, ref } from "vue";
 import { ElButton, ElPopover } from "element-plus";
 import { IconArrowsExchange, IconChevronDown, IconPhotoPlus } from "@tabler/icons-vue";
-import type { NodeInputValue } from "@toonflow/nodes-scaffold/values";
-import referenceCard from "@toonflow/node-shared/referenceCard";
+import type { NodeInputValue } from "@mydream/nodes-scaffold/values";
+import referenceCard from "@mydream/node-shared/referenceCard";
 import { useVueFlow } from "@vue-flow/core";
-import { nodeImageDragType, readNodeImageDrag } from "@toonflow/node-shared/nodeReferenceDrag";
+import { nodeImageDragType, readNodeImageDrag } from "@mydream/node-shared/nodeReferenceDrag";
 
 type FrameRole = "first" | "last";
 const props = defineProps<{ items: NodeInputValue[]; assignments: Partial<Record<FrameRole, string | null>>; choices: { id: string; name: string; disabled?: boolean }[]; disabled?: boolean; firstOnly?: boolean }>();

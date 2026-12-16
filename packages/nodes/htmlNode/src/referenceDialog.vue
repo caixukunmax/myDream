@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
-import type { WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import type { WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
 import type { Artifact, Shot } from "./artifact";
 import { suggestShotNumber, type ReferenceAction } from "./referenceActions";
 import mediaImage from "./mediaImage.vue";

@@ -2,11 +2,11 @@ import express from "express";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { resolve } from "node:path";
-import { mkdir, readFile, readdir, rm, writeAtomic } from "@toonflow/file";
-import { getMissingBrowserFeatures } from "@toonflow/web/browserCapabilities";
-import { createRemoteConnection } from "@toonflow/server/remoteConnection";
-import { languageRequest, translateError, translateMessage } from "@toonflow/server/i18n";
-import { getRuntimePlatform, setRuntimeHost } from "@toonflow/server/platform";
+import { mkdir, readFile, readdir, rm, writeAtomic } from "@mydream/file";
+import { getMissingBrowserFeatures } from "@mydream/web/browserCapabilities";
+import { createRemoteConnection } from "@mydream/server/remoteConnection";
+import { languageRequest, translateError, translateMessage } from "@mydream/server/i18n";
+import { getRuntimePlatform, setRuntimeHost } from "@mydream/server/platform";
 import config from "../../../electrobun.config";
 
 const fromSource = import.meta.path.endsWith(".ts");
@@ -105,7 +105,7 @@ let stopAutomations: (() => Promise<void>) | undefined;
 if (connection.proxy) {
   app.use(connection.proxy);
 } else {
-  const { createApp } = await import("@toonflow/server/app");
+  const { createApp } = await import("@mydream/server/app");
   toonflow = await createApp({
     webRoot: resolve(resources, "web"),
     appVersion: config.app.version,
@@ -130,9 +130,9 @@ const address = server.address();
 if (!address || typeof address === "string") throw new Error("无法获取本地服务端口");
 origin = `http://127.0.0.1:${address.port}`;
 if (toonflow) {
-  const { initializeMcpRuntime } = await import("@toonflow/server/mcp");
+  const { initializeMcpRuntime } = await import("@mydream/server/mcp");
   await initializeMcpRuntime(toonflow, origin, resolve(resources, fromSource ? "mcp/stdio.js" : "stdio.js"), undefined, { Cookie: `toonflowMobile=${token}` });
-  const automations = await import("@toonflow/server/agent/automations");
+  const automations = await import("@mydream/server/agent/automations");
   stopAutomations = automations.stopAutomations;
   automations.startAutomations();
 }

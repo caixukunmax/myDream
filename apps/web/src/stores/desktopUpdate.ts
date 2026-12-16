@@ -1,7 +1,7 @@
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import axios from "axios";
 import { computed, ref, shallowRef, watch } from "vue";
-import type { updateSnapshot } from "@toonflow/server/desktop";
+import type { updateSnapshot } from "@mydream/server/desktop";
 import { settings } from "@/stores/settings";
 import { actualPlatform } from "@/lib/platform";
 
@@ -148,7 +148,7 @@ export function runDesktopUpdate(nextAction: NonNullable<typeof desktopUpdateAct
     const progressTask = progressController && observeDownloadProgress(source, AbortSignal.any([controller.signal, progressController.signal]));
     try {
       const { data } = await axios.post<{ data: updateSnapshot }>(`/api/desktop/update/${nextAction}`, null, {
-        headers: { "x-toonflow-desktop": "1" }, signal: controller.signal,
+        headers: { "x-mydream-desktop": "1" }, signal: controller.signal,
         // Windows 的两份清单各最多请求四次，另留系统代理解析和退避时间。
         timeout: nextAction === "check" ? 120000 : nextAction === "apply" ? 180000 : 0,
       }).finally(async () => {

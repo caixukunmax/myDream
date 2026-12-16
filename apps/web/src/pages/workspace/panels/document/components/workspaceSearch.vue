@@ -62,10 +62,11 @@
 </template>
 
 <script setup lang="ts">
+import { hasCanvasMarker } from "@mydream/server/projectData";
 import axios from "axios";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { ElAlert, ElButton, ElCheckbox, ElDialog, ElInput, type InputInstance } from "element-plus";
-import { msg, t, translate, type MessageDescriptor } from "@toonflow/i18n/vue";
+import { msg, t, translate, type MessageDescriptor } from "@mydream/i18n/vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 
 type SearchMatch = { start: number; end: number; line: number; column: number; before: string; text: string; after: string };
@@ -143,8 +144,8 @@ function findMatches(text: string, needle: string, matchCase: boolean, limit: nu
 
 function isCanvasText(path: string, text: string) {
   if (!/\.json$/i.test(path)) return false;
-  try { return JSON.parse(text)?.toonflowCanvas === true; }
-  catch { return /^\s*\{/.test(text) && /"toonflowCanvas"\s*:\s*true\b/.test(text); }
+  try { return hasCanvasMarker(JSON.parse(text)); }
+  catch { return /^\s*\{/.test(text) && /"(?:myDreamCanvas|toonflowCanvas)"\s*:\s*true\b/.test(text); }
 }
 
 function failureMessage(error: unknown) {

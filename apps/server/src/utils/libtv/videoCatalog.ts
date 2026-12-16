@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { mkdir, readFile, writeAtomicSync } from "@toonflow/file";
-import { aspectRatioPattern, type Provider } from "@toonflow/providers";
+import { mkdir, readFile, writeAtomicSync } from "@mydream/file";
+import { aspectRatioPattern, type Provider } from "@mydream/providers";
 import { libtvDirectory } from "./cli";
 import { activeClient } from "./oauth";
 import { withLibTvConnection, type LibTvConnection } from "./mcp";

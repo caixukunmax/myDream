@@ -24,7 +24,7 @@
 import { computed, ref, watch } from "vue";
 import { IconBox } from "@tabler/icons-vue";
 import { directorCover, previewClip, previewImageBlob, previewSheet } from "./previewMedia";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import type { Entry } from "./catalog";
 
@@ -41,7 +41,7 @@ const background = computed(() => {
 const src = ref(""), failed = ref(false), progress = ref(0);
 const videoReady = ref(false);
 const canCopyImage = computed(() => !!sheet.value || (!failed.value && !video.value && !!src.value));
-defineExpose({ canCopyImage, imageBlob: () => previewImageBlob(sheet.value, src.value) });
+defineExpose({ canCopyImage, imageBlob: () => previewImageBlob(sheet.value, props.entry.hasDirectorCover && !file.value ? src.value.replace("/thumbs/", "/images/").replace(/\.jpg$/, ".png") : src.value) });
 watch([file, () => props.entry.id], async ([value, id], _, cleanup) => {
   src.value = clip.value || "";
   videoReady.value = false;
@@ -51,7 +51,7 @@ watch([file, () => props.entry.id], async ([value, id], _, cleanup) => {
     if (props.entry.hasDirectorCover) {
       const controller = new AbortController();
       cleanup(() => controller.abort());
-      const cover = await directorCover(id, controller.signal).catch(() => "");
+      const cover = await directorCover(id, controller.signal, props.full).catch(() => "");
       if (!controller.signal.aborted) src.value = cover;
     }
     return;

@@ -51,18 +51,18 @@ import { computed, inject, nextTick, onMounted, onScopeDispose, ref, watch, type
 import { useVueFlow } from "@vue-flow/core";
 import { ElAlert, ElButton, ElDialog, ElPopover, ElMessage, ElMessageBox } from "element-plus";
 import { IconEdit, IconFileText, IconSparkles, IconArrowUp, IconBookmarkPlus, IconDots, IconCopy, IconDownload, IconMaximize, IconMinimize, IconX, IconAlignLeft, IconMovie, IconPhoto, IconMusic, IconBooks, IconLanguage, IconPlayerStop } from "@tabler/icons-vue";
-import { usePromptLibrary } from "@toonflow/node-shared/promptLibrary";
-import { getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelSelection, z, type NodeAiModel, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
-import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import modelSelect from "@toonflow/node-shared/modelSelect";
-import { useNodeReferences } from "@toonflow/node-shared/useNodeReferences";
-import { useMediaToolResult } from "@toonflow/node-shared/mediaTools";
+import { usePromptLibrary } from "@mydream/node-shared/promptLibrary";
+import { getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelSelection, z, type NodeAiModel, type NodeHandle } from "@mydream/nodes-scaffold/runtime";
+import { groupNodeModels } from "@mydream/node-shared/groupNodeModels";
+import modelSelect from "@mydream/node-shared/modelSelect";
+import { useNodeReferences } from "@mydream/node-shared/useNodeReferences";
+import { useMediaToolResult } from "@mydream/node-shared/mediaTools";
 import markdownEditor from "./markdownEditor.vue";
 import markdownPreview from "./markdownPreview.vue";
-import referenceItem from "@toonflow/node-shared/referenceItem";
-import promptInput from "@toonflow/node-shared/promptInput";
+import referenceItem from "@mydream/node-shared/referenceItem";
+import promptInput from "@mydream/node-shared/promptInput";
 import promptTemplates from "./promptTemplates.vue";
-import { useNodeDocumentState, type NodeDocumentContext } from "@toonflow/nodes-scaffold/nodeDocument";
+import { useNodeDocumentState, type NodeDocumentContext } from "@mydream/nodes-scaffold/nodeDocument";
 
 type PromptModel = NonNullable<InstanceType<typeof promptInput>["$props"]["modelValue"]>;
 

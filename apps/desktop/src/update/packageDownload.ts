@@ -1,8 +1,8 @@
-import { appProduct } from "@toonflow/server/product";
-import { createWriteStream, lstatSync, readFileSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
-import type { updateSnapshot } from "@toonflow/server/desktop";
-import { t } from "@toonflow/server/i18n";
+import { appProduct } from "@mydream/server/product";
+import { createWriteStream, lstatSync, readFileSync } from "@mydream/file";
+import { file } from "@mydream/file/bun";
+import type { updateSnapshot } from "@mydream/server/desktop";
+import { t } from "@mydream/server/i18n";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";

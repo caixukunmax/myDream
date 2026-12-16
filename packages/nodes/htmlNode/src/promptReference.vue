@@ -17,8 +17,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ElPopover } from "element-plus";
-import type { WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
+import type { WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
+import { useMediaPreview } from "@mydream/node-shared/mediaPreview";
 import { workspacePath, type PromptMedia } from "./artifact";
 
 const props = defineProps<{ name: string; text: string; matches: PromptMedia[]; files: WorkspaceFiles; editing: boolean; plain?: boolean; placement?: "top-start" | "right-start"; fallbackPlacements?: ("bottom-start" | "left-start" | "top-start" | "right-start")[] }>();

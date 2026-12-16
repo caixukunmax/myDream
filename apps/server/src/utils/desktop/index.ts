@@ -1,15 +1,15 @@
 import { appProduct } from "@/lib/product";
 import { basename } from "node:path";
-import { file } from "@toonflow/file/bun";
+import { file } from "@mydream/file/bun";
 import type { Request } from "express";
 import conf from "@/utils/conf";
 import type { DesktopRuntime, desktopUpdateAttempt, updateSnapshot } from "@/types/desktop";
 import { msg, translateError, translateMessage } from "@/lib/i18n";
-import { messageError } from "@toonflow/i18n/errors";
+import { messageError } from "@mydream/i18n/errors";
 
 const updateBaseUrls = {
   official: "https://api.toonflow.net/web/version/desktopUpdates",
-  github: "https://github.com/HBAI-Ltd/Toonflow-app/releases/latest/download",
+  github: "https://github.com/caixukunmax/myDream/releases/latest/download",
 };
 const updateRuntimeId = crypto.randomUUID();
 let cancelledUpdateAttempt: string | undefined;
@@ -62,7 +62,7 @@ function getInstallFailure(local: Awaited<ReturnType<DesktopRuntime["updater"]["
     currentVersion: local.version,
     currentHash: local.hash,
     message: translateMessage(message),
-    downloadUrl: appProduct.localOnly ? "https://github.com/caixukunmax/myDream/releases/latest" : "https://github.com/HBAI-Ltd/Toonflow-app/releases/latest",
+    downloadUrl: appProduct.localOnly ? "https://github.com/caixukunmax/myDream/releases/latest" : "https://github.com/caixukunmax/myDream/releases/latest",
   };
 }
 

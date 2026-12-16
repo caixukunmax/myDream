@@ -2,7 +2,7 @@ import axios from "axios";
 import { ElMessage } from "element-plus";
 import { actualPlatform } from "./platform";
 
-const headers = { "x-toonflow-desktop": "1" };
+const headers = { "x-mydream-desktop": "1" };
 
 export async function readClipboardText(): Promise<string> {
   if (!actualPlatform.isDesktop) return navigator.clipboard.readText();

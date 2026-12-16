@@ -55,7 +55,7 @@
         <p>{{ snapshot.installFailure.message }}</p>
         <p>请前往当前项目的 GitHub 发布页，选择适合当前系统的完整安装包，关闭客户端后重新安装。</p>
         <el-button tag="a" type="primary" size="small" :href="snapshot.installFailure.downloadUrl" target="_blank" rel="noopener noreferrer">前往下载页</el-button>
-        <el-button v-if="!appProduct.localOnly" tag="a" size="small" href="https://toonflow.net" target="_blank" rel="noopener noreferrer">前往官网</el-button>
+        <el-button v-if="!appProduct.localOnly" tag="a" size="small" href="https://github.com/caixukunmax/myDream" target="_blank" rel="noopener noreferrer">前往官网</el-button>
       </div>
     </el-card>
 
@@ -219,9 +219,9 @@
 </template>
 
 <script setup lang="ts">
-import { translate, t } from "@toonflow/i18n/vue";
+import { translate, t } from "@mydream/i18n/vue";
 
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref } from "vue";
 import { publicWeb } from "@/stores/multiTenant";
 import axios from "axios";
@@ -241,7 +241,7 @@ import {
   IconQrcode,
 } from "@tabler/icons-vue";
 import dreamMark from "@/components/dreamMark.vue";
-import type { Sponsor } from "@toonflow/server/channel";
+import type { Sponsor } from "@mydream/server/channel";
 import http from "@/lib/http";
 import { saveSettings } from "@/stores/settings";
 import {
@@ -259,7 +259,7 @@ import {
 
 const messageMarkdown = defineAsyncComponent(() => import("@/components/messageMarkdown.vue"));
 const privacy = defineAsyncComponent(() => import("./privacy.vue"));
-const repositoryUrl = appProduct.localOnly ? "https://github.com/caixukunmax/myDream" : "https://github.com/HBAI-Ltd/Toonflow-app";
+const repositoryUrl = appProduct.localOnly ? "https://github.com/caixukunmax/myDream" : "https://github.com/caixukunmax/myDream";
 const communityUrl = "https://work.weixin.qq.com/u/vc66e4c7f8432af0d8?v=5.0.13.84802&bb=c03c3ad130";
 const clientBuild = ref<{ version: string; channel: string }>();
 const currentVersion = computed(() => actualPlatform.isDesktop && actualPlatform.isRemoteConnection

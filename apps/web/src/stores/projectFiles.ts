@@ -1,5 +1,5 @@
-import { appProduct } from "@toonflow/server/product";
-import { deviceStores, projectData, restoreProjectData, type ProjectData, type Stores } from "@toonflow/server/projectData";
+import { appProduct } from "@mydream/server/product";
+import { deviceStores, projectData, restoreProjectData, type ProjectData, type Stores } from "@mydream/server/projectData";
 import { ElMessage } from "element-plus";
 import http from "@/lib/http";
 import { actualPlatform } from "@/lib/platform";
@@ -19,7 +19,7 @@ export async function loadProjectFile(directory: string, stores: Stores) {
 export async function loadProjectFiles(settings: Record<string, unknown>) {
   if (!enabled || settings.multiTenantEnabled) return;
   const stores = settings.stores as Stores | undefined;
-  const projects = stores?.["toonflow.projectList"];
+  const projects = stores?.["myDream.projectList"];
   if (!stores || !projects) return;
   // 离线磁盘不阻止启动，原有列表保留供用户重新定位。
   for (const { directory, name } of [...projects.projectList, ...(projects.removedProjects ?? [])]) {
@@ -32,7 +32,7 @@ export async function loadProjectFiles(settings: Record<string, unknown>) {
 
 export async function saveProjectFiles(settings: Record<string, unknown>) {
   const stores = settings.stores as Stores | undefined;
-  const projects = stores?.["toonflow.projectList"];
+  const projects = stores?.["myDream.projectList"];
   if (!stores || !projects || !snapshots.size) return;
   for (const { directory } of projects.projectList) {
     const snapshot = snapshots.get(directory);

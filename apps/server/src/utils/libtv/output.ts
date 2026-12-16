@@ -1,5 +1,5 @@
 import { setTimeout } from "node:timers/promises";
-import type { ProviderTools } from "@toonflow/providers";
+import type { ProviderTools } from "@mydream/providers";
 import { withConsumption } from "@/utils/media/consumption";
 import type { LibTvConnection } from "./mcp";
 

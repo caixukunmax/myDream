@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeAtomic } from "@toonflow/file";
+import { cp, mkdir, readFile, writeAtomic } from "@mydream/file";
 import { dirname, join, resolve } from "node:path";
 
 // 显式执行的供应商准备步骤：在官方 1.0.57 上补齐 thread_id 透传与只读 JSON 查询。
@@ -42,7 +42,7 @@ await patchFile("cmd/get_thread.go", [
   ["\t\t\tresult, err := common.GetThread(cmd.Context(), &opts, runner)", '\t\t\tresult, err := common.GetThread(cmd.Context(), &opts, runner)\n\t\t\tif rawJSON && result != nil {\n\t\t\t\tdata := json.RawMessage(result.RawData)\n\t\t\t\tif len(data) == 0 { data = json.RawMessage("null") }\n\t\t\t\treturn common.WriteJSON(stdout, map[string]any{"ret": result.Ret, "errmsg": result.Errmsg, "log_id": result.LogID, "data": data})\n\t\t\t}'],
   ['\tcmd.Flags().StringVar(&opts.ThreadID,', '\tcmd.Flags().BoolVar(&rawJSON, "json", false, "return structured thread response without triggering generation")\n\tcmd.Flags().StringVar(&opts.ThreadID,'],
 ]);
-const goExecutable = process.env.TOONFLOW_GO_PATH || "go";
+const goExecutable = process.env.MYDREAM_GO_PATH || "go";
 const environment = { ...process.env, GOPATH: join(projectDirectory, "build", "xyqGoPath"), GOCACHE: join(projectDirectory, "build", "xyqGoCache"), GOTOOLCHAIN: "local" };
 async function run(args: string[]) {
   const child = Bun.spawn([goExecutable, ...args], { cwd: sourceDirectory, env: environment, stdio: ["ignore", "inherit", "inherit"], windowsHide: true });
@@ -51,7 +51,7 @@ async function run(args: string[]) {
 await run(["fmt", "./cmd/...", "./internal/..."]);
 const binaryDirectory = join(projectDirectory, "build", "xyqCli");
 await mkdir(binaryDirectory, { recursive: true });
-await run(["build", "-trimpath", "-ldflags", "-s -w -X github.com/Pippit-dev/pippit-cli/internal/version.Version=1.0.57-toonflow.1", "-o", join(binaryDirectory, process.platform === "win32" ? "pippit-tool-cli.exe" : "pippit-tool-cli"), "."]);
+await run(["build", "-trimpath", "-ldflags", "-s -w -X github.com/Pippit-dev/pippit-cli/internal/version.Version=1.0.57-myDream.1", "-o", join(binaryDirectory, process.platform === "win32" ? "pippit-tool-cli.exe" : "pippit-tool-cli"), "."]);
 await cp(join(packageDirectory, "LICENSE"), join(binaryDirectory, "license.txt"));
-await writeAtomic(join(binaryDirectory, "source.json"), JSON.stringify({ version: metadata.version, revision, patch: "toonflowThreadReuse1" }, null, 2));
+await writeAtomic(join(binaryDirectory, "source.json"), JSON.stringify({ version: metadata.version, revision, patch: "myDreamThreadReuse1" }, null, 2));
 console.log("已准备支持会话复用的小云雀 CLI");

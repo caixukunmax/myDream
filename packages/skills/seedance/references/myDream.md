@@ -1,8 +1,8 @@
-# Toonflow 型号路由与素材适配
+# myDream 型号路由与素材适配
 
 ## 获取规则与真实型号
 
-用户给了 `toonflow.nodeRef`，通过宿主当前引用能力定位项目、画布与稳定 nodeId，再查询视频节点 `getConfig`。模型选择来自 `config.providerId/modelId`，不是节点名称；用户未授权切换时保留当前已选型号。
+用户给了 `myDream.nodeRef`，通过宿主当前引用能力定位项目、画布与稳定 nodeId，再查询视频节点 `getConfig`。模型选择来自 `config.providerId/modelId`，不是节点名称；用户未授权切换时保留当前已选型号。
 
 当前视频节点会返回 `promptRules: { skill, path }` 或 `null`。其中 skill 是技能名，path 是该技能目录内的资料相对路径。先通过 skillOperator.list/read 或 available_skills 查找实际安装的 `seedance` 并读取 SKILL.md，再按 path 读取专用规则；不要把源码路径当运行时路径，不用跨技能 `../`。
 

@@ -96,15 +96,15 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect, type Component } from "vue";
 import { useVueFlow, type ConnectingHandle, type GraphNode, type HandleType } from "@vue-flow/core";
-import { getAssetOutputs, isTypeCompatible, useNodeEvent, validateConnection, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
+import { getAssetOutputs, isTypeCompatible, useNodeEvent, validateConnection, type NodeHandle } from "@mydream/nodes-scaffold/runtime";
 import { ElMessage } from "element-plus";
 import type { DropdownInstance } from "element-plus";
 import selectionHandle from "./selectionHandle.vue";
-import cascadeMenuItems, { type CascadeMenuItem } from "@toonflow/node-shared/cascadeMenuItems";
-import { translate } from "@toonflow/i18n/vue";
+import cascadeMenuItems, { type CascadeMenuItem } from "@mydream/node-shared/cascadeMenuItems";
+import { translate } from "@mydream/i18n/vue";
 import { generalSettings } from "@/stores/settings";
-import { filterNodeMenu, getCreationNodes, resolveNodeMenu } from "@toonflow/server/nodeMenu";
-import { appProduct } from "@toonflow/server/product";
+import { filterNodeMenu, getCreationNodes, resolveNodeMenu } from "@mydream/server/nodeMenu";
+import { appProduct } from "@mydream/server/product";
 import { getSelectionConnections } from "../selectionConnections";
 import { getSelectionRoots, getSelectionTree } from "../selectionNodes";
 import { arrangeSelection } from "../arrangeSelection";

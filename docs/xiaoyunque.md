@@ -21,19 +21,19 @@ Key 单独保存在应用数据目录的 `xyq/settings.json`，采用原子写�
 
 服务端固定依赖 `@pippit-dev/cli@1.0.57`，通过官方原生 CLI 调用图片、视频、模型查询功能，不自行实现其 HTTP 协议。桌面程序自带 CLI。
 
-官方 1.0.57 的独立生成命令没有暴露 `thread_id`。本项目保留官方上传、鉴权、参数和查询实现，显式编译最小补丁：给图片和视频增加 `--thread-id`，给只读 `get-thread` 增加 `--json`。产物版本为 `1.0.57-toonflow.1`，来源信息随包保存。
+官方 1.0.57 的独立生成命令没有暴露 `thread_id`。本项目保留官方上传、鉴权、参数和查询实现，显式编译最小补丁：给图片和视频增加 `--thread-id`，给只读 `get-thread` 增加 `--json`。产物版本为 `1.0.57-myDream.1`，来源信息随包保存。
 
 先安装仓库依赖并准备 Go 1.23 或更新的工具链，然后从仓库根目录显式执行（不会修改全局 CLI 或 Skill）：
 
 ```powershell
 # Go 已在 PATH 时可省略此环境变量
-$env:TOONFLOW_GO_PATH = '你的 Go 工具链目录/bin/go.exe'
+$env:MYDREAM_GO_PATH = '你的 Go 工具链目录/bin/go.exe'
 bun apps/server/scripts/prepareXyqCli.ts
 ```
 
 准备步骤使用固定 npm 包源码，以及官方提交 `2d4f74b63341f8d1c7f1c8b9206672b0a0b951d9` 的 Go 模块清单与入口，在 `build/xyqCli/` 输出补丁二进制、MIT 许可证和来源记录。之后执行项目已有的服务端和前端构建，复制到 `build/server/xyq/`。正常构建和应用启动不隐式下载或编译。
 
-手动 Key 模式通过子进程环境变量 `XYQ_ACCESS_KEY` 传入当前设置的 Key，不放入命令参数。CLI 运行目录内固定 `https://xyq.jianying.com` 为服务地址，使用显式 `--team-id`，不自动切换账号或空间。生成来源为 `toonflow`。
+手动 Key 模式通过子进程环境变量 `XYQ_ACCESS_KEY` 传入当前设置的 Key，不放入命令参数。CLI 运行目录内固定 `https://xyq.jianying.com` 为服务地址，使用显式 `--team-id`，不自动切换账号或空间。生成来源为 `myDream`。
 
 ## 模型和任务
 

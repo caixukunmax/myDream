@@ -4,7 +4,7 @@ description: 为 MiniMax H3 编写、改写与检查视频提示词。适用于�
 metadata:
  version: "1.0.3"
  displayName: H3 提示词编写与检查
- author: Toonflow
+ author: myDream
 ---
 
 # H3 提示词编写与检查
@@ -16,7 +16,7 @@ metadata:
 1. 沿用已确定的人物、事件、时长、画幅、风格与语言。单镜头任务直接处理，不强制角色三视图、九宫格、整集分镜或固定问卷；不添加黑色占位首帧。
 2. 给了节点引用时，先通过宿主的引用定位能力找到真实节点，再查询其 `getConfig` 与参考素材。核实模型、原始 mode、首尾槽位、输入顺序和实际可选参数；不要凭节点名称或缩略图顺序推断。
 3. 无节点、无素材读取能力时，可以依据用户提供的信息写草稿；明确哪些绑定或画面细节未核实。不要编造 ID、素材、接口或“已检查”结论。已有足够信息就继续，只有关键冲突才问。
-4. 按实际输入选格式，读取 [格式与模式](references/formats.md)；在 Toonflow 中操作节点或绑定素材时再读 [宿主适配](references/toonflow.md)。
+4. 按实际输入选格式，读取 [格式与模式](references/formats.md)；在 myDream 中操作节点或绑定素材时再读 [宿主适配](references/myDream.md)。
 5. 写稿前读取 [声音、摄影与动作约束](references/constraints.md)，把本次要求落实为可见、可听、可核验的状态。
 
 ## 模式决定结构

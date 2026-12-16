@@ -1,4 +1,4 @@
-import type { PlazaCategory, PlazaSelection } from "@toonflow/node-shared/plazaSelection";
+import type { PlazaCategory, PlazaSelection } from "@mydream/node-shared/plazaSelection";
 
 export const cameraOptions = {
   相机: ["Auto", "Sony Venice", "Arri Alexa 35", "Arri Alexa 65", "Red V-Raptor", "Panavision DXL2", "Arricam LT", "ArriFlex 435", "IMAX Keighley", "IMAX Film Camera"],

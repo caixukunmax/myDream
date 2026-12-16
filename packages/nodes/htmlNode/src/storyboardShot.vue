@@ -42,14 +42,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { ElPopover } from "element-plus";
-import type { WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import type { WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
 import type { MediaReference, PromptMaterialOption, PromptMedia, Shot } from "./artifact";
-import { findNamedPromptReferences } from "@toonflow/node-shared/namedPromptReferences";
+import { findNamedPromptReferences } from "@mydream/node-shared/namedPromptReferences";
 import { shotPrompt } from "./artifact";
 import mediaImage from "./mediaImage.vue";
 import promptReference from "./promptReference.vue";
 import promptMaterialMenu from "./promptMaterialMenu.vue";
-import { usePromptLibrary } from "@toonflow/node-shared/promptLibrary";
+import { usePromptLibrary } from "@mydream/node-shared/promptLibrary";
 import type { ReferenceAction } from "./referenceActions";
 const props = defineProps<{ shot: Shot; files: WorkspaceFiles; editing: boolean; promptMedia: PromptMedia[]; referenceBusy: boolean; dropBeforeId?: string | null; dropAtEnd?: boolean }>();
 const emit = defineEmits<{ patch: [patch: Partial<Shot>]; upload: []; canvas: []; enlarge: [reference: MediaReference]; referenceAction: [action: ReferenceAction]; referenceDialog: [mode: "create" | "move", referenceId: string]; referencePointerStart: [referenceId: string, event: PointerEvent] }>();

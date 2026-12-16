@@ -33,7 +33,7 @@ Thumbs.db
 .claude
 
 # Local projects and runtime state; bundled libraries live in resources/ or apps/web/public/.
-/.toonflow-runtime/
+/.mydream-runtime/
 /workspaces/
 /projects/
 /assets/

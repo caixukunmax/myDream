@@ -1,12 +1,12 @@
 import { computed, h, inject, nextTick, onScopeDispose, ref, render } from "vue";
 import { useNode, useVueFlow, type Node } from "@vue-flow/core";
 import { IconMusic } from "@tabler/icons-vue";
-import { isTypeCompatible, validateConnection, type NodeData } from "@toonflow/nodes-scaffold/connection";
-import { useNodePersistence } from "@toonflow/nodes-scaffold/nodeDocument";
-import { uploadNodeFile, useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
+import { isTypeCompatible, validateConnection, type NodeData } from "@mydream/nodes-scaffold/connection";
+import { useNodePersistence } from "@mydream/nodes-scaffold/nodeDocument";
+import { uploadNodeFile, useNodeFiles } from "@mydream/nodes-scaffold/workspaceFiles";
 import { getMediaMimeType } from "./mediaTypes";
-import { useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
-import { isNodeOutput, type NodeInputValue, type NodeMediaValue } from "@toonflow/nodes-scaffold/values";
+import { useNodeEvent } from "@mydream/nodes-scaffold/nodeEvent";
+import { isNodeOutput, type NodeInputValue, type NodeMediaValue } from "@mydream/nodes-scaffold/values";
 import type { MentionItem } from "x-sender";
 
 export type ReferenceMention = MentionItem & { value: string; label?: string; dataType?: string; previewable?: boolean };

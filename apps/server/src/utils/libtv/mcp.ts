@@ -1,4 +1,4 @@
-import { connectMcpServer, isMcpUnauthorized } from "@toonflow/mcp/client";
+import { connectMcpServer, isMcpUnauthorized } from "@mydream/mcp/client";
 import { z } from "zod";
 import { appProduct } from "@/lib/product";
 import { activeClient, expireAccess, LoginRequired, mcpAccess, resource } from "./oauth";

@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mydream/i18n";
 
 type ReleaseNote = {
   label: string;
@@ -12,6 +12,16 @@ type ReleaseStep = {
 };
 
 export const updateSteps = markMessages<ReleaseStep[]>([
+  {
+    title: "myDream 2.0.6",
+    sections: [{
+      title: "资源管理",
+      notes: [
+        { label: "按需下载", text: "导演色卡原图、样音、用光手册和提示词预览视频可按需获取，渠道继续内置。" },
+        { label: "离线使用", text: "在设置中导入离线资源包或分组下载。可单独清理缓存，保留已有样音和项目文件。" },
+      ],
+    }],
+  },
   {
     title: "myDream 2.0.5",
     sections: [

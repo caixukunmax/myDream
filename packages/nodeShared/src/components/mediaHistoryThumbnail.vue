@@ -5,8 +5,8 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { IconPhoto } from "@tabler/icons-vue";
-import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
+import { useNodeFiles } from "@mydream/nodes-scaffold/workspaceFiles";
+import type { NodeMediaValue } from "@mydream/nodes-scaffold/values";
 
 const props = defineProps<{ file: NodeMediaValue }>();
 const failed = ref(false);

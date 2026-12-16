@@ -9,7 +9,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import type { WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
 import type { MediaReference, NavigationItem } from "./artifact";
 const props = defineProps<{ html: string; media: MediaReference[]; pageState: unknown; files: WorkspaceFiles }>();
 const emit = defineEmits<{ navigation: [items: NavigationItem[]]; active: [id: string]; state: [state: unknown] }>();
@@ -35,7 +35,7 @@ function frameBridge(channel: string, initialState: unknown) {
   let navigationQueued = false;
   let scrollQueued = false;
   let stateTimer: ReturnType<typeof setTimeout>;
-  Object.defineProperty(window, "toonflow", { value: {
+  Object.defineProperty(window, "myDream", { value: {
     getState: () => structuredClone(state),
     setState: (next: unknown) => {
       const encoded = JSON.stringify(next);
@@ -47,21 +47,21 @@ function frameBridge(channel: string, initialState: unknown) {
   const reportActive = () => {
     scrollQueued = false;
     const current = headings.filter(item => item.getBoundingClientRect().top <= 140).at(-1) || headings[0];
-    if (current) send("active", current.dataset.toonflowNav);
+    if (current) send("active", current.dataset.myDreamNav);
   };
   const collect = () => {
     navigationQueued = false;
     headings = [...document.querySelectorAll<HTMLElement>("h1,h2,h3,[data-nav-label]")].slice(0, 1000);
     const items = headings.map((element, index) => {
-      element.dataset.toonflowNav ||= `heading${index}`;
-      return { id: element.dataset.toonflowNav, label: (element.dataset.navLabel || element.textContent || "").trim().slice(0, 300) };
+      element.dataset.myDreamNav ||= `heading${index}`;
+      return { id: element.dataset.myDreamNav, label: (element.dataset.navLabel || element.textContent || "").trim().slice(0, 300) };
     });
     send("navigation", items); reportActive();
   };
   const observe = () => {
     collect();
     new MutationObserver(records => {
-      if (navigationQueued || !records.some(record => record.type !== "attributes" || record.attributeName !== "data-toonflow-nav")) return;
+      if (navigationQueued || !records.some(record => record.type !== "attributes" || record.attributeName !== "data-mydream-nav")) return;
       navigationQueued = true; setTimeout(collect, 100);
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-nav-label"] });
     document.addEventListener("scroll", () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(reportActive); } }, true);
@@ -69,7 +69,7 @@ function frameBridge(channel: string, initialState: unknown) {
   };
   window.addEventListener("message", event => {
     if (event.source !== parent || event.data?.channel !== channel || event.data?.kind !== "goto") return;
-    const target = headings.find(item => item.dataset.toonflowNav === event.data.value);
+    const target = headings.find(item => item.dataset.myDreamNav === event.data.value);
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", observe, { once: true }); else observe();

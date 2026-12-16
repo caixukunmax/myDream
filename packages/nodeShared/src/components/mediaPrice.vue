@@ -40,7 +40,7 @@
 import { computed, onScopeDispose, ref, watch } from "vue";
 import { ElButton, ElPopover, ElTooltip } from "element-plus";
 import { IconInfoCircle } from "@tabler/icons-vue";
-import { useNodeAi, type NodeMediaPriceRequest } from "@toonflow/nodes-scaffold/nodeAi";
+import { useNodeAi, type NodeMediaPriceRequest } from "@mydream/nodes-scaffold/nodeAi";
 import { requestConsumption, useMediaPrice, type MediaHistory, type MediaQuote } from "../useMediaPrice";
 
 const props = defineProps<{

@@ -2,9 +2,9 @@ import { withConsumption, consumptionPatch, recordBalanceEstimate } from "@/util
 import { randomUUID } from "node:crypto";
 import { isAbsolute, join, relative } from "node:path";
 import { setTimeout } from "node:timers/promises";
-import { mkdir, readFile, realpath, stat, writeFile } from "@toonflow/file";
-import type { Provider, ProviderTaskData } from "@toonflow/providers";
-import { getVideoModeRatios } from "@toonflow/providers";
+import { mkdir, readFile, realpath, stat, writeFile } from "@mydream/file";
+import type { Provider, ProviderTaskData } from "@mydream/providers";
+import { getVideoModeRatios } from "@mydream/providers";
 import { z } from "zod";
 import { callXyq, safeXyqMessage, xyqBalance } from "./cli";
 import { credentialId, getXyqConfig, rememberXyqThread, xyqDirectory, type XyqConfig } from "./config";
@@ -134,7 +134,7 @@ export async function generateXyqMedia(type: "image" | "video", request: ImageRe
       || video.duration !== undefined || video.resolution !== undefined || video.ratio !== undefined || video.mode !== undefined || video.generateAudio !== undefined) throw new Error("转成片继承样片素材、时长、比例和种子，请从样片的转成片按钮提交");
     const source = await getXyqDraft(draftSourceJobId, draftTaskId, config);
     // 只有显式携带已核实样片身份的独立请求才能进入第二阶段；查询和样片完成不调用此分支。
-    return submitXyqMedia(type, ["generate-video", "--model", selected.selector, "--draft-task-id", source.draftTaskId, "--source", "toonflow"], randomUUID(), config, saveTaskData, signal,
+    return submitXyqMedia(type, ["generate-video", "--model", selected.selector, "--draft-task-id", source.draftTaskId, "--source", "myDream"], randomUUID(), config, saveTaskData, signal,
       { stage: "final", draftTaskId: source.draftTaskId, draftSourceJobId: source.sourceJobId });
   }
   const promptLimit = selected.promptLimit ?? 20000;
@@ -173,7 +173,7 @@ export async function generateXyqMedia(type: "image" | "video", request: ImageRe
     if (!label || !Number.isSafeInteger(reference.index) || reference.index! < 0 || reference.index! >= groups[reference.type as keyof typeof groups].length) throw new Error("当前小云雀模式不支持此参考标记");
     return `${label}${reference.index! + 1}`;
   });
-  const args = [`generate-${type}`, "--model", selected.selector, "--prompt", prompt, "--source", "toonflow"];
+  const args = [`generate-${type}`, "--model", selected.selector, "--prompt", prompt, "--source", "myDream"];
   if (selected.draft) args.push("--draft");
   if (Object.keys(selected.ratios).length && request.ratio !== undefined) {
     const ratio = selected.ratios[request.ratio];

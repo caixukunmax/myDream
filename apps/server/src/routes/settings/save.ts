@@ -6,7 +6,7 @@ import { success } from "@/lib/responseFormat";
 import { maxSystemPromptLength } from "@/agent/runtime/prompt";
 import { t } from "@/lib/i18n";
 import { accountProviderSchema, providerSchema } from "@/utils/ai";
-import { nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
+import { nodeToolPermissionsSchema } from "@mydream/tool-canvas/runtime";
 import { appProduct } from "@/lib/product";
 import { localProfileSchema } from "@/lib/localProfile";
 
@@ -22,9 +22,9 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
   libtvMcpProjectId: z.union([z.literal(""), z.uuid(), z.string().regex(/^[a-f\d]{32}$/i)]).optional(),
   libtvMode: z.enum(["auto", "mcp", "cli"]).optional(),
   customProviders: z.array(providerSchema.extend({
-    id: z.string().min(1).refine(value => value.toLowerCase() !== "toonflow", "toonflow 为账号供应商保留 ID"), label: z.string(),
+    id: z.string().min(1).refine(value => value.toLowerCase() !== "mydream", "myDream 为账号供应商保留 ID"), label: z.string(),
   })).optional(),
-  toonflowProvider: accountProviderSchema.nullable().optional(),
+  myDreamProvider: accountProviderSchema.nullable().optional(),
   multiTenantEnabled: z.boolean().optional(),
   desktopAutoUpdate: z.boolean().optional(),
   desktopUpdateSource: z.enum(["official", "github", "custom"]).optional(),
@@ -39,7 +39,7 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
   const user = u.multiTenant.requestIdentity(req);
   if (user?.role === "user") {
     const saved = await u.multiTenant.writeUserSettings(user.id, u.multiTenant.userSettings(settings), req.body.expectedRevision);
-    res.set("X-Toonflow-Settings-Revision", String(saved.revision));
+    res.set("X-mydream-Settings-Revision", String(saved.revision));
     return res.json(success({ multiTenantEnabled: true, aiModels: await u.ai.listAiModels() }, "设置已保存"));
   }
   // ACT: 串行保存完整快照，避免较早的请求覆盖较晚的配置。
@@ -57,14 +57,14 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
     u.cleanNodeMenuSettings(settings);
     const previousSettings = u.conf.get("settings", {});
     if (appProduct.localOnly) u.localProfile.apply(settings);
-    const previousAccount = previousSettings.toonflowAccount as { token?: unknown } | null | undefined;
-    const nextAccount = settings.toonflowAccount as { token?: unknown } | null | undefined;
-    if (!nextAccount?.token || nextAccount.token !== previousAccount?.token) settings.toonflowProvider = null;
+    const previousAccount = previousSettings.myDreamAccount as { token?: unknown } | null | undefined;
+    const nextAccount = settings.myDreamAccount as { token?: unknown } | null | undefined;
+    if (!nextAccount?.token || nextAccount.token !== previousAccount?.token) settings.myDreamProvider = null;
     // 开关只由超管接口修改；保存时读取最新值，避免其他页面的旧快照覆盖。
     settings.multiTenantEnabled = u.multiTenant.isEnabled();
     u.conf.set("settings", settings);
     await u.mcpRuntime.reloadMcpRuntime();
-    return { customProviders: settings.customProviders ?? [], mediaProviderConfigs: settings.mediaProviderConfigs ?? {}, toonflowProvider: settings.toonflowProvider ?? null,
+    return { customProviders: settings.customProviders ?? [], mediaProviderConfigs: settings.mediaProviderConfigs ?? {}, myDreamProvider: settings.myDreamProvider ?? null,
       aiModels: await u.ai.listAiModels(), nodeMenu: u.conf.get("settings.general.nodeMenu") ?? null, multiTenantEnabled: u.multiTenant.isEnabled() };
   });
   saveQueue = saving.then(() => {}, () => {});

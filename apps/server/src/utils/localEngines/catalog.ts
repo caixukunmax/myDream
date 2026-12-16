@@ -1,4 +1,4 @@
-import type { Provider } from "@toonflow/providers";
+import type { Provider } from "@mydream/providers";
 import { getConfig } from "./config";
 import { engineJson } from "./transport";
 

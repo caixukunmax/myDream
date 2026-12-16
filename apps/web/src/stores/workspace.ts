@@ -91,7 +91,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
 
   async function addProject(path: string, name?: string, signal?: AbortSignal, previousDirectory = path) {
     const { data } = await axios.get<{ code: number; data?: { directory: string }; message?: string }>("/api/workspaces/check", {
-      params: { directory: path }, headers: { "x-toonflow-workspace": "1" }, signal,
+      params: { directory: path }, headers: { "x-mydream-workspace": "1" }, signal,
     });
     signal?.throwIfAborted();
     if (data.code !== 200 || !data.data?.directory) throw new Error(data.message || "工作目录校验失败");
@@ -172,7 +172,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   return { folderNames, changeFolder, removedProjects, restoreProject, getProjectSession, project, projectList, projectDetails, projectFolders, updateProjectDetails, openedProjects, openedDirectories, projectSessions, projectOpening, projectSwitching, registerBeforeProjectChange, flushProject, rememberSession, closeProjectTab, sceneList, projectLoading, projectLoadingDrawn, projectLoadingVisible, pendingAgentMessage, addProject, addScene, renameScene, removeScene, openProject, closeProject, renameProject, removeProject };
 }, {
   persist: {
-    key: "toonflow.projectList",
+    key: "myDream.projectList",
     pick: ["project", "projectList", "projectDetails", "folderNames", "removedProjects", "sceneList", "openedDirectories", "projectSessions"],
   },
 });

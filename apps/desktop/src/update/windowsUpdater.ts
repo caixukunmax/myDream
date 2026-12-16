@@ -1,10 +1,10 @@
-import { appProduct } from "@toonflow/server/product";
-import { t, translateMessage } from "@toonflow/server/i18n";
-import type { updateSnapshot } from "@toonflow/server/desktop";
+import { appProduct } from "@mydream/server/product";
+import { t, translateMessage } from "@mydream/server/i18n";
+import type { updateSnapshot } from "@mydream/server/desktop";
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { copyFileSync, createWriteStream, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { copyFileSync, createWriteStream, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@mydream/file";
+import { file } from "@mydream/file/bun";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -20,7 +20,8 @@ type preparedUpdate = { version: string; hash: string; archiveSha256: string; ar
 type updateLifecycle = { requestQuitApproval(): unknown; cancelQuitApproval(approval: unknown): void; quitAfterApproval(approval: unknown): void };
 
 export function confirmWindowsUpdateStartup(resourcesDirectory: string, failed = false) {
-  const transactionId = process.env.TOONFLOW_UPDATE_TRANSACTION;
+  // 首次升级由旧版更新助手启动，新进程仍需向它确认就绪。
+  const transactionId = process.env.MYDREAM_UPDATE_TRANSACTION ?? process.env.TOONFLOW_UPDATE_TRANSACTION;
   if (!transactionId) return;
   if (!/^[a-f0-9]{32}$/.test(transactionId)) throw new Error(t`更新事务标识无效`);
   const extractionDirectory = resolve(resourcesDirectory, "../../self-extraction");
@@ -29,6 +30,7 @@ export function confirmWindowsUpdateStartup(resourcesDirectory: string, failed =
   if (typeof version !== "string" || !versionPattern.test(version) || typeof hash !== "string" || !hashPattern.test(hash)) throw new Error(t`桌面安装标识无效，请重新安装`);
   // ACT: 只有本次主界面首次就绪才确认更新；后续页面重载不覆盖事务结果。
   writeAtomicSync(join(extractionDirectory, `update-${transactionId}.started.json`), JSON.stringify({ transactionId, version, hash, success: !failed }), { exclusive: true });
+  delete process.env.MYDREAM_UPDATE_TRANSACTION;
   delete process.env.TOONFLOW_UPDATE_TRANSACTION;
 }
 
@@ -288,7 +290,7 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
     const transactionId = randomUUID().replaceAll("-", "");
     const planPath = join(extractionDirectory, `update-${transactionId}.json`);
     const readyPath = join(extractionDirectory, `update-${transactionId}.ready`);
-    const helperPath = join(tmpdir(), `toonflowUpdate-${transactionId}.exe`);
+    const helperPath = join(tmpdir(), `myDreamUpdate-${transactionId}.exe`);
     let approval: unknown;
     let helperStarted = false;
     try {
@@ -297,7 +299,7 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
       installError = "";
       copyFileSync(updateHelperPath, helperPath);
       // 等待最外层启动入口退出，确保兼容启动的监控进程也已释放 app 目录。
-      const parentPid = [process.env.TOONFLOW_STARTUP_PID, process.env.ELECTROBUN_LAUNCHER_PID]
+      const parentPid = [process.env.MYDREAM_STARTUP_PID, process.env.ELECTROBUN_LAUNCHER_PID]
         .map(Number).find(pid => Number.isSafeInteger(pid) && pid > 0 && pid <= 0x7fffffff) ?? process.pid;
       writeAtomicSync(planPath, JSON.stringify({ schemaVersion: 1, transactionId, installDirectory, parentPid,
         identifier: localInfo.identifier, channel: localInfo.channel, version: prepared.version, hash: prepared.hash,

@@ -12,5 +12,5 @@ export default Router().get("/", validateFields({
 }, "query"), async (req, res) => {
   if (!appProduct.localOnly || !u.workspace.isLocalWorkspaceRequest(req)) throw Object.assign(new Error("仅允许本机工作区读取任务"), { status: 403 });
   const cwd = await u.workspace.resolveWorkspace(req, req.query.directory as string);
-  res.set("Cache-Control", "no-store").json(success(await u.mediaTasks.list(cwd, Number(req.query.offset ?? 0), Number(req.query.limit ?? 30), req.get("x-toonflow-history") === "1")));
+  res.set("Cache-Control", "no-store").json(success(await u.mediaTasks.list(cwd, Number(req.query.offset ?? 0), Number(req.query.limit ?? 30), req.get("x-mydream-history") === "1")));
 });

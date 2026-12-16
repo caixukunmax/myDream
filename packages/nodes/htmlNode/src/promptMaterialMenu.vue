@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
 import { ElPopover } from "element-plus";
-import type { WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import type { WorkspaceFiles } from "@mydream/nodes-scaffold/runtime";
 import type { PromptMaterialOption } from "./artifact";
 import promptReference from "./promptReference.vue";
 const props = defineProps<{ items: PromptMaterialOption[]; anchor: { getBoundingClientRect: () => DOMRect; contextElement?: HTMLElement }; listId: string; files: WorkspaceFiles }>();

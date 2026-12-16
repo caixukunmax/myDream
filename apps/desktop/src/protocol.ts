@@ -1,5 +1,5 @@
-import { t } from "@toonflow/server/i18n";
-import type { PluginInstallRequest, PluginInstallType } from "@toonflow/server/desktop";
+import { t } from "@mydream/server/i18n";
+import type { PluginInstallRequest, PluginInstallType } from "@mydream/server/desktop";
 
 export function parseInstallUrl(value: string): PluginInstallRequest {
   try {

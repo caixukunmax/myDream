@@ -1,12 +1,12 @@
 import { computed, onScopeDispose, ref, type Ref } from "vue";
 import { useNode } from "@vue-flow/core";
-import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
-import { useNodeFfmpeg } from "@toonflow/nodes-scaffold/nodeFfmpeg";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
+import { useNodeFiles } from "@mydream/nodes-scaffold/workspaceFiles";
+import { useNodeFfmpeg } from "@mydream/nodes-scaffold/nodeFfmpeg";
+import type { NodeMediaValue } from "@mydream/nodes-scaffold/values";
 import { getPcmOptions, isPcmMimeType, type PcmOptions } from "./pcmPreview";
 import { probeMedia, runCommand } from "./mediaCommands";
 
-const storageKey = "toonflow.audioPadding.v1";
+const storageKey = "myDream.audioPadding.v1";
 type PaddingSettings = { enabled: boolean; seconds: number };
 function readSettings(): PaddingSettings {
   try {
@@ -17,7 +17,7 @@ function readSettings(): PaddingSettings {
   return { enabled: true, seconds: 2 };
 }
 // 音频节点与音频生成节点各自构建为 UMD，共享同一个状态，避免各自缓存旧值。
-const settingsKey = Symbol.for("toonflow.audioPadding.v1");
+const settingsKey = Symbol.for("myDream.audioPadding.v1");
 const host = globalThis as typeof globalThis & { [settingsKey]?: Ref<PaddingSettings> };
 const settings = host[settingsKey] ??= ref(readSettings());
 

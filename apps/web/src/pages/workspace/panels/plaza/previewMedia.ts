@@ -72,12 +72,14 @@ export function previewClip(entry: Entry) {
   return entry.files?.[0] ? undefined : clips.get(entry.id);
 }
 
-export async function directorCover(id: string, signal: AbortSignal) {
+export async function directorCover(id: string, signal: AbortSignal, full = false) {
   const key = /^director\/(style\d+)$/.exec(id)?.[1];
   if (!key) return "";
   const response = await fetch(base + "directorStyles/details/" + key + ".json", { signal });
   if (!response.ok) return "";
   const detail = await response.json();
   const path = detail.cards?.[0]?.image;
+  if (!full && document.documentElement.hasAttribute("data-local-resources") && /^images\/card\d+(?:Variant\d+)?\.png$/.test(path))
+    return base + "directorStyles/" + path.replace("images/", "thumbs/").replace(/\.png$/, ".jpg");
   return /^images\/card\d+(?:Variant\d+)?\.png$/.test(path) ? base + "directorStyles/" + path : "";
 }

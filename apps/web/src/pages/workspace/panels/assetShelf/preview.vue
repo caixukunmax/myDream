@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { IconWaveSine } from "@tabler/icons-vue";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { globalUrl, type Item } from "./catalog";
 

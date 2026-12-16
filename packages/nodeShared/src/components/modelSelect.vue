@@ -46,8 +46,8 @@
 <script setup lang="ts">
 import { computed, inject, ref, type Component, type ComputedRef } from "vue";
 import { ElCascader, ElTooltip } from "element-plus";
-import * as modelIcons from "@toonflow/model-icons";
-import { getNodeModelKey, type NodeAiModel } from "@toonflow/nodes-scaffold/nodeAi";
+import * as modelIcons from "@mydream/model-icons";
+import { getNodeModelKey, type NodeAiModel } from "@mydream/nodes-scaffold/nodeAi";
 import modelLabel from "./modelLabel.vue";
 import modelFee from "./modelFee.vue";
 import type { MediaQuote } from "../useMediaPrice";

@@ -138,30 +138,30 @@ import { computed, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue
 import { useVueFlow } from "@vue-flow/core";
 import { ElButton, ElCard, ElDropdown, ElDropdownItem, ElDropdownMenu, ElInput, ElOption, ElPopover, ElSelect, ElDialog } from "element-plus";
 import { IconChevronDown, IconGauge, IconMusicBolt, IconPlayerStop, IconScissors, IconTransfer, IconTextRecognition, IconUpload, IconMicrophone, IconMusic, IconWaveSine, IconWaveSquare, IconWorld, IconSparkles, IconPlus, IconLayoutGrid, IconBooks, IconMaximize, IconFolder } from "@tabler/icons-vue";
-import { findNodeModel, getNodeModelIdentity, getNodeModelKey, isTypeCompatible, nodeSkeleton, nodeTools, useNode, useNodeInputs, useNodeModelMemory, useNodeModelSelection, z, type NodeAudioRequest, type NodeHandle, type NodeInputValue, type NodeMediaModel, type NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
-import { useNodePersistence } from "@toonflow/nodes-scaffold/nodeDocument";
-import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
-import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import modelSelect from "@toonflow/node-shared/modelSelect";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import { useNodeGeneration } from "@toonflow/node-shared/useNodeGeneration";
-import { useAudioTranscription } from "@toonflow/node-shared/useAudioTranscription";
-import { useAudioPadding } from "@toonflow/node-shared/useAudioPadding";
-import audioPaddingSettings from "@toonflow/node-shared/audioPaddingSettings";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import type { PcmOptions } from "@toonflow/node-shared/pcmPreview";
-import { useNodeReferences } from "@toonflow/node-shared/useNodeReferences";
-import { getModelFormValues, useModelForm } from "@toonflow/node-shared/useModelForm";
-import audioPlayer from "@toonflow/node-audio/audioPlayer";
-import audioActions from "@toonflow/node-audio/audioActions";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
-import promptInput from "@toonflow/node-shared/promptInput";
-import referenceItem from "@toonflow/node-shared/referenceItem";
-import { mediaGenerationButton, mediaGenerationCard } from "@toonflow/node-shared/mediaStudio";
-import mediaEmpty from "@toonflow/node-shared/mediaEmpty";
-import mediaPrice from "@toonflow/node-shared/mediaPrice";
-import mediaHistory from "@toonflow/node-shared/mediaHistory";
-import { useMediaPrice } from "@toonflow/node-shared/useMediaPrice";
+import { findNodeModel, getNodeModelIdentity, getNodeModelKey, isTypeCompatible, nodeSkeleton, nodeTools, useNode, useNodeInputs, useNodeModelMemory, useNodeModelSelection, z, type NodeAudioRequest, type NodeHandle, type NodeInputValue, type NodeMediaModel, type NodeMediaValue } from "@mydream/nodes-scaffold/runtime";
+import { useNodePersistence } from "@mydream/nodes-scaffold/nodeDocument";
+import { uploadNodeFile } from "@mydream/nodes-scaffold/workspaceFiles";
+import { groupNodeModels } from "@mydream/node-shared/groupNodeModels";
+import modelSelect from "@mydream/node-shared/modelSelect";
+import { showNodeError } from "@mydream/node-shared/showNodeError";
+import { useNodeGeneration } from "@mydream/node-shared/useNodeGeneration";
+import { useAudioTranscription } from "@mydream/node-shared/useAudioTranscription";
+import { useAudioPadding } from "@mydream/node-shared/useAudioPadding";
+import audioPaddingSettings from "@mydream/node-shared/audioPaddingSettings";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
+import type { PcmOptions } from "@mydream/node-shared/pcmPreview";
+import { useNodeReferences } from "@mydream/node-shared/useNodeReferences";
+import { getModelFormValues, useModelForm } from "@mydream/node-shared/useModelForm";
+import audioPlayer from "@mydream/node-audio/audioPlayer";
+import audioActions from "@mydream/node-audio/audioActions";
+import mediaToolMenu from "@mydream/node-shared/mediaToolMenu";
+import promptInput from "@mydream/node-shared/promptInput";
+import referenceItem from "@mydream/node-shared/referenceItem";
+import { mediaGenerationButton, mediaGenerationCard } from "@mydream/node-shared/mediaStudio";
+import mediaEmpty from "@mydream/node-shared/mediaEmpty";
+import mediaPrice from "@mydream/node-shared/mediaPrice";
+import mediaHistory from "@mydream/node-shared/mediaHistory";
+import { useMediaPrice } from "@mydream/node-shared/useMediaPrice";
 import generationSettings from "./components/generationSettings.vue";
 import { formatOptions, languageOptions, sampleRateOptions } from "./audioSettings";
 
@@ -318,19 +318,19 @@ nodeEvent.on("canConnect", (connection, context) => {
 });
 
 onMounted(() => {
-  window.addEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.addEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.addEventListener("myDream:plugin-installed", refreshProviderModels);
+  window.addEventListener("myDream:provider-config-changed", refreshProviderModels);
   void refreshProviderModels();
 });
 onScopeDispose(() => {
   disposed = true;
-  window.removeEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.removeEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.removeEventListener("myDream:plugin-installed", refreshProviderModels);
+  window.removeEventListener("myDream:provider-config-changed", refreshProviderModels);
   generationController?.abort();
 });
 
 async function refreshProviderModels(event?: Event) {
-  if (event?.type === "toonflow:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
+  if (event?.type === "myDream:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
   modelsRefreshPending = true;
   if (disposed || busy.value) return;
   try {

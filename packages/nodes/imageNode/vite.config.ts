@@ -1,8 +1,8 @@
-import { createNodeConfig } from "@toonflow/nodes-scaffold";
+import { createNodeConfig } from "@mydream/nodes-scaffold";
 
 export default createNodeConfig({
   name: "imageNode",
   displayName: "图片",
-  author: "Toonflow",
-  github: "https://github.com/HBAI-Ltd/Toonflow-app",
+  author: "myDream",
+  github: "https://github.com/caixukunmax/myDream",
 }, import.meta.url);

@@ -1,6 +1,6 @@
 # myDream 仓库边界
 
-本仓库保存 Toonflow 框架源码、当前功能扩展及资料库，不保存实际项目画布或运行状态。首次发布使用独立源码快照，不包含原工作目录的 Git 历史。上游项目为 https://github.com/HBAI-Ltd/Toonflow-app ，代码保留原 MIT 许可与署名。
+本仓库保存 myDream 框架源码、当前功能扩展及资料库，不保存实际项目画布或运行状态。首次发布使用独立源码快照，不包含原工作目录的 Git 历史。上游项目为 https://github.com/caixukunmax/myDream ，代码保留原 MIT 许可与署名。
 
 ## 纳入版本管理
 
@@ -19,7 +19,7 @@
 
 - `data/`：设置、模型渠道、密钥、项目登记、媒体任务、登录态、CLI 授权缓存、已安装插件和运行素材。
 - 实际画布 JSON、工作区文档、角色/场景资产及生成结果。已明确登记在上述资料库中的示例除外。
-- `work/`、`workspaces/`、`projects/`、根目录 `assets/`、`backup/`、`.toonflow-runtime/`、`output/`、`outputs/`。
+- `work/`、`workspaces/`、`projects/`、根目录 `assets/`、`backup/`、`.mydream-runtime/`、`output/`、`outputs/`。
 - `node_modules/`、`build/`、`dist/`、`.hutch/` 等依赖、SDK 和生成产物。
 - `.env*`（允许脱敏的 `.env.example`）、证书、私钥、数据库、日志及本机编辑器配置。
 
@@ -35,7 +35,7 @@ bun run prepare:libraries
 bun run dev
 ```
 
-`prepare:libraries` 只把随仓库提供的声音库复制到默认 `data/assets/voiceLibrary`，也支持显式设置 `TOONFLOW_DATA_DIR`。目标目录已存在时会报错并拒绝覆盖，不读取或迁移其他本机运行数据。中途复制失败时需人工检查目标目录，不自动清理数据。
+`prepare:libraries` 只把随仓库提供的声音库复制到默认 `data/assets/voiceLibrary`，也支持显式设置 `MYDREAM_DATA_DIR`。目标目录已存在时会报错并拒绝覆盖，不读取或迁移其他本机运行数据。中途复制失败时需人工检查目标目录，不自动清理数据。
 
 其他图文资料直接从前端静态目录加载。模型密钥、小云雀登录、本地引擎路径等需要在新机器自行配置。
 

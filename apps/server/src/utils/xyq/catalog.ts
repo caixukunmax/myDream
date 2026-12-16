@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { readFile, writeAtomic } from "@toonflow/file";
-import type { Provider } from "@toonflow/providers";
+import { readFile, writeAtomic } from "@mydream/file";
+import type { Provider } from "@mydream/providers";
 import { callXyq } from "./cli";
 import { credentialId, getXyqConfig, xyqDirectory, type XyqConfig } from "./config";
 

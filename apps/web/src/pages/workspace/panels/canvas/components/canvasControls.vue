@@ -132,7 +132,7 @@ import { ElMessage } from "element-plus";
 import canvasToolButtons, { type CanvasPointerTool } from "@/pages/workspace/components/canvasToolButtons.vue";
 import { generalSettings } from "@/stores/settings";
 import { canvasLayouts } from "@/lib/canvasLayouts";
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import { arrangeCanvas } from "../arrangeCanvas";
 import arrangeSpacing from "./arrangeSpacing.vue";
 

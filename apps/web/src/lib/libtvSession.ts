@@ -1,8 +1,8 @@
 import { computed, shallowRef } from "vue";
 import { ElMessage } from "element-plus";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { invalidateNodeModels } from "@mydream/nodes-scaffold/nodeAi";
 import { settings } from "@/stores/settings";
-import { libtvProviders } from "@toonflow/node-shared/libtvChannel";
+import { libtvProviders } from "@mydream/node-shared/libtvChannel";
 import http from "./http";
 import { actualPlatform } from "./platform";
 

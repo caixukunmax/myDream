@@ -23,7 +23,7 @@
         <div ref="panelContent" class="panelContent">
           <keep-alive include="personalization">
             <userAccount v-if="publicWeb && activePanel.id === 'account'" :request="http" :userName="currentUser?.userName ?? ''" :role="currentUser?.role" @loggedOut="loggedOut">
-              <template #actions><providerCostSettings providerId="multiTenant" providerLabel="Toonflow" /></template>
+              <template #actions><providerCostSettings providerId="multiTenant" providerLabel="myDream" /></template>
             </userAccount>
             <component v-else-if="activePanel.id === 'mediaModel'" :is="activePanel.component" v-model:expanded="expandedChannel" :visible="visible" />
             <component
@@ -40,18 +40,19 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mydream/i18n/vue";
 import { computed, defineAsyncComponent, shallowRef, watch } from "vue";
-import userAccount from "@toonflow/multi-tenant-user-web/account";
+import userAccount from "@mydream/multi-tenant-user-web/account";
 import providerCostSettings from "./panels/mediaModel/providerCostSettings.vue";
 import { hasDesktopUpdate } from "@/stores/desktopUpdate";
 import { multiTenantEnabled } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import http from "@/lib/http";
-import { isMobile } from "@/lib/platform";
-import { appProduct } from "@toonflow/server/product";
+import { actualPlatform, isMobile } from "@/lib/platform";
+import { appProduct } from "@mydream/server/product";
 import {
   IconSettings,
+  IconPackages,
   IconPhotoVideo,
   IconBuildingStore,
   IconInfoCircle,
@@ -95,10 +96,12 @@ const allSettingsPanels = [
   },
   { id: "developer", label: "开发者选项", icon: IconCode, component: defineAsyncComponent(() => import("./panels/developer/index.vue")) },
   { id: "multiTenant", label: "多租户能力", icon: IconUsersGroup, component: defineAsyncComponent(() => import("./panels/multiTenant/developmentNotice.vue")) },
+  { id: "resources", groupLabel: "本地", label: "资源管理", icon: IconPackages, component: defineAsyncComponent(() => import("./panels/resources/index.vue")) },
   { id: "about", label: "关于", icon: IconInfoCircle, component: defineAsyncComponent(() => import("./panels/about/index.vue")) },
 ];
 const publicAccountPanel = { ...allSettingsPanels[0]!, get label() { return translate("账号"); } };
 const settingsPanels = computed(() => allSettingsPanels.filter(item => {
+  if (item.id === "resources") return appProduct.localOnly && actualPlatform.isLocalDesktop && !publicWeb.value;
   if (appProduct.localOnly && !["general", "languageModel", "mediaModel", "about"].includes(item.id)) return false;
   if (publicWeb.value && currentUser.value?.role === "user") return ["account", "general", "about"].includes(item.id);
   if (publicWeb.value && ["multiTenant", "deviceLink", "mcp", "developer", "pluginMarket"].includes(item.id)) return false;

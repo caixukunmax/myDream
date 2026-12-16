@@ -1,6 +1,10 @@
 Unicode true
 RequestExecutionLevel user
+!ifdef offlineRuntime
+SetCompressor lzma
+!else
 SetCompressor /SOLID lzma
+!endif
 SetCompressorDictSize 32
 XPStyle on
 ManifestDPIAware true
@@ -31,7 +35,7 @@ BrandingText " "
 OutFile "${outputFile}"
 InstallDir "$LOCALAPPDATA\${appIdentifier}\stable"
 ; ACT: SDK 会把 InstallLocation 改成 app 子目录，NSIS 独立保存用户选择的安装根目录。
-InstallDirRegKey HKCU "${uninstallKey}" "toonflowInstallDirectory"
+InstallDirRegKey HKCU "${uninstallKey}" "InstallLocation"
 
 Icon "${appIcon}"
 UninstallIcon "${appIcon}"
@@ -118,7 +122,7 @@ FunctionEnd
 Function logInstallFailure
   ; ACT: 只保留最近一次失败，静默安装也能据此排查；日志写入失败不改变安装结果。
   ClearErrors
-  FileOpen $3 "$TEMP\toonflowInstall.log" w
+  FileOpen $3 "$TEMP\myDreamInstall.log" w
   ${IfNot} ${Errors}
     FileWriteUTF16LE /BOM $3 "myDream ${appVersion} ${appArch}$\r$\n失败步骤：$installStep$\r$\n安装目录：$INSTDIR$\r$\n$installDetail$\r$\n"
     FileClose $3
@@ -165,7 +169,11 @@ Section "Install"
   IfErrors installFailed
   StrCpy $INSTDIR $0
   IfFileExists "$INSTDIR\app\*.*" 0 installApp
-  ReadINIStr $0 "$INSTDIR\toonflow.ini" "application" "identifier"
+  ReadINIStr $0 "$INSTDIR\myDream.ini" "application" "identifier"
+  ${If} $0 == ""
+    ; 兼容 2.0.5 及更早版本的安装标记。
+    ReadINIStr $0 "$INSTDIR\toonflow.ini" "application" "identifier"
+  ${EndIf}
   ${If} $0 != "${appIdentifier}"
     MessageBox MB_OK|MB_ICONSTOP "所选目录中已有不属于 myDream 的 app 文件夹，请选择其他安装目录。" /SD IDOK
     SetErrorLevel 2
@@ -176,6 +184,12 @@ installApp:
   ; ACT: 下载成功前不覆盖 app；取消后保留已验证缓存和续传文件，重新安装可以复用。
   InitPluginsDir
   ClearErrors
+!ifdef offlineRuntime
+  StrCpy $installStep "释放内置运行时"
+  CreateDirectory "$PLUGINSDIR\runtimeBin"
+  File "/oname=$PLUGINSDIR\runtimeBin\bun.exe" "${offlineRuntime}"
+  IfErrors installFailed
+!else
   StrCpy $installStep "准备必要运行时下载"
   File "/oname=$PLUGINSDIR\runtimeDownloader.exe" "${runtimeDownloader}"
   IfErrors installFailed
@@ -197,6 +211,7 @@ installApp:
     StrCpy $installDetail "下载助手返回码：$0；下载记录见 $LOCALAPPDATA\${appIdentifier}\runtime\bun 内的 download.log"
     Goto installFailed
   ${EndIf}
+!endif
   IfFileExists "$PLUGINSDIR\runtimeBin\bun.exe" 0 installFailed
   Call ensureWebView2
   !insertmacro ensureAppStopped "安装"
@@ -207,11 +222,18 @@ installApp:
   StrCpy $installStep "创建应用目录"
   SetOutPath "$INSTDIR\app"
   IfErrors installFailed
+!ifdef offlineRuntime
+  StrCpy $installStep "安装离线资源包"
+  SetCompress off
+  File "/oname=$INSTDIR\${packName}" "${offlinePack}"
+  SetCompress auto
+  IfErrors installFailed
+!endif
   StrCpy $installStep "写入安装标识"
-  WriteINIStr "$INSTDIR\toonflow.ini" "application" "identifier" "${appIdentifier}"
+  WriteINIStr "$INSTDIR\myDream.ini" "application" "identifier" "${appIdentifier}"
   IfErrors installFailed
   StrCpy $installStep "保存安装目录"
-  WriteINIStr "$INSTDIR\toonflow.ini" "application" "installDirectory" "$INSTDIR"
+  WriteINIStr "$INSTDIR\myDream.ini" "application" "installDirectory" "$INSTDIR"
   IfErrors installFailed
   StrCpy $installStep "创建更新文件目录"
   SetOutPath "$INSTDIR\self-extraction"
@@ -272,7 +294,7 @@ installApp:
   WriteRegStr HKCU "${uninstallKey}" "DisplayName" "${appName}"
   WriteRegStr HKCU "${uninstallKey}" "DisplayVersion" "${appVersion}"
   WriteRegStr HKCU "${uninstallKey}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${uninstallKey}" "toonflowInstallDirectory" "$INSTDIR"
+  WriteRegStr HKCU "${uninstallKey}" "myDreamInstallDirectory" "$INSTDIR"
   WriteRegStr HKCU "${uninstallKey}" "DisplayIcon" "$INSTDIR\app\Resources\app.ico"
   WriteRegStr HKCU "${uninstallKey}" "UninstallString" '$\"$INSTDIR\UninstallNSIS.exe$\"'
   WriteRegStr HKCU "${uninstallKey}" "QuietUninstallString" '$\"$INSTDIR\UninstallNSIS.exe$\" /S'
@@ -293,7 +315,7 @@ installFailed:
   DetailPrint "安装未完成，失败步骤：$installStep"
   DetailPrint "$installDetail"
   Call logInstallFailure
-  MessageBox MB_OK|MB_ICONSTOP "安装未完成。$\r$\n失败步骤：$installStep$\r$\n安装目录：$INSTDIR$\r$\n$installDetail$\r$\n$\r$\n请确认目录可写并关闭 myDream 后重试。$\r$\n诊断日志：$TEMP\toonflowInstall.log" /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "安装未完成。$\r$\n失败步骤：$installStep$\r$\n安装目录：$INSTDIR$\r$\n$installDetail$\r$\n$\r$\n请确认目录可写并关闭 myDream 后重试。$\r$\n诊断日志：$TEMP\myDreamInstall.log" /SD IDOK
   SetErrorLevel 2
   Abort
 installDone:
@@ -302,13 +324,13 @@ SectionEnd
 Section "Uninstall"
   SetShellVarContext current
   GetFullPathName $0 "$INSTDIR"
-  ReadINIStr $1 "$INSTDIR\toonflow.ini" "application" "installDirectory"
+  ReadINIStr $1 "$INSTDIR\myDream.ini" "application" "installDirectory"
   ${If} $0 != $1
     MessageBox MB_OK|MB_ICONSTOP "卸载目录与 myDream 的安装目录不一致，已停止卸载。" /SD IDOK
     SetErrorLevel 2
     Abort
   ${EndIf}
-  ReadINIStr $0 "$INSTDIR\toonflow.ini" "application" "identifier"
+  ReadINIStr $0 "$INSTDIR\myDream.ini" "application" "identifier"
   ${If} $0 != "${appIdentifier}"
     MessageBox MB_OK|MB_ICONSTOP "无法确认此目录属于 myDream，已停止卸载。" /SD IDOK
     SetErrorLevel 2
@@ -337,7 +359,7 @@ Section "Uninstall"
     RMDir /r "$INSTDIR\WebView2"
     IfErrors uninstallFailed
   ${EndIf}
-  ReadRegStr $0 HKCU "${uninstallKey}" "toonflowInstallDirectory"
+  ReadRegStr $0 HKCU "${uninstallKey}" "myDreamInstallDirectory"
   ${If} $0 == $INSTDIR
     Delete "$DESKTOP\${appName}.lnk"
     Delete "$SMPROGRAMS\${appName}.lnk"
@@ -347,9 +369,12 @@ Section "Uninstall"
   ; ACT: 清理成功后才移除卸载入口；文件被占用时保留入口供用户重试。
   Delete "$INSTDIR\UninstallNSIS.exe"
   IfErrors uninstallFailed
-  Delete "$INSTDIR\toonflow.ini"
+!ifdef offlineRuntime
+  Delete "$INSTDIR\${packName}"
+!endif
+  Delete "$INSTDIR\myDream.ini"
   IfErrors uninstallMetadataFailed
-  ReadRegStr $0 HKCU "${uninstallKey}" "toonflowInstallDirectory"
+  ReadRegStr $0 HKCU "${uninstallKey}" "myDreamInstallDirectory"
   ${If} $0 == $INSTDIR
     DeleteRegKey HKCU "${uninstallKey}"
     IfErrors uninstallMetadataFailed

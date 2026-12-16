@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { existsSync, readFile, writeAtomic } from "@toonflow/file";
-import { aspectRatioPattern, type Provider } from "@toonflow/providers";
+import { existsSync, readFile, writeAtomic } from "@mydream/file";
+import { aspectRatioPattern, type Provider } from "@mydream/providers";
 import { z } from "zod";
 import { callLibTv, libtvDirectory, libtvPath } from "./cli";
 

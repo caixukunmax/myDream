@@ -1,7 +1,7 @@
-import type { NodeData } from "@toonflow/nodes-scaffold/connection";
-import { isNodeOutput } from "@toonflow/nodes-scaffold/values";
+import type { NodeData } from "@mydream/nodes-scaffold/connection";
+import { isNodeOutput } from "@mydream/nodes-scaffold/values";
 
-export const nodeImageDragType = "application/toonflow-node-image";
+export const nodeImageDragType = "application/mydream-node-image";
 
 export function startNodeImageDrag(event: DragEvent, node: { id: string; data: NodeData }, canvasId: string) {
   const handle = node.data.handles?.find(handle => {

@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, watchEffect } from "vue";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { invalidateNodeModels } from "@mydream/nodes-scaffold/nodeAi";
 import { saveSettings, settings } from "@/stores/settings";
 import { libtvChannel, prepareLibTv, projectId, type LibTvMode } from "@/lib/libtvSession";
 import http from "@/lib/http";

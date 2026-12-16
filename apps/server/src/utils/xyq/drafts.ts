@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { readFile, writeAtomic } from "@toonflow/file";
+import { readFile, writeAtomic } from "@mydream/file";
 import { z } from "zod";
 import { credentialId, xyqDirectory, type XyqConfig } from "./config";
 

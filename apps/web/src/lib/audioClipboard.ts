@@ -1,12 +1,12 @@
 import axios from "axios";
 import { actualPlatform } from "./platform";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
 
-export const audioClipboardCommand = /^toonflow:paste-audio:/;
+export const audioClipboardCommand = /^myDream:paste-audio:/;
 
 export async function copyAudioAsset(path: string, name: string) {
   if (actualPlatform.isRemoteConnection || actualPlatform.isMobile) throw new Error("当前连接不支持复制本机音频文件，请下载后使用");
-  const { data } = await axios.post<{ code: number; message: string }>("/api/assets/copyToClipboard", { path, name }, { headers: { "x-toonflow-workspace": "1" } });
+  const { data } = await axios.post<{ code: number; message: string }>("/api/assets/copyToClipboard", { path, name }, { headers: { "x-mydream-workspace": "1" } });
   if (data.code !== 200) throw new Error(data.message || "复制音频失败");
 }
 

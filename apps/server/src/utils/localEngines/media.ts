@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { isAbsolute, join, relative } from "node:path";
-import { readFile, realpath, stat } from "@toonflow/file";
-import type { Provider, ProviderTaskData } from "@toonflow/providers";
+import { readFile, realpath, stat } from "@mydream/file";
+import type { Provider, ProviderTaskData } from "@mydream/providers";
 import { getConfig, localAddress, type EngineId } from "./config";
 import { acquireSlot } from "./control";
 import { engineFetch, engineJson, pause } from "./transport";
@@ -43,7 +43,7 @@ async function upload(baseUrl: string, input: MediaInput, kind: "image" | "video
   if (!extension || !/^[a-z0-9]+$/i.test(extension)) throw new Error("参考素材格式无效");
   const form = new FormData();
   form.set("image", new Blob([bytes], { type: mime }), `${kind}${index}.${extension}`);
-  form.set("subfolder", `toonflow/${key}`); form.set("type", "input");
+  form.set("subfolder", `myDream/${key}`); form.set("type", "input");
   const response = await engineFetch(baseUrl, "/upload/image", { method: "POST", body: form }, signal, 60000);
   const file = await response.json() as { name: string; subfolder: string };
   if (!filePart(file.name) || !subfolder(file.subfolder ?? "")) throw new Error("引擎上传结果路径无效");
@@ -110,7 +110,7 @@ async function comfyGraph(request: ImageRequest | VideoRequest, baseUrl: string,
     const refs = [];
     for (const [index, image] of images.entries()) refs.push(await upload(baseUrl, image, "image", key, index, signal));
     if (refs.length) {
-      const rack: [string, Graph[string]] = Object.entries(graph).find(([, node]) => node.class_type === "CSGlideH3MediaRackCS") ?? ["toonflowReferences", { class_type: "CSGlideH3MediaRackCS", inputs: {} }];
+      const rack: [string, Graph[string]] = Object.entries(graph).find(([, node]) => node.class_type === "CSGlideH3MediaRackCS") ?? ["myDreamReferences", { class_type: "CSGlideH3MediaRackCS", inputs: {} }];
       graph[rack[0]] = rack[1];
       cast.inputs.refs = [rack[0], 0];
       rack[1].inputs.rack_data = JSON.stringify({ slots: { images: refs, videos: [], audios: [] } });
@@ -176,15 +176,15 @@ async function comfyGraph(request: ImageRequest | VideoRequest, baseUrl: string,
     while (slots.images.length < 9) slots.images.push({});
     while (slots.videos.length < 3) slots.videos.push({});
     while (slots.audios.length < 3) slots.audios.push({});
-    const name = `toonflowH3${key.replaceAll("-", "")}`;
+    const name = `myDreamH3${key.replaceAll("-", "")}`;
     const clip = await engineJson(baseUrl, "/cglide/chain/add_clip", { name, frames: h3Frames[duration], trim_frames: 0 }, signal);
     if (typeof clip.id !== "string" || !clip.id) throw new Error("H3 分段创建失败");
     const chain = { name, clip: clip.id, shot: "" };
     const driver = driverSource ? await prepareH3Driver(baseUrl, name, clip.id, video.audios![0], driverSource, h3Frames[duration]!, key, signal) : undefined;
     const state = { ...JSON.parse(graph["592"]!.inputs.h3_data), mode: Array.isArray(mode) ? "ref2va" : "fl2va",
       ratio: video.ratio ?? "16:9", width: video.ratio === "9:16" ? 576 : 1024, height: video.ratio === "9:16" ? 1024 : 576,
-      length: h3Frames[duration], prompt: video.prompt, slots, chain, cont: null, _run_nonce: key, run_result: null, toonflowAudioDriver: driver ?? null,
-      toonflowFirstFrame: anchoredFirst ? { file: firstUpload!.file, frameIndex: 0, conditioning: "minimax_keyframes" } : null };
+      length: h3Frames[duration], prompt: video.prompt, slots, chain, cont: null, _run_nonce: key, run_result: null, myDreamAudioDriver: driver ?? null,
+      myDreamFirstFrame: anchoredFirst ? { file: firstUpload!.file, frameIndex: 0, conditioning: "minimax_keyframes" } : null };
     const references = (video as VideoRequest & { referenceOrder?: { type: string; index?: number }[] }).referenceOrder;
     let text = video.prompt.replace(/\{\{ref (\d+)\}\}/g, (_, number: string) => {
       const reference = references?.[Number(number) - 1];
@@ -221,11 +221,11 @@ async function comfyGraph(request: ImageRequest | VideoRequest, baseUrl: string,
     if (anchoredFirst) {
       // Ref2VA 的导演台不读取首帧槽；在参考条件之后追加原生第 0 帧锚。
       for (const node of Object.values(graph)) for (const [input, value] of Object.entries(node.inputs)) {
-        if (Array.isArray(value) && value[0] === "592" && value[1] === 1) node.inputs[input] = ["toonflowFirstFrame", 0];
+        if (Array.isArray(value) && value[0] === "592" && value[1] === 1) node.inputs[input] = ["myDreamFirstFrame", 0];
       }
-      graph.toonflowFirstFrameImage = { class_type: "LoadImage", inputs: { image: firstUpload!.file } };
-      graph.toonflowFirstFrame = { class_type: "MiniMaxH3AddGuide", inputs: {
-        positive: ["592", 1], latent: ["592", 3], vae: ["252", 0], image: ["toonflowFirstFrameImage", 0], frame_idx: 0,
+      graph.myDreamFirstFrameImage = { class_type: "LoadImage", inputs: { image: firstUpload!.file } };
+      graph.myDreamFirstFrame = { class_type: "MiniMaxH3AddGuide", inputs: {
+        positive: ["592", 1], latent: ["592", 3], vae: ["252", 0], image: ["myDreamFirstFrameImage", 0], frame_idx: 0,
       } };
     }
     await engineJson(baseUrl, "/cglide/store/desk", { name, cid: clip.id, chain, text }, signal);
@@ -250,13 +250,13 @@ export async function prepareLocalH3Video(request: VideoRequest, signal?: AbortS
   if (!config.comfy.enabled) throw new Error("请先启用 ComfyUI 本地引擎");
   const graph = await comfyGraph(request, config.comfy.baseUrl, randomUUID(), signal);
   const state = JSON.parse(graph["592"]!.inputs.h3_data);
-  if (request.other?.audioDriver === true && !state.toonflowAudioDriver) throw new Error("当前工作流没有准备好音频驱动");
-  if (request.firstFrame && Array.isArray(request.mode) && (!state.toonflowFirstFrame || graph["277"]!.inputs.positive[0] !== "toonflowFirstFrame")) throw new Error("当前工作流没有接好首帧锚定");
-  return { ready: true, submitted: false, ...state.toonflowAudioDriver, mode: state.mode, frames: state.length,
-    firstFrame: state.toonflowFirstFrame ?? null, audioDriver: !!state.toonflowAudioDriver,
+  if (request.other?.audioDriver === true && !state.myDreamAudioDriver) throw new Error("当前工作流没有准备好音频驱动");
+  if (request.firstFrame && Array.isArray(request.mode) && (!state.myDreamFirstFrame || graph["277"]!.inputs.positive[0] !== "myDreamFirstFrame")) throw new Error("当前工作流没有接好首帧锚定");
+  return { ready: true, submitted: false, ...state.myDreamAudioDriver, mode: state.mode, frames: state.length,
+    firstFrame: state.myDreamFirstFrame ?? null, audioDriver: !!state.myDreamAudioDriver,
     referenceImageCount: state.slots.images.filter((slot: { file?: string }) => slot.file).length,
     referenceAudioCount: state.slots.audios.filter((slot: { file?: string }) => slot.file).length,
-    firstFrameGuide: graph.toonflowFirstFrame?.inputs ?? null, samplerCondition: graph["277"]!.inputs.positive };
+    firstFrameGuide: graph.myDreamFirstFrame?.inputs ?? null, samplerCondition: graph["277"]!.inputs.positive };
 }
 
 async function dramaBody(request: AudioRequest, baseUrl: string, signal?: AbortSignal) {
@@ -367,7 +367,7 @@ export async function generateLocalMedia(mediaType: "image" | "video" | "audio",
     if (!target.enabled) throw new Error("请先在本地引擎面板启用该服务");
     const key = randomUUID();
     release = await acquireSlot(key, engineId, localModelLabels[request.model] ?? "本地生成任务", signal);
-    const body = engineId === "comfy" ? { prompt: await comfyGraph(request as ImageRequest | VideoRequest, target.baseUrl, key, signal), client_id: `toonflow${key}` }
+    const body = engineId === "comfy" ? { prompt: await comfyGraph(request as ImageRequest | VideoRequest, target.baseUrl, key, signal), client_id: `myDream${key}` }
       : await dramaBody(request as AudioRequest, target.baseUrl, signal);
     const checkpoint: ProviderTaskData = { localEngineId: engineId, baseUrl: target.baseUrl, mediaType, submissionKey: key, installDir: target.installDir, phase: "submitting" };
     await save(checkpoint);

@@ -62,9 +62,9 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElPopover, ElProgress, ElSwitch } from "element-plus";
 import { IconCpu, IconChevronDown, IconClipboardList, IconDatabaseOff, IconExternalLink, IconPhotoVideo, IconPower, IconRefresh, IconSettings, IconWaveSine } from "@tabler/icons-vue";
-import type { LocalEnginesStatus } from "@toonflow/server/localEngines";
+import type { LocalEnginesStatus } from "@mydream/server/localEngines";
 import http from "@/lib/http";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { invalidateNodeModels } from "@mydream/nodes-scaffold/nodeAi";
 
 const openProjectTasks = inject<() => Promise<void>>("openProjectTasks");
 type Snapshot = LocalEnginesStatus;

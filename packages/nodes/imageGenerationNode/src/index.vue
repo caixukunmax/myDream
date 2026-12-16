@@ -147,37 +147,37 @@
 </template>
 
 <script setup lang="ts">
-import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
+import mediaNodePreview from "@mydream/node-shared/mediaNodePreview";
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { ElButton, ElCard, ElImageViewer, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
 import { IconCheck, IconPhotoFilled, IconSparkles, IconTransfer, IconLayoutGrid, IconBrush, IconPencil, IconSun, IconCameraRotate, IconPanoramaHorizontal, IconUpload, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize } from "@tabler/icons-vue";
-import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeImageRequest, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
-import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
-import mediaToolDialog from "@toonflow/node-shared/mediaToolDialog";
-import type { MediaToolSelection } from "@toonflow/node-shared/mediaTools";
-import { imageTools, runImageTool } from "@toonflow/node-image/imageTools";
-import modelSelect from "@toonflow/node-shared/modelSelect";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import { useNodeGeneration } from "@toonflow/node-shared/useNodeGeneration";
-import { useNodeReferences, useReferenceUpload } from "@toonflow/node-shared/useNodeReferences";
-import { getModelFormValues, useImageModelForm } from "@toonflow/node-shared/useModelForm";
-import promptInput from "@toonflow/node-shared/promptInput";
-import referenceItem from "@toonflow/node-shared/referenceItem";
-import mediaHistory from "@toonflow/node-shared/mediaHistory";
-import { mediaGenerationButton, mediaGenerationCard } from "@toonflow/node-shared/mediaStudio";
-import mediaEmpty from "@toonflow/node-shared/mediaEmpty";
-import guideArtwork from "@toonflow/node-shared/guideArtwork";
-import mediaPrice from "@toonflow/node-shared/mediaPrice";
-import { useMediaPrice } from "@toonflow/node-shared/useMediaPrice";
-import imageGridSplit from "@toonflow/node-image/imageGridSplit";
-import imageEditor from "@toonflow/node-image/imageEditor";
-import { buildInpaintRequest, useImageInpaint, type ImageInpaint } from "@toonflow/node-image/imageInpaint";
-import imageLighting from "@toonflow/node-image/imageLighting";
-import imagePanorama from "@toonflow/node-image/imagePanorama";
-import imageMultiAngle from "@toonflow/node-image/imageMultiAngle";
-import imageGenerationSettings from "@toonflow/node-shared/imageGenerationSettings";
+import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeImageRequest, type NodeHandle } from "@mydream/nodes-scaffold/runtime";
+import { groupNodeModels } from "@mydream/node-shared/groupNodeModels";
+import { getMediaMimeType } from "@mydream/node-shared/mediaTypes";
+import mediaToolMenu from "@mydream/node-shared/mediaToolMenu";
+import mediaToolDialog from "@mydream/node-shared/mediaToolDialog";
+import type { MediaToolSelection } from "@mydream/node-shared/mediaTools";
+import { imageTools, runImageTool } from "@mydream/node-image/imageTools";
+import modelSelect from "@mydream/node-shared/modelSelect";
+import { showNodeError } from "@mydream/node-shared/showNodeError";
+import { useNodeGeneration } from "@mydream/node-shared/useNodeGeneration";
+import { useNodeReferences, useReferenceUpload } from "@mydream/node-shared/useNodeReferences";
+import { getModelFormValues, useImageModelForm } from "@mydream/node-shared/useModelForm";
+import promptInput from "@mydream/node-shared/promptInput";
+import referenceItem from "@mydream/node-shared/referenceItem";
+import mediaHistory from "@mydream/node-shared/mediaHistory";
+import { mediaGenerationButton, mediaGenerationCard } from "@mydream/node-shared/mediaStudio";
+import mediaEmpty from "@mydream/node-shared/mediaEmpty";
+import guideArtwork from "@mydream/node-shared/guideArtwork";
+import mediaPrice from "@mydream/node-shared/mediaPrice";
+import { useMediaPrice } from "@mydream/node-shared/useMediaPrice";
+import imageGridSplit from "@mydream/node-image/imageGridSplit";
+import imageEditor from "@mydream/node-image/imageEditor";
+import { buildInpaintRequest, useImageInpaint, type ImageInpaint } from "@mydream/node-image/imageInpaint";
+import imageLighting from "@mydream/node-image/imageLighting";
+import imagePanorama from "@mydream/node-image/imagePanorama";
+import imageMultiAngle from "@mydream/node-image/imageMultiAngle";
+import imageGenerationSettings from "@mydream/node-shared/imageGenerationSettings";
 
 defineOptions({
   inheritAttrs: false,
@@ -311,19 +311,19 @@ const previewUrl = files.useFileUrl(
 const imagePreviewUrl = computed(() => editor.value?.previewSrc || previewUrl.value);
 
 onMounted(() => {
-  window.addEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.addEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.addEventListener("myDream:plugin-installed", refreshProviderModels);
+  window.addEventListener("myDream:provider-config-changed", refreshProviderModels);
   void loadModels().catch(error => { if (!disposed) showNodeError(error, "模型读取失败"); });
 });
 onScopeDispose(() => {
   disposed = true;
-  window.removeEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.removeEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.removeEventListener("myDream:plugin-installed", refreshProviderModels);
+  window.removeEventListener("myDream:provider-config-changed", refreshProviderModels);
   generationController?.abort();
 });
 
 async function refreshProviderModels(event?: Event) {
-  if (event?.type === "toonflow:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
+  if (event?.type === "myDream:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
   try {
     await generation;
     if (!disposed && !deleting.value) await loadModels();

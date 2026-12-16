@@ -92,7 +92,7 @@ import "element-plus/es/components/loading/style/css";
 import "element-plus/es/components/segmented/style/css";
 import "element-plus/es/components/select/style/css";
 import { IconBooks, IconFileText, IconPlayerPlay, IconSearch, IconStar, IconStarFilled, IconX } from "@tabler/icons-vue";
-import type { PromptLibraryRequest } from "@toonflow/node-shared/promptLibrary";
+import type { PromptLibraryRequest } from "@mydream/node-shared/promptLibrary";
 import { usePromptLibraryStore, type LibraryPrompt } from "@/stores/promptLibrary";
 import workspaceLibraryPanel from "./workspaceLibraryPanel.vue";
 const props = defineProps<{ request?: PromptLibraryRequest; embedded?: boolean }>();

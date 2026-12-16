@@ -49,7 +49,7 @@
         </div>
         <template #footer>
           <el-button @click="installFailureVisible = false">稍后</el-button>
-          <el-button v-if="!appProduct.localOnly" tag="a" href="https://toonflow.net" target="_blank" rel="noopener noreferrer">前往官网</el-button>
+          <el-button v-if="!appProduct.localOnly" tag="a" href="https://github.com/caixukunmax/myDream" target="_blank" rel="noopener noreferrer">前往官网</el-button>
           <el-button tag="a" type="primary" :href="installFailure.downloadUrl" target="_blank" rel="noopener noreferrer">前往下载页</el-button>
         </template>
       </el-dialog>
@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, provide, ref, shallowRef, watch, watchEffect } from "vue";
 import { useZIndex } from "element-plus";
-import { elementLocales } from "@toonflow/i18n/elementPlus";
+import { elementLocales } from "@mydream/i18n/elementPlus";
 import { ConfigProvider, type GlobalConfigProvider } from "tdesign-vue-next";
 import tdesignZhCn from "tdesign-vue-next/es/locale/zh_CN";
 import tdesignZhTw from "tdesign-vue-next/es/locale/zh_TW";
@@ -69,8 +69,8 @@ import tdesignJa from "tdesign-vue-next/es/locale/ja_JP";
 import tdesignRu from "tdesign-vue-next/es/locale/ru_RU";
 import tdesignKo from "tdesign-vue-next/es/locale/ko_KR";
 import tdesignAr from "tdesign-vue-next/es/locale/ar_KW";
-import { locale } from "@toonflow/i18n/vue";
-import type { updateSnapshot } from "@toonflow/server/desktop";
+import { locale } from "@mydream/i18n/vue";
+import type { updateSnapshot } from "@mydream/server/desktop";
 import { chatLocale } from "@/lib/i18n";
 import { registerAppearance } from "@/lib/appearance";
 import { actualPlatform, isMobile } from "@/lib/platform";
@@ -84,7 +84,7 @@ import generationCostDialog from "@/components/generationCostDialog.vue";
 import { useMediaCostReminder } from "@/lib/mediaCostReminder";
 import { cancelLibTvRequest, libtvProgress, libtvMedia } from "@/lib/libtvSession";
 import { useMcpControl } from "@/lib/mcpControl";
-import { appProduct } from "@toonflow/server/product";
+import { appProduct } from "@mydream/server/product";
 import ffmpegRequired from "@/components/settings/ffmpegRequired.vue";
 import desktopQuit from "@/components/desktopQuit.vue";
 import updateBox from "@/components/updateBox/index.vue";

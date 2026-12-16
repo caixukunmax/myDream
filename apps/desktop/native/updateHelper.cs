@@ -425,8 +425,8 @@ internal static class updateHelper
             CreateNoWindow = true,
             WindowStyle = ProcessWindowStyle.Normal
         };
-        options.EnvironmentVariables.Remove("TOONFLOW_UPDATE_TRANSACTION");
-        if (transaction != null) options.EnvironmentVariables["TOONFLOW_UPDATE_TRANSACTION"] = transaction;
+        options.EnvironmentVariables.Remove("MYDREAM_UPDATE_TRANSACTION");
+        if (transaction != null) options.EnvironmentVariables["MYDREAM_UPDATE_TRANSACTION"] = transaction;
         process = Process.Start(options);
         if (process == null) throw new InvalidOperationException("更新后无法启动 myDream。");
         // 在应用确认就绪或清理完成前保持句柄，不能用进程名称定位本次启动。
@@ -707,7 +707,7 @@ internal static class updateHelper
         string uninstaller = Path.Combine(root, "UninstallNSIS.exe");
         if (!File.Exists(uninstaller)) return;
         ensurePlainPath(uninstaller);
-        string ini = Path.Combine(root, "toonflow.ini");
+        string ini = Path.Combine(root, "myDream.ini");
         ensurePlainPath(ini);
         var oldDirectory = new StringBuilder(32768);
         GetPrivateProfileString("application", "installDirectory", "", oldDirectory, (uint)oldDirectory.Capacity, ini);
@@ -716,7 +716,7 @@ internal static class updateHelper
         {
             if (registry != null)
             {
-                string registered = registry.GetValue("toonflowInstallDirectory") as string ?? registry.GetValue("InstallLocation") as string;
+                string registered = registry.GetValue("myDreamInstallDirectory") as string ?? registry.GetValue("InstallLocation") as string;
                 if (!String.IsNullOrEmpty(registered) && !samePath(registered, root) && !samePath(registered, Path.Combine(root, "app"))
                     && (oldDirectory.Length == 0 || !samePath(registered, oldDirectory.ToString())))
                 {
@@ -728,7 +728,7 @@ internal static class updateHelper
         writeFile(ini, "[application]\r\nidentifier=" + identifier + "\r\ninstallDirectory=" + root + "\r\n");
         using (var registry = Registry.CurrentUser.CreateSubKey(registryPath))
         {
-            registry.SetValue("toonflowInstallDirectory", root);
+            registry.SetValue("myDreamInstallDirectory", root);
             registry.SetValue("InstallLocation", root);
             registry.SetValue("DisplayName", "myDream");
             registry.SetValue("DisplayVersion", version);

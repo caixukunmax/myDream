@@ -1,4 +1,4 @@
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { z } from "@mydream/nodes-scaffold/runtime";
 import { marked } from "marked";
 
 export function workspacePath(value: string) {

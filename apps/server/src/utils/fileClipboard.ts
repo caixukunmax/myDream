@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { mkdir, writeAtomic } from "@toonflow/file";
+import { mkdir, writeAtomic } from "@mydream/file";
 
 export async function copyPreviewFile(png: Uint8Array) {
   // 文件粘贴时才读取内容。按图片复用临时文件，避免下一次复制覆盖上一张。

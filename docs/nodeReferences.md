@@ -2,7 +2,7 @@
 
 节点标题栏和节点组工具栏中的链接图标用于「复制引用」。节点操作菜单、单个节点或单个组的选区菜单也提供同一入口。复制前会等待画布保存，剪贴板内容为 JSON。
 
-引用包含 `type: "toonflow.nodeRef"`、`version: 1`、项目目录 `directory`、稳定画布 UUID `canvasId`、画布路径提示 `canvasPath`、`nodeId`、名称提示 `name`、对象类别 `kind`（`node` 或 `group`）。它只标识对象，不复制节点内容或媒体文件。
+引用包含 `type: "myDream.nodeRef"`、`version: 1`、项目目录 `directory`、稳定画布 UUID `canvasId`、画布路径提示 `canvasPath`、`nodeId`、名称提示 `name`、对象类别 `kind`（`node` 或 `group`）。它只标识对象，不复制节点内容或媒体文件。
 
 ## AI 使用
 

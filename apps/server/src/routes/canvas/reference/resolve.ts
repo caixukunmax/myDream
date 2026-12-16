@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { nodeReferenceSchema } from "@toonflow/tool-canvas/runtime";
+import { nodeReferenceSchema } from "@mydream/tool-canvas/runtime";
 import { validateFields } from "@/lib/middleware";
 import { success } from "@/lib/responseFormat";
 import u from "@/utils";

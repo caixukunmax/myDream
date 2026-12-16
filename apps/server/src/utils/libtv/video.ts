@@ -1,7 +1,7 @@
 import { measureLibTv, trackLibTv } from "./balance";
 import { randomUUID } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
-import type { Provider, ProviderTaskData, ProviderTools } from "@toonflow/providers";
+import type { Provider, ProviderTaskData, ProviderTools } from "@mydream/providers";
 import { z } from "zod";
 import { assertTarget, bindProject, libtvProjectId, projectStatus } from "./project";
 import { collect, readOutput, resultArtifact, resultNode, taskState, trustedUrl } from "./output";

@@ -1,3 +1,3 @@
-import { createNodeConfig } from "@toonflow/nodes-scaffold";
+import { createNodeConfig } from "@mydream/nodes-scaffold";
 
-export default createNodeConfig({ name: "htmlNode", displayName: "HTML", author: "Toonflow", github: "https://github.com/HBAI-Ltd/Toonflow-app" }, import.meta.url);
+export default createNodeConfig({ name: "htmlNode", displayName: "HTML", author: "myDream", github: "https://github.com/caixukunmax/myDream" }, import.meta.url);

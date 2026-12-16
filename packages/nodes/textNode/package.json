@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/node-text",
+  "name": "@mydream/node-text",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -36,8 +36,8 @@
     "@tabler/icons-vue": "^3.46.0"
   },
   "devDependencies": {
-    "@toonflow/node-shared": "workspace:*",
-    "@toonflow/nodes-scaffold": "workspace:*",
+    "@mydream/node-shared": "workspace:*",
+    "@mydream/nodes-scaffold": "workspace:*",
     "typescript": "~6.0.3",
     "vite": "^8.2.2",
     "vue-tsc": "^3.3.11"
