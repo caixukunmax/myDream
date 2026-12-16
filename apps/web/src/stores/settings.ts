@@ -263,26 +263,53 @@ export async function flushProjectFiles() {
   await saving;
 }
 
+// 配置表单只替换正在编辑的那一项。普通自动保存不能把其他窗口的密钥改回旧值。
+function mediaChanges(patch?: Record<string, unknown>) {
+  if (!patch || !Object.hasOwn(patch, "mediaProviderConfigs")) return {};
+  const previous = (settings.value.mediaProviderConfigs ?? {}) as Record<string, unknown>;
+  const next = patch.mediaProviderConfigs;
+  if (!next || typeof next !== "object" || Array.isArray(next)) throw new Error("媒体供应商配置格式无效");
+  const changes: Record<string, { apiKey?: unknown } | null> = Object.create(null);
+  for (const [id, config] of Object.entries(next)) {
+    if (config === previous[id]) continue;
+    if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("媒体供应商配置格式无效");
+    changes[id] = config;
+  }
+  for (const id of Object.keys(previous)) if (!Object.hasOwn(next, id)) changes[id] = null;
+  return changes;
+}
+
 export function saveSettings(update?: (current: Record<string, unknown>) => Record<string, unknown> | undefined, signal?: AbortSignal) {
   // ACT: 队列内读取最新配置再计算变更，确认成功后发布；仅协调当前页面的保存。
   const saving = saveQueue.then(async () => {
     signal?.throwIfAborted();
     const patch = update?.(settings.value);
     if (update && !patch) return false;
+    const mediaProviderChanges = appProduct.localOnly && !publicWeb.value ? mediaChanges(patch) : undefined;
     const requestedSettings = { ...settings.value, ...patch };
     await saveProjectFiles(requestedSettings);
     const requestedMultiTenantVersion = multiTenantVersion;
     const providerFields = ["customProviders", "mediaProviderConfigs", "myDreamProvider"] as const;
     const requestedProviders = providerFields.map(field => JSON.stringify(requestedSettings[field]));
     const requestedNodeMenu = JSON.stringify(((patch?.general ?? settings.value.general) as { nodeMenu?: unknown } | undefined)?.nodeMenu);
+    const snapshot = { ...deviceSettings(requestedSettings) };
+    if (mediaProviderChanges) delete snapshot.mediaProviderConfigs;
     const { data, headers } = await axios.put<{ code: number; data: { customProviders?: CustomProvider[]; mediaProviderConfigs?: Record<string, unknown>; myDreamProvider?: CustomProvider | null; nodeMenu?: StoredNodeMenuItem[] | null; aiModels?: ResolvedAiModel[]; multiTenantEnabled?: boolean } | null }>(
-      "/api/settings/save", { settings: deviceSettings(requestedSettings), ...(settingsRevision === undefined ? {} : { expectedRevision: settingsRevision }) }, { signal, headers: { "x-mydream-workspace": "1" } },
+      "/api/settings/save", { settings: snapshot, mediaProviderChanges, ...(settingsRevision === undefined ? {} : { expectedRevision: settingsRevision }) }, { signal, headers: { "x-mydream-workspace": "1" } },
     );
     signal?.throwIfAborted();
     if (data.code !== 200) throw new Error("保存设置失败");
     if (headers["x-mydream-settings-revision"] !== undefined) settingsRevision = Number(headers["x-mydream-settings-revision"]);
     if (typeof data.data?.multiTenantEnabled === "boolean" && requestedMultiTenantVersion === multiTenantVersion) {
       applyMultiTenantEnabled(data.data.multiTenantEnabled);
+    }
+    if (mediaProviderChanges) {
+      for (const [id, value] of Object.entries(mediaProviderChanges)) {
+        const saved = data.data?.mediaProviderConfigs?.[id] as { apiKey?: unknown } | undefined;
+        if (value === null ? saved !== undefined : !saved || saved.apiKey !== value.apiKey) {
+          throw new Error("媒体渠道配置保存后未能读回，请重试");
+        }
+      }
     }
     const savedPatch = { ...patch };
     delete savedPatch.multiTenantEnabled;

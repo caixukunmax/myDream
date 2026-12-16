@@ -13,6 +13,17 @@ type ReleaseStep = {
 
 export const updateSteps = markMessages<ReleaseStep[]>([
   {
+    title: "myDream 2.0.7",
+    sections: [{
+      title: "媒体模型与任务恢复",
+      notes: [
+        { label: "无限扩散", text: "保存 API Key 后回读本机配置。只修改密钥时保留模型列表，其他窗口保存普通设置也不会覆盖渠道配置。" },
+        { label: "生成前检查", text: "无限扩散缺少密钥时，在创建新任务前提示补填。不会将本地校验失败标成可能已扣费。" },
+        { label: "旧任务", text: "复查只读取原任务。核对供应商记录后，可点「停止等待」保留原节点、提示词和连线。之后由你手动发起新生成。" },
+      ],
+    }],
+  },
+  {
     title: "myDream 2.0.6",
     sections: [{
       title: "资源管理",

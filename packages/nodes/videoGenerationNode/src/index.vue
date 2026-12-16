@@ -208,6 +208,7 @@
             <mediaGenerationButton
               :running="!!generationCard"
               :pendingRecovery="pendingRecovery"
+              @stopWaiting="generationState.stopWaiting"
               :action="data.retake ? '重拍所选片段' : selectedModel?.videoDraft ? '生成样片' : '生成视频'"
               :disabled="costBlocked || actions?.processing || cancelling || deleting || uploading || uploadingReference || (!generating && !pendingRecovery && (!selectedModel || (data.retake ? !retakeReady : !generationPrompt)))"
               @click="startGeneration().catch((error) => showNodeError(error, '视频生成失败'))" />

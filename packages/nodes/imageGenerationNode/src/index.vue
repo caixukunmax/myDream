@@ -124,6 +124,7 @@
             <mediaGenerationButton
               :running="!!generationCard"
               :pendingRecovery="pendingRecovery"
+              @stopWaiting="generationState.stopWaiting"
               action="生成图片"
               :disabled="costBlocked || toolDialog?.busy || cancelling || deleting || uploading || uploadingReference || (!generating && (editor?.busy || (!pendingRecovery && (!generationPrompt || !selectedModel))))"
               @click="startGeneration().catch((error) => showNodeError(error, '图片生成失败'))" />

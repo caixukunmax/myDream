@@ -12,7 +12,7 @@ import { error, errorFromCause, success } from "@/lib/responseFormat";
 import type { Stores } from "@/lib/projectData";
 import conf from "@/utils/conf";
 import { localProject } from "@/utils/workspace/projectFiles";
-import { generateMedia, isMediaNotSubmitted, type MediaGenerationCheckpoint } from "@/utils/media/generation";
+import { checkWxksaiKey, generateMedia, isMediaNotSubmitted, type MediaGenerationCheckpoint } from "@/utils/media/generation";
 import { lockWorkspaceFiles, resolveWorkspacePath } from "@/utils/workspace/files";
 import { modelGateway } from "@/utils/multiTenant/gateway";
 import { mediaProviderEnabled } from "@/utils/media/provider";
@@ -601,7 +601,11 @@ export async function start(cwd: string, taskId: string, mediaType: "image" | "v
       await reconcileCharge(current);
       return snapshot(current, owner);
     }
-    if (!modelGateway.enabled() && !mediaProviderEnabled(parsed.providerId)) invalid("该媒体渠道已停用，请在设置中启用或重新选择模型", 400);
+    if (!modelGateway.enabled()) {
+      if (!mediaProviderEnabled(parsed.providerId)) invalid("该媒体渠道已停用，请在设置中启用或重新选择模型", 400);
+      // 只拦截全新任务。查询原 ID 和恢复已接单任务都不能因本机改过密钥而丢失记录。
+      if (parsed.providerId === "wxksai") checkWxksaiKey(conf.get("settings.mediaProviderConfigs.wxksai.apiKey"));
+    }
     if (activeCount >= 1000) invalid("生成任务过多，请稍后重试", 429);
     const modelRouteCipher = modelGateway.enabled()
       ? await modelGateway.capture(mediaType, parsed.providerId, parsed.modelId, parsed) : undefined;

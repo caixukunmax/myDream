@@ -111,6 +111,7 @@
             <mediaGenerationButton
               :running="!!generationCard"
               :pendingRecovery="pendingRecovery"
+              @stopWaiting="generationState.stopWaiting"
               action="生成音频"
               :disabled="costBlocked || cancelling || deleting || uploading || uploadingReference || transcribing || actions?.processing || (!generating && !pendingRecovery && (!generationPrompt || !selectedModel))"
               @click="startGeneration().catch(error => showNodeError(error, '音频生成失败'))" />

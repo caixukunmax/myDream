@@ -2,7 +2,7 @@ import { t, translateMessage } from "@/lib/i18n";
 import { mkdir, readFile, realpath, stat, unlink } from "@mydream/file";
 import { join, relative } from "node:path";
 import { createHash } from "node:crypto";
-import { aspectRatioPattern, getQuoteTotal, type Provider, type ProviderTaskData } from "@mydream/providers";
+import { aspectRatioPattern, getQuoteTotal, wxksaiKey, type Provider, type ProviderTaskData } from "@mydream/providers";
 import type { GeneratedMedia, MediaGenerationRequest, MediaModel, MediaReference } from "@mydream/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { getAccountProvider } from "@/utils/ai/provider";
@@ -45,6 +45,10 @@ const mediaExtensions: Record<string, string> = {
 
 function invalid(message: string): never {
   throw Object.assign(new Error(message), { status: 400 });
+}
+
+export function checkWxksaiKey(value: unknown) {
+  if (!wxksaiKey(value)) invalid("尚未提交生成。请在本机「设置 → 媒体模型 → 无限扩散」填写有效的 API Key 并保存。");
 }
 
 function requireGenerationMode(task?: MediaGenerationTask) {
@@ -273,12 +277,12 @@ export async function generateMedia(
 ): Promise<GeneratedMedia[]> {
   requireGenerationMode(task);
   const checkpoint = task?.checkpoint;
-  let submitted = task?.resume === true || !!checkpoint?.providerData || checkpoint?.assetCount !== undefined || !!checkpoint?.files?.length;
+  let submitted = task?.resume === true || !!checkpoint?.providerData || !!checkpoint?.assets?.length || checkpoint?.assetCount !== undefined || !!checkpoint?.files?.length;
   try {
     return await executeMedia(cwd, mediaType, request, signal, task, () => { submitted = true; });
   } catch (cause) {
     // ACT: 仅宿主确认尚未调用供应商的异常证明未提交；供应商错误码不能伪造此证据。
-    if (!task?.modelRouteCipher || submitted) throw cause;
+    if (!task || submitted) throw cause;
     const failure = cause instanceof Error ? cause : new Error(String(cause));
     notSubmittedFailures.add(failure);
     throw failure;
@@ -339,8 +343,9 @@ async function executeMedia(
       const generate = mediaType === "image" ? provider.generateImage : mediaType === "video" ? provider.generateVideo : provider.generateAudio;
       if (typeof generate !== "function") invalid(t`此供应商不支持${translateMessage({ image: "图片", video: "视频", audio: "音频" }[mediaType])}生成`);
       const rules = Array.isArray(provider.rules) ? provider.rules : [];
+      if (provider.id === "wxksai" && !modelRouteCipher) checkWxksaiKey(provider.config.apiKey);
       if (provider.id !== "myDream" && rules.some(rule => rule.field === "apiKey")
-        && (typeof provider.config.apiKey !== "string" || !provider.config.apiKey.trim())) invalid("请先在媒体模型设置中配置供应商 API Key");
+        && (typeof provider.config.apiKey !== "string" || !provider.config.apiKey.trim())) invalid(t`尚未提交生成。请在本机「设置 → 媒体模型 → ${provider.label}」填写 API Key 并保存。`);
       const read = provider.id === "wxksai" && mediaType === "video" ? readTimedReference : readReference;
       const { type, ...parameters } = await prepareRequest(directory, mediaType, upstreamRequest, read, signal);
       signal?.throwIfAborted();

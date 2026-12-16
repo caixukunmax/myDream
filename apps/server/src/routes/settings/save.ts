@@ -13,7 +13,9 @@ import { localProfileSchema } from "@/lib/localProfile";
 const router = Router();
 let saveQueue = Promise.resolve();
 
-export default router.put("/", validateFields({ expectedRevision: z.number().int().min(0).max(2147483646).optional(), settings: z.record(z.string(), z.json()).and(z.object({
+export default router.put("/", validateFields({
+  mediaProviderChanges: z.record(z.string().regex(/^[a-z][a-zA-Z0-9]{0,95}$/), z.record(z.string(), z.json()).nullable()).optional(),
+  expectedRevision: z.number().int().min(0).max(2147483646).optional(), settings: z.record(z.string(), z.json()).and(z.object({
   agentSystemPrompt: z.string().max(maxSystemPromptLength, { error: () => t`系统提示词不能超过 ${maxSystemPromptLength} 个字符` }).optional(),
   agentNodeTools: nodeToolPermissionsSchema.optional(),
   localProfile: localProfileSchema.optional(),
@@ -53,9 +55,18 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
       u.conf.set("settings", creationSettings);
       return { aiModels: await u.ai.listAiModels(), nodeMenu: u.conf.get("settings.general.nodeMenu") ?? null, multiTenantEnabled: u.multiTenant.isEnabled() };
     }
+    const previousSettings = u.conf.get("settings", {});
+    if (appProduct.localOnly && req.body.mediaProviderChanges) {
+      // 在保存队列内合并，避免不同窗口的完整设置快照相互覆盖。
+      const configs = { ...(previousSettings.mediaProviderConfigs as Record<string, unknown> | undefined) };
+      for (const [id, value] of Object.entries(req.body.mediaProviderChanges)) {
+        if (value === null) delete configs[id];
+        else configs[id] = value;
+      }
+      settings.mediaProviderConfigs = configs;
+    }
     u.removeLegacySettings(settings);
     u.cleanNodeMenuSettings(settings);
-    const previousSettings = u.conf.get("settings", {});
     if (appProduct.localOnly) u.localProfile.apply(settings);
     const previousAccount = previousSettings.myDreamAccount as { token?: unknown } | null | undefined;
     const nextAccount = settings.myDreamAccount as { token?: unknown } | null | undefined;
@@ -64,7 +75,7 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
     settings.multiTenantEnabled = u.multiTenant.isEnabled();
     u.conf.set("settings", settings);
     await u.mcpRuntime.reloadMcpRuntime();
-    return { customProviders: settings.customProviders ?? [], mediaProviderConfigs: settings.mediaProviderConfigs ?? {}, myDreamProvider: settings.myDreamProvider ?? null,
+    return { customProviders: settings.customProviders ?? [], mediaProviderConfigs: u.conf.get("settings", {}).mediaProviderConfigs ?? {}, myDreamProvider: settings.myDreamProvider ?? null,
       aiModels: await u.ai.listAiModels(), nodeMenu: u.conf.get("settings.general.nodeMenu") ?? null, multiTenantEnabled: u.multiTenant.isEnabled() };
   });
   saveQueue = saving.then(() => {}, () => {});

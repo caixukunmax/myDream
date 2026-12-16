@@ -51,6 +51,9 @@
         <el-alert v-if="item.loadError" :title="item.loadError" type="error" :closable="false" showIcon />
         <div class="providerFooter">
           <div class="providerMeta">
+            <el-tag v-if="item.id === 'wxksai' && !publicWeb" size="small" :type="wxksaiConfigured ? 'success' : 'warning'" effect="plain">
+              {{ wxksaiConfigured ? "本机已保存 API Key" : "本机待配置 API Key" }}
+            </el-tag>
             <el-tag v-if="item.version" size="small" type="info" effect="plain">v{{ item.version }}</el-tag>
             <el-tag v-if="upgradeVersion(item)" size="small" type="warning" effect="plain">可升级至 v{{ upgradeVersion(item) }}</el-tag>
             <el-text size="small" type="info">{{ item.models.length }} 个模型</el-text>
@@ -85,6 +88,7 @@ import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref, shallo
 import { ElMessage } from "element-plus";
 import { IconPlus, IconEdit, IconTrash, IconDownload, IconCode, IconArrowUp, IconCpu, IconFeather, IconMovie } from "@tabler/icons-vue";
 import type { MediaProvider } from "@mydream/provider-web/types";
+import { wxksaiKey } from "@mydream/providers";
 import { saveSettings, settings } from "@/stores/settings";
 import { appProduct } from "@mydream/server/product";
 import { invalidateNodeModels, subscribeNodeModels } from "@mydream/nodes-scaffold/nodeAi";
@@ -120,6 +124,10 @@ const nativeProviders = computed(() => {
     item => Number(item.provider === "libtvMcp")).map(item => item.model);
   const loadError = active.filter(item => item.loadError).map(item => item.label + " · " + item.loadError).join("；");
   return [...native.filter(item => !isLibTv(item.id)), { ...routes[0]!, id: "libtv", label: "LibTV", models, loadError }];
+});
+const wxksaiConfigured = computed(() => {
+  const configs = settings.value.mediaProviderConfigs as Record<string, Record<string, unknown>> | undefined;
+  return !!wxksaiKey(configs?.wxksai?.apiKey);
 });
 const visibleProviders = computed(() => providers.value.filter(item => item.id !== "myDream" && !Object.hasOwn(channelIcons, item.id)));
 const changing = ref("");

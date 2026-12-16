@@ -1,11 +1,16 @@
 <template>
+  <el-button v-if="pendingRecovery && !running" text size="small" :disabled="disabled" @click.stop="emit('stopWaiting')">停止等待</el-button>
   <el-button
     class="sendButton"
-    :icon="IconArrowUp"
+    @click="emit('click')"
+    :class="{ review: pendingRecovery }"
+    :icon="pendingRecovery ? undefined : IconArrowUp"
     :loading="running"
     :disabled="running || disabled"
     :title="label"
-    :aria-label="label" />
+    :aria-label="label">
+    <template v-if="pendingRecovery">复查任务</template>
+  </el-button>
 </template>
 
 <script setup lang="ts">
@@ -14,6 +19,7 @@ import { ElButton } from "element-plus";
 import { IconArrowUp } from "@tabler/icons-vue";
 
 const props = defineProps<{ running: boolean; disabled?: boolean; pendingRecovery: boolean; action: string }>();
+const emit = defineEmits<{ click: []; stopWaiting: [] }>();
 const label = computed(() => props.running ? "生成中…" : props.pendingRecovery ? "复查任务" : props.action);
 </script>
 
@@ -30,6 +36,11 @@ const label = computed(() => props.running ? "生成中…" : props.pendingRecov
   --el-button-hover-bg-color: var(--el-text-color-regular);
   --el-button-hover-border-color: transparent;
   --el-button-hover-text-color: var(--el-bg-color);
+
+  &.review {
+    width: auto;
+    padding: 0 10px;
+  }
 
   &.is-loading {
     width: 32px;

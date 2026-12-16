@@ -1,4 +1,5 @@
 import { computed, inject, onScopeDispose, ref, watch, type Ref } from "vue";
+import { ElMessageBox } from "element-plus";
 import { useNode, useVueFlow } from "@vue-flow/core";
 import { nodeTools, z } from "@mydream/nodes-scaffold/nodeTools";
 import { useNodePersistence, type NodePersistenceContext } from "@mydream/nodes-scaffold/nodeDocument";
@@ -170,7 +171,11 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
           await current.save(signal);
         }
         if (task.state === "interrupted" && task.resumable === false) {
-          throw new Error([value.result?.message, "上次生成结果未知，可能已接单或扣费；重新生成前请先核对供应商任务。"].filter(Boolean).join("\n"));
+          const previous = value.result?.message;
+          const reason = previous === "请先在媒体模型设置中配置供应商 API Key"
+            ? "上次任务提示缺少 API Key。复查只会返回当时的记录，无法验证新保存的密钥。"
+            : previous;
+          throw new Error([reason, "请核对供应商是否已接单或扣费。确认无需继续复查后，可点「停止等待」保留节点并结束本次等待。"].filter(Boolean).join("\n"));
         }
       },
     };
@@ -334,6 +339,26 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
     });
   }
 
+  async function stopWaiting() {
+    if (!pendingRecovery.value || cancelling.value) return;
+    const taskIds = savedTasks().map(task => task.taskId);
+    const confirmed = await ElMessageBox.confirm(
+      "请先核对供应商任务记录。停止等待后，此节点将不再获取本批任务的结果。已提交的任务仍可能继续运行或扣费。此操作不会重新生成。",
+      "停止等待原任务？",
+      { type: "warning", confirmButtonText: "已核对，停止等待", cancelButtonText: "保留任务" },
+    ).then(() => true, () => false);
+    if (!confirmed || lifetime.signal.aborted || !pendingRecovery.value || cancelling.value) return;
+    const current = savedTasks();
+    if (findNode(id) !== node || current.length !== taskIds.length || current.some((task, index) => task.taskId !== taskIds[index])) return;
+    try {
+      await cancelGeneration();
+      if (!needsRecovery()) {
+        status.value = "idle";
+        error.value = "";
+      }
+    } catch (error) { showNodeError(error, "停止等待失败"); }
+  }
+
   async function cancelGeneration(persist = true) {
     if (cancelling.value) throw new Error("任务正在取消，请稍后重试");
     cancelling.value = true;
@@ -343,11 +368,12 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
       if (options && tasks.length && needsRecovery()) {
         if (!context) throw new Error("工作区已变化，无法取消此节点任务");
         // ACT: 项目移动后的旧任务仅在当前节点放弃，不请求原目录的后台任务。
-        await Promise.all(tasks.filter(task => task.directory === context.directory).map(task => options.ai.cancelMedia(task.directory, task.taskId)));
+        await Promise.all(tasks.filter(task => isPending(task) && task.directory === context.directory).map(task => options.ai.cancelMedia(task.directory, task.taskId)));
         const current = getPersistence?.();
         if (savedTasks()[0]?.taskId === tasks[0]!.taskId && current?.directory === context.directory && findNode(id) === node) {
           const states = tasks.map(({ state, resumable }) => ({ state, resumable }));
           for (const task of tasks) {
+            if (!isPending(task)) continue;
             task.state = "cancelled";
             task.resumable = false;
           }
@@ -379,5 +405,5 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
   }, { deep: true, flush: "sync" });
   onScopeDispose(() => lifetime.abort());
 
-  return { generating, running, generationCard, costBlocked, pendingRecovery, cancelling, run, generate, generateBatch, resume, cancel: cancelGeneration };
+  return { generating, running, generationCard, costBlocked, pendingRecovery, cancelling, run, generate, generateBatch, resume, stopWaiting, cancel: cancelGeneration };
 }

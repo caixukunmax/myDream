@@ -67,6 +67,7 @@ import axios from "axios";
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, toRaw, watch, type Component } from "vue";
 import { IconPlus, IconTrash, IconDeviceFloppy, IconEdit, IconPlayerPlay } from "@tabler/icons-vue";
 import formCreate, { copyProviderRules, type Api, type Options } from "@mydream/provider-web/formCreate";
+import { wxksaiKey } from "@mydream/providers";
 import { modelIcon } from "@mydream/model-icons";
 import messageMarkdown from "@/components/messageMarkdown.vue";
 import type { MediaProvider, MediaProviderModel } from "@mydream/provider-web/types";
@@ -87,6 +88,7 @@ const formRules = shallowRef<ReturnType<typeof formCreate.copyRules>>([]);
 const formValues = ref<Record<string, unknown>>({});
 const formOptions = computed<Options>(() => ({ form: { labelPosition: "top", disabled: saving.value }, appendValue: false, submitBtn: false, resetBtn: false }));
 const revision = ref("");
+let savedModels = "";
 const formError = ref("");
 const testVisible = ref(false);
 const loadingTestModel = ref<number>();
@@ -115,7 +117,8 @@ watch(visible, isVisible => {
   formRules.value = copyProviderRules(provider);
   formValues.value = structuredClone(toRaw((provider && configs?.[provider.id]) ?? {}));
   revision.value = provider?.revision ?? "";
-  models.value = JSON.parse(JSON.stringify(provider?.models ?? []));
+  savedModels = JSON.stringify(provider?.models ?? []);
+  models.value = JSON.parse(savedModels);
 }, { immediate: true });
 onBeforeUnmount(() => testLoading?.abort());
 
@@ -180,32 +183,40 @@ async function saveModels() {
   try {
     if (!(await formApi.value.validate().then(() => true, () => false))) return;
     const config = formApi.value.formData();
-    if ("apiKey" in config) {
+    if (providerId === "wxksai") {
+      config.apiKey = wxksaiKey(config.apiKey);
+      if (!config.apiKey) throw new Error("请填写完整的无限扩散 API Key，密钥中不能包含空格或换行");
+    } else if ("apiKey" in config) {
       config.apiKey = typeof config.apiKey === "string" ? config.apiKey.trim() : "";
       if ((config.apiKey as string).length > 8192) throw new Error("API Key 过长");
     }
-    const ids = new Set<string>();
-    const values = models.value.map((item, index) => {
-      const id = item.id.trim();
-      const label = item.label.trim();
-      if (!id || !label) throw new Error(`请填写第 ${index + 1} 个模型的 ID 和显示名称`);
-      if (ids.has(id)) throw new Error(`模型 ID 重复：${id}`);
-      ids.add(id);
-      return { ...item, id, label };
-    });
-    const { data } = await axios.put<{ code: number; data: MediaProvider; message?: string }>("/api/providers/media/save", {
-      fileName, revision: revision.value, models: values,
-    });
-    if (data.code !== 200 || !data.data) throw new Error(data.message || "保存模型失败");
-    revision.value = data.data.revision;
-    modelsSaved = true;
-    invalidateNodeModels("media");
+    // 只改连接配置时不改写供应商文件，避免重置模型定义和版本。
+    const currentModels = JSON.stringify(models.value);
+    if (currentModels !== savedModels) {
+      const ids = new Set<string>();
+      const values = models.value.map((item, index) => {
+        const id = item.id.trim();
+        const label = item.label.trim();
+        if (!id || !label) throw new Error(`请填写第 ${index + 1} 个模型的 ID 和显示名称`);
+        if (ids.has(id)) throw new Error(`模型 ID 重复：${id}`);
+        ids.add(id);
+        return { ...item, id, label };
+      });
+      const { data } = await axios.put<{ code: number; data: MediaProvider; message?: string }>("/api/providers/media/save", {
+        fileName, revision: revision.value, models: values,
+      });
+      if (data.code !== 200 || !data.data) throw new Error(data.message || "保存模型失败");
+      revision.value = data.data.revision;
+      modelsSaved = true;
+      invalidateNodeModels("media");
+      savedModels = currentModels;
+    }
     await saveSettings(settings => {
       const configs = settings.mediaProviderConfigs as Record<string, Record<string, unknown>> | undefined;
       if (configs !== undefined && (!configs || typeof configs !== "object" || Array.isArray(configs))) throw new Error("媒体供应商配置格式无效");
       const current = configs?.[providerId];
       if (current !== undefined && (!current || typeof current !== "object" || Array.isArray(current))) throw new Error("当前供应商配置格式无效");
-      if (Object.entries(config).every(([field, value]) => JSON.stringify(value) === JSON.stringify(current?.[field]))) return;
+      if (!Object.keys(config).length) return;
       return { mediaProviderConfigs: { ...configs, [providerId]: { ...current, ...config } } };
     });
     configSaved = true;
