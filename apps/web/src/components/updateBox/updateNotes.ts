@@ -13,6 +13,21 @@ type ReleaseStep = {
 
 export const updateSteps = markMessages<ReleaseStep[]>([
   {
+    title: "myDream 2.0.3",
+    sections: [
+      {
+        title: "模型费用与画布操作",
+        notes: [
+          { label: "无限扩散", text: "在「设置 → 媒体模型」中填写自己的 API Key，即可使用无限扩散渠道。" },
+          { label: "费用预估", text: "在模型列表悬停查看费用。选择模型后，支持估价的线路会按分辨率、时长等参数更新预估金额。最终费用以渠道账单为准。" },
+          { label: "整理画布", text: "点击整理按钮旁的箭头，分别设置横向和纵向间距。可单独保存，也可保存并整理，整理后支持撤销。" },
+          { label: "视频连线", text: "视频素材和视频生成节点两侧常驻加号。可以拖动连线，也可以依次点击两个兼容的端口。" },
+          { label: "剪贴板", text: "支持混合粘贴媒体文件、复制节点内容和用 Delete 键批量删除选中节点。" },
+        ],
+      },
+    ],
+  },
+  {
     title: "新增",
     sections: [
       {
