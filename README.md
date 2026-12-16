@@ -7,7 +7,7 @@
 <p align="center">在本地画布上创作分镜、图片、视频和声音。</p>
 
 <p align="center">
-  <strong><a href="https://github.com/caixukunmax/myDream/releases/download/v2.0.5/myDream-2.0.5-Setup.exe">下载 myDream 2.0.5 · Windows x64（659 MB）</a></strong> ·
+  <strong>myDream 2.0.6 · Windows x64 · <a href="https://github.com/caixukunmax/myDream/releases/download/v2.0.6/myDream-2.0.6-Setup.exe">精简版（107 MB）</a> · <a href="https://github.com/caixukunmax/myDream/releases/download/v2.0.6/myDream-2.0.6-Offline.exe">离线版（732 MB）</a></strong> ·
   <a href="https://github.com/caixukunmax/myDream/releases/latest">版本说明与校验值</a>
 </p>
 
@@ -21,7 +21,11 @@ myDream 是一款面向 Windows 的桌面创作工具。打开软件就能在本
 
 ## 安装
 
-已安装的用户可在「设置 → 关于」中检查更新。若更新连接中断，可下载 `myDream-2.0.5-Setup.exe`，保存项目并退出正在运行的 myDream，再双击安装包，选择原安装目录。安装过程可能需要联网下载运行组件。本版未签名，可在发布页核对安装包的 SHA-256。手动安装只需下载 EXE。
+已安装的用户可在「设置 → 关于」中检查更新。手动升级请先保存项目并退出 myDream，再选择一个安装包安装到原目录。本版未签名，可在发布页核对 SHA-256。
+
+- **精简版**按需下载导演色卡原图、声音库样音、用光手册和提示词预览视频。安装过程可能需要联网获取运行组件。
+- **离线版**包含完整资源，电脑上需已有可用的 Microsoft Edge WebView2 运行时。使用在线模型仍需联网。
+- 已安装 2.0.6 的用户也可以下载[独立资源包（586 MB）](https://github.com/caixukunmax/myDream/releases/download/v2.0.6/myDreamResourcesc68bbfd6b77d2bc139e6.pack)，在「设置 → 资源管理 → 导入离线包」中选择该文件。
 
 ## 从一个镜头开始
 
