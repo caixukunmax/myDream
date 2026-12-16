@@ -10,6 +10,7 @@ import { join, resolve } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
+import { windowsUpdateNetwork } from "./windowsUpdateNetwork";
 
 const execFileAsync = promisify(execFile);
 const hashPattern = /^[a-zA-Z0-9]{1,64}$/;
@@ -144,47 +145,23 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
     return localInfo;
   }
 
-  function artifactUrl(fileName: string) {
-    const baseUrl = new URL(localInfo.baseUrl.endsWith("/") ? localInfo.baseUrl : `${localInfo.baseUrl}/`);
-    if (!["http:", "https:"].includes(baseUrl.protocol)) throw new Error(t`更新地址无效`);
-    const url = new URL(fileName, baseUrl);
-    url.searchParams.set("transaction", randomUUID());
-    return url;
-  }
 
   async function checkForUpdate() {
     if (busy) throw new Error(t`正在准备更新，请稍候`);
     busy = true;
     updateProgress = undefined;
-    const controller = new AbortController();
     try {
       const info = await getLocalInfo();
       state.error = "";
       if (info.channel === "dev") return state;
-      const response = await fetch(artifactUrl(`${info.channel}-win-${process.arch}-update.json`), { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]) });
-      if (!response.ok) throw new Error(t`检查更新失败：HTTP ${response.status}`);
-      const chunks: Uint8Array[] = [];
-      let size = 0;
-      if (response.body) for await (const chunk of response.body) {
-        size += chunk.byteLength;
-        if (size > 65536) throw new Error(t`更新清单过大`);
-        chunks.push(chunk);
-      }
-      const next = JSON.parse(new TextDecoder().decode(Buffer.concat(chunks, size)));
+      const network = await windowsUpdateNetwork(info.baseUrl);
+      const prefix = `${info.channel}-win-${process.arch}`;
+      const next = await network.manifest({ file: prefix + "-update.json", stage: "读取版本清单" });
       if (!next || next.schemaVersion !== 1 || next.identifier !== info.identifier || next.channel !== info.channel || next.platform !== "win" || next.arch !== process.arch
         || typeof next.version !== "string" || !versionPattern.test(next.version) || typeof next.hash !== "string" || !hashPattern.test(next.hash) || typeof next.artifact?.file !== "string"
         || !next.artifact.file.startsWith(`${info.channel}-win-${process.arch}-`) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.tar\.zst$/.test(next.artifact.file)) throw new Error(t`更新清单不匹配当前应用`);
       if (Bun.semver.order(next.version, info.version) < 0) throw new Error(t`更新源版本 ${next.version} 早于当前版本 ${info.version}，已阻止降级`);
-      const checksumResponse = await fetch(artifactUrl(`${info.channel}-win-${process.arch}-checksum.json`), { signal: AbortSignal.timeout(30000) });
-      if (!checksumResponse.ok) throw new Error(t`读取更新校验清单失败：HTTP ${checksumResponse.status}`);
-      let checksumBytes = 0;
-      const checksumChunks: Uint8Array[] = [];
-      if (checksumResponse.body) for await (const chunk of checksumResponse.body) {
-        checksumBytes += chunk.byteLength;
-        if (checksumBytes > 65536) throw new Error(t`更新校验清单过大`);
-        checksumChunks.push(chunk);
-      }
-      const checksum = JSON.parse(Buffer.concat(checksumChunks, checksumBytes).toString("utf8"));
+      const checksum = await network.manifest({ file: prefix + "-checksum.json", stage: "读取校验清单", version: next.version });
       if (checksum?.hash !== next.hash || typeof checksum.tarSha256 !== "string" || !/^[a-f0-9]{64}$/.test(checksum.tarSha256)
         || !Number.isSafeInteger(checksum.tarSize) || checksum.tarSize <= 0) throw new Error(t`更新校验清单与当前构建不一致`);
       manifest = { ...next, tarSha256: checksum.tarSha256, tarSize: checksum.tarSize };
@@ -197,7 +174,6 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
       state.updateAvailable = false;
       state.updateReady = false;
     } finally {
-      controller.abort();
       busy = false;
     }
     return state;
@@ -211,24 +187,25 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
     return info;
   }
 
-  async function download(fileName: string, path: string) {
-    const signal = AbortSignal.timeout(15 * 60_000);
-    const progress: NonNullable<updateSnapshot["updateProgress"]> = { phase: "downloading", received: 0 };
-    updateProgress = progress;
-    const response = await fetch(artifactUrl(fileName), { signal });
-    if (!response.ok) throw new Error(t`下载更新失败：HTTP ${response.status}`);
-    if (!response.body) throw new Error(t`下载更新失败：响应为空`);
-    const contentLength = response.headers.get("content-length");
-    const contentEncoding = response.headers.get("content-encoding");
-    const total = Number(contentLength);
-    if ((!contentEncoding || contentEncoding === "identity") && contentLength && /^\d+$/.test(contentLength) && Number.isSafeInteger(total) && total > 0) progress.total = total;
-    await pipeline(Readable.from(response.body), new Transform({
-      transform(chunk: Buffer, encoding, callback) {
-        progress.received += chunk.byteLength;
-        callback(null, chunk);
-      },
-    }), createWriteStream(path, { flags: "wx", signal }), { signal });
-    progress.phase = "preparing";
+  async function download(network: Awaited<ReturnType<typeof windowsUpdateNetwork>>, fileName: string, version: string, temporaryFile: (suffix: string) => string) {
+    const patch = fileName.endsWith(".patch");
+    let path = "";
+    await network.download({ file: fileName, version, stage: patch ? "下载增量补丁" : "下载完整更新包" }, async (stream, total, signal) => {
+      // 每次尝试用独立临时文件，避免断流后拼接或覆盖不完整的更新包。
+      if (path) removeUpdateFile(path);
+      path = temporaryFile(patch ? ".patch" : ".tar.zst");
+      const progress: NonNullable<updateSnapshot["updateProgress"]> = { phase: "downloading", received: 0 };
+      updateProgress = progress;
+      await pipeline(Readable.from(stream), new Transform({
+        transform(chunk: Buffer, encoding, callback) {
+          progress.total = total();
+          progress.received += chunk.byteLength;
+          callback(null, chunk);
+        },
+      }), createWriteStream(path, { flags: "wx", signal }), { signal });
+      progress.phase = "preparing";
+    });
+    return path;
   }
 
   async function downloadUpdate() {
@@ -248,6 +225,7 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
     try {
       ensureDirectory();
       const target = manifest;
+      const network = await windowsUpdateNetwork(localInfo.baseUrl);
       let archivePath = join(extractionDirectory, `${localInfo.hash}.tar`);
       let currentHash = localInfo.hash;
       let usedPatch = false;
@@ -256,8 +234,7 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
         const visited = new Set([currentHash]);
         // ACT: 最多追溯 8 跳；更老的安装直接使用全量包，避免无限补丁链。
         for (let count = 0; currentHash !== target.hash && count < 8; count++) {
-          const patchPath = temporaryFile(".patch");
-          await download(`${localInfo.channel}-win-${process.arch}-${currentHash}.patch`, patchPath);
+          const patchPath = await download(network, `${localInfo.channel}-win-${process.arch}-${currentHash}.patch`, target.version, temporaryFile);
           const outputPath = temporaryFile(".tar");
           await execFileAsync(join(installDirectory, "app/bin/bspatch.exe"), [archivePath, outputPath, patchPath], { windowsHide: true, timeout: 10 * 60_000 });
           const info = await readArchiveInfo(outputPath);
@@ -269,8 +246,7 @@ export default function createWindowsUpdater(resourcesDirectory: string, lifecyc
         usedPatch = currentHash === target.hash;
       } catch (error) { console.warn("增量更新不可用，改用完整更新包：", error instanceof Error ? error.message : error); }
       if (!usedPatch) {
-        const compressedPath = temporaryFile(".tar.zst");
-        await download(target.artifact.file, compressedPath);
+        const compressedPath = await download(network, target.artifact.file, target.version, temporaryFile);
         archivePath = temporaryFile(".tar");
         await execFileAsync(join(installDirectory, "app/bin/zig-zstd.exe"), ["decompress", "-i", compressedPath, "-o", archivePath, "--no-timing"], { windowsHide: true, timeout: 10 * 60_000 });
       }

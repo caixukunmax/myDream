@@ -149,7 +149,8 @@ export function runDesktopUpdate(nextAction: NonNullable<typeof desktopUpdateAct
     try {
       const { data } = await axios.post<{ data: updateSnapshot }>(`/api/desktop/update/${nextAction}`, null, {
         headers: { "x-toonflow-desktop": "1" }, signal: controller.signal,
-        timeout: nextAction === "check" ? 45000 : nextAction === "apply" ? 180000 : 0,
+        // Windows 的两份清单各最多请求四次，另留系统代理解析和退避时间。
+        timeout: nextAction === "check" ? 120000 : nextAction === "apply" ? 180000 : 0,
       }).finally(async () => {
         progressController?.abort();
         await progressTask;

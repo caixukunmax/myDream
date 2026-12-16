@@ -13,6 +13,18 @@ type ReleaseStep = {
 
 export const updateSteps = markMessages<ReleaseStep[]>([
   {
+    title: "myDream 2.0.4",
+    sections: [
+      {
+        title: "Windows 更新",
+        notes: [
+          { label: "网络连接", text: "检查和下载更新时自动读取 Windows 系统代理。遇到连接中断或超时，最多重试三次，并尝试 Windows 自带的下载工具和 GitHub 版本直链。" },
+          { label: "故障诊断", text: "更新失败时可查看出错步骤、网络方式和错误信息。在「设置 → 关于」中可以重新检查或打开下载页。" },
+        ],
+      },
+    ],
+  },
+  {
     title: "myDream 2.0.3",
     sections: [
       {

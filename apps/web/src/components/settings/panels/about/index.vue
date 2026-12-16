@@ -203,6 +203,7 @@
         <el-button size="small" @click="resultVisible = false">关闭</el-button>
         <el-button v-if="updateError && !snapshot?.installFailure && !updateInProgress" tag="a" size="small" :href="`${repositoryUrl}/releases/latest`" target="_blank" rel="noopener noreferrer">前往下载页</el-button>
         <el-button v-if="snapshot?.installFailure" tag="a" type="primary" size="small" :href="snapshot.installFailure.downloadUrl" target="_blank" rel="noopener noreferrer">前往下载页</el-button>
+        <el-button v-else-if="updateError && !updateInProgress && !snapshot?.updateAvailable && snapshot?.channel !== 'dev'" type="primary" size="small" @click="runUpdate('check')">重新检查</el-button>
         <el-button v-else-if="snapshot?.updating && !working" size="small" type="primary" @click="runUpdate('read')">重新读取状态</el-button>
         <el-button
           v-else-if="snapshot?.canUpdate && snapshot.updateAvailable"
@@ -723,6 +724,8 @@ async function runUpdate(nextAction: "read" | "check" | "download" | "apply") {
         color: var(--el-text-color-secondary);
         font-size: 13px;
         line-height: 1.6;
+        white-space: pre-line;
+        user-select: text;
         overflow-wrap: anywhere;
       }
     }
