@@ -1,6 +1,7 @@
 <template>
   <nodeSkeleton
     v-bind="nodeProps"
+    plusHandles
     :titleDetail="resolution"
     :processing="task"
     :topVisible="node.selected && !task"
@@ -92,7 +93,10 @@ import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
 defineOptions({
   inheritAttrs: false,
   icon: IconVideo,
-  handles: [{ id: "video", type: "source", dataType: "VIDEO", label: "视频输出" }] satisfies NodeHandle[],
+  handles: [
+    { id: "in", type: "target", dataType: "VIDEO", label: "来源视频" },
+    { id: "video", type: "source", dataType: "VIDEO", label: "视频输出" },
+  ] satisfies NodeHandle[],
 });
 const { node, nodeProps, outputs, nodeEvent, files, updateNodeInternals } = useNode({
   label: "视频",

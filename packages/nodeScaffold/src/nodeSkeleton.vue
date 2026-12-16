@@ -171,6 +171,7 @@
           v-show="!documentTarget"
           class="nodeHandle"
           :class="{
+            plusHandle: plusHandles && interactive && !loading,
             connected: isHandleConnected(item),
             connectedNodeActive: isHandleNodeActive(item),
             linking: localStartHandle?.id === item.id && localStartHandle.type === group.type,
@@ -186,7 +187,8 @@
           @pointermove="moveHandle"
           @pointerleave="resetHandle"
           @pointercancel="resetHandle">
-          <component :is="isHandleConnected(item) ? IconCircleDot : IconCircleDashed" class="handleIcon" :size="18" aria-hidden="true" />
+          <span v-if="plusHandles" class="handleIcon plusIcon" aria-hidden="true" />
+          <component v-else :is="isHandleConnected(item) ? IconCircleDot : IconCircleDashed" class="handleIcon" :size="18" aria-hidden="true" />
         </handle>
       </div>
       <button
@@ -263,6 +265,7 @@ const props = withDefaults(
       fullscreenVisible?: boolean;
       mediaAspect?: number;
       flushMedia?: boolean;
+      plusHandles?: boolean;
     }
   >(),
   {
@@ -1076,6 +1079,34 @@ watch(
         transition: transform 120ms ease-out, opacity 120ms ease-out;
       }
 
+      .plusIcon {
+        position: relative;
+        box-sizing: border-box;
+        width: 18px;
+        height: 18px;
+        border: 1px solid var(--el-border-color-darker);
+        border-radius: 50%;
+        background: var(--el-bg-color);
+        &::before, &::after {
+          content: "";
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 10px;
+          height: 2px;
+          border-radius: 1px;
+          background: currentColor;
+          transform: translate(-50%, -50%);
+        }
+        &::after { transform: translate(-50%, -50%) rotate(90deg); }
+      }
+
+      &.plusHandle:not(:hover, .linking, .connecting, [data-connection-status]) {
+        color: var(--el-text-color-primary);
+      }
+
+      &.plusHandle:is(:hover, .linking, .connecting, [data-connection-status]) .plusIcon { border-color: currentColor; }
+      &.plusHandle .handleIcon,
       &.connected .handleIcon,
       &.linking .handleIcon,
       &.connecting .handleIcon,

@@ -5,7 +5,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { getNodeModelKey, invalidateNodeModels, readNodeModels, subscribeNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
 import { canvasShortcutFields, defaultCanvasShortcuts, getShortcutBindings, isShortcutAllowed, normalizeShortcut, type CanvasShortcuts } from "@/lib/canvasShortcuts";
-import { resolveCanvasLayout } from "@/lib/canvasLayouts";
+import { resolveArrangeSpacing, resolveCanvasLayout } from "@/lib/canvasLayouts";
 import { normalizeNodeMenu, type StoredNodeMenuItem } from "@toonflow/server/nodeMenu";
 import { nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
 import type { ReasoningEfforts, ThinkingLevel } from "@toonflow/server/modelReasoning";
@@ -85,6 +85,7 @@ export const generalSettings = computed(() => {
     agentNotificationsEnabled: general.agentNotificationsEnabled !== false,
     assetFoldersExpanded: general.assetFoldersExpanded === true,
     canvasLayoutMode: resolveCanvasLayout(general.canvasLayoutMode),
+    canvasArrangeSpacing: resolveArrangeSpacing(general.canvasArrangeSpacing),
     canvasCompositingEnabled: general.canvasCompositingEnabled === true,
     canvasEdgeAnimationEnabled: general.canvasEdgeAnimationEnabled !== false,
     canvasEdgeColorMode: general.canvasEdgeColorMode === "none" || general.canvasEdgeColorMode === "custom" ? general.canvasEdgeColorMode : "theme",
@@ -105,6 +106,13 @@ export function updateGeneralSettings(patch: Omit<Partial<typeof generalSettings
 }
 
 type MediaCostReminder = { remindersEnabled: boolean; reminderAmount: number };
+
+export function saveArrangeSpacing(value: typeof generalSettings.value.canvasArrangeSpacing) {
+  const canvasArrangeSpacing = resolveArrangeSpacing(value);
+  return saveSettings(current => ({
+    general: { ...(isSettingsRecord(current.general) ? current.general : {}), canvasArrangeSpacing },
+  }));
+}
 
 function isSettingsRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);

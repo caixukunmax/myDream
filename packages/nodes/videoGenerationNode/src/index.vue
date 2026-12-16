@@ -1,6 +1,7 @@
 <template>
   <nodeSkeleton
     v-bind="nodeProps"
+    plusHandles
     flushMedia
     class="videoStudio mediaStudio"
     :titleDetail="resolution"

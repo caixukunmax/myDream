@@ -1,9 +1,12 @@
 import type { GraphNode, useVueFlow } from "@vue-flow/core";
 import { fitGroupBounds, getSelectionRoots } from "./selectionNodes";
+import { generalSettings } from "@/stores/settings";
+import { headingHeight } from "./arrangeLayout";
 
 export type ArrangeSelectionMode = "horizontal" | "vertical" | "grid";
 
 export function arrangeSelection(flow: ReturnType<typeof useVueFlow>, selection: GraphNode[], mode: ArrangeSelectionMode) {
+  const arrangeGap = generalSettings.value.canvasArrangeSpacing;
   const nodes = flow.getNodes.value;
   const roots = getSelectionRoots(selection, nodes);
   if (roots.length < 2) return;
@@ -38,7 +41,7 @@ export function arrangeSelection(flow: ReturnType<typeof useVueFlow>, selection:
   items.sort((a, b) => mode === "horizontal"
     ? a.position.x - b.position.x || a.position.y - b.position.y
     : a.position.y - b.position.y || a.position.x - b.position.x);
-  const origin = { x: Math.min(...items.map(item => item.position.x)), y: Math.min(...items.map(item => item.position.y)) };
+  const origin = { x: Math.min(...items.map(item => item.position.x)), y: Math.min(...items.map(item => item.position.y - headingHeight(item.node))) };
   const columns = mode === "horizontal" ? items.length : mode === "vertical" ? 1 : Math.ceil(Math.sqrt(items.length));
   const columnWidths = Array<number>(columns).fill(0);
   const rowHeights = Array<number>(Math.ceil(items.length / columns)).fill(0);
@@ -46,26 +49,27 @@ export function arrangeSelection(flow: ReturnType<typeof useVueFlow>, selection:
     const column = index % columns;
     const row = Math.floor(index / columns);
     columnWidths[column] = Math.max(columnWidths[column]!, node.dimensions.width);
-    rowHeights[row] = Math.max(rowHeights[row]!, node.dimensions.height);
+    rowHeights[row] = Math.max(rowHeights[row]!, node.dimensions.height + headingHeight(node));
   });
   let x = origin.x;
   const columnPositions = columnWidths.map(width => {
     const position = x;
-    x += width + 80;
+    x += width + arrangeGap.horizontal;
     return position;
   });
   let y = origin.y;
   const rowPositions = rowHeights.map(height => {
     const position = y;
-    y += height + 80;
+    y += height + arrangeGap.vertical;
     return position;
   });
   const positions = items.map(({ node, parentPosition }, index) => {
     const column = index % columns;
     const row = Math.floor(index / columns);
+    const heading = headingHeight(node);
     const position = {
       x: columnPositions[column]! + (mode === "vertical" ? (columnWidths[column]! - node.dimensions.width) / 2 : 0) - parentPosition.x,
-      y: rowPositions[row]! + (mode === "horizontal" ? (rowHeights[row]! - node.dimensions.height) / 2 : 0) - parentPosition.y,
+      y: rowPositions[row]! + heading + (mode === "horizontal" ? (rowHeights[row]! - node.dimensions.height - heading) / 2 : 0) - parentPosition.y,
     };
     if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`节点 ${node.id} 的排列位置无效`);
     return { node, position };

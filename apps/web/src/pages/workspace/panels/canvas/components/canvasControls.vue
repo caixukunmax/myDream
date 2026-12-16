@@ -30,6 +30,7 @@
                 </el-popover>
               </span>
             </el-tooltip>
+            <arrangeSpacing :key="canvasId" :canArrange="canArrange" @arrange="arrangeNodes" />
             <el-tooltip :showArrow="false" :content="showMap ? '隐藏地图' : '显示地图'" placement="top" :hideAfter="0" :enterable="false" :triggerKeys="[]">
               <el-button
                 class="toolButton"
@@ -133,6 +134,7 @@ import { generalSettings } from "@/stores/settings";
 import { canvasLayouts } from "@/lib/canvasLayouts";
 import { appProduct } from "@toonflow/server/product";
 import { arrangeCanvas } from "../arrangeCanvas";
+import arrangeSpacing from "./arrangeSpacing.vue";
 
 const props = defineProps<{
   active: boolean;

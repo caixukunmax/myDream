@@ -2,6 +2,9 @@ import { nextTick } from "vue";
 import type { useVueFlow } from "@vue-flow/core";
 import { graphlib, layout } from "@dagrejs/dagre";
 import { getSelectionTree } from "./selectionNodes";
+import { edgePadding } from "@/lib/canvasLayouts";
+import { generalSettings } from "@/stores/settings";
+import { headingHeight, packFlows } from "./arrangeLayout";
 
 export async function arrangeCanvas(flow: ReturnType<typeof useVueFlow>, signal?: AbortSignal, getNodes = () => flow.getNodes.value) {
   signal?.throwIfAborted();
@@ -26,15 +29,13 @@ export async function arrangeCanvas(flow: ReturnType<typeof useVueFlow>, signal?
     }
   }
 
-  const widths = nodes.map(node => node.dimensions.width).sort((left, right) => left - right);
-  const heights = nodes.map(node => node.dimensions.height).sort((left, right) => left - right);
-  const nodeGap = Math.max(96, Math.min(160, heights[Math.floor(heights.length / 2)]! / 4));
-  const rankGap = Math.max(160, Math.min(320, widths[Math.floor(widths.length / 2)]! / 2));
-  const groupGap = Math.max(nodeGap, rankGap) * 1.5;
   const graph = new graphlib.Graph();
-  graph.setGraph({ rankdir: "LR", rankalign: "top", nodesep: nodeGap, ranksep: rankGap, edgesep: 32 });
+  const arrangeGap = generalSettings.value.canvasArrangeSpacing;
+  const ranksep = arrangeGap.horizontal + (arrangeGap.extraForEdges ? edgePadding : 0);
+  graph.setGraph({ rankdir: "LR", rankalign: "top", nodesep: arrangeGap.vertical, ranksep, edgesep: 16 });
   graph.setDefaultEdgeLabel(() => ({}));
-  nodes.forEach((node) => graph.setNode(node.id, { width: node.dimensions.width, height: node.dimensions.height }));
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  nodes.forEach(node => graph.setNode(node.id, { width: node.dimensions.width, height: node.dimensions.height + headingHeight(node) }));
   const rootIds = new Map<string, string>();
   for (const node of getSelectionTree(allNodes, allNodes)) {
     const rootId = node.parentNode ? rootIds.get(node.parentNode) : node.id;
@@ -46,41 +47,36 @@ export async function arrangeCanvas(flow: ReturnType<typeof useVueFlow>, signal?
     if (source && target && source !== target) graph.setEdge(source, target);
   });
   const groups = graphlib.alg.components(graph).map(ids => {
+    // 独立节点无需逐个过滤整张图和运行分层布局。
+    if (ids.length === 1) {
+      const id = ids[0]!;
+      const { width, height } = graph.node(id);
+      return { width, height, members: [{ id, x: 0, y: 0 }] };
+    }
     const members = new Set(ids);
     const subgraph = graph.filterNodes(id => members.has(id));
     subgraph.setGraph({ ...graph.graph() });
     layout(subgraph);
     return {
-      ids,
-      graph: subgraph,
+      members: ids.map(id => {
+        const node = subgraph.node(id);
+        return { id, x: node.x - node.width / 2, y: node.y - node.height / 2 };
+      }),
       width: subgraph.graph().width as number,
       height: subgraph.graph().height as number,
     };
   });
   const { width, height } = flow.dimensions.value;
   const aspectRatio = width > 0 && height > 0 ? Math.max(0.75, Math.min(2, width / height)) : 1.6;
-  const area = groups.reduce((sum, group) => sum + (group.width + groupGap) * (group.height + groupGap), 0);
-  const rowWidth = Math.max(...groups.map(group => group.width), Math.sqrt(area * aspectRatio));
-  const origin = { x: Math.min(...nodes.map(node => node.position.x)), y: Math.min(...nodes.map(node => node.position.y)) };
-  let x = 0;
-  let y = 0;
-  let rowHeight = 0;
-  // ACT: 以连通分组分行排布，保持每条流程完整；不追求全局最紧凑的矩形装箱。
-  const positions = groups.flatMap(group => {
-    if (x > 0 && x + group.width > rowWidth) {
-      x = 0;
-      y += rowHeight + groupGap;
-      rowHeight = 0;
-    }
-    const result = group.ids.map(id => {
-      const node = group.graph.node(id);
-      const position = { x: origin.x + x + node.x - node.width / 2, y: origin.y + y + node.y - node.height / 2 };
+  const offsets = packFlows(groups, aspectRatio, arrangeGap);
+  const origin = { x: Math.min(...nodes.map(node => node.position.x)), y: Math.min(...nodes.map(node => node.position.y - headingHeight(node))) };
+  const positions = groups.flatMap((group, index) => {
+    const offset = offsets[index]!;
+    return group.members.map(({ id, x, y }) => {
+      const position = { x: origin.x + offset.x + x, y: origin.y + offset.y + y + headingHeight(byId.get(id)!) };
       if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`节点 ${id} 的排列位置无效`);
       return { id, position };
     });
-    x += group.width + groupGap;
-    rowHeight = Math.max(rowHeight, group.height);
-    return result;
   });
   positions.forEach(({ id, position }) => flow.updateNode(id, { position }));
   await nextTick();

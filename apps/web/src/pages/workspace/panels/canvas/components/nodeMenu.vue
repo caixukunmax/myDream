@@ -305,7 +305,10 @@ async function openMenu(event: MouseEvent | TouchEvent, nodesOnly = false, selec
 
 onPaneContextMenu(openMenu);
 onSelectionContextMenu(({ event, nodes }) => openMenu(event, false, nodes));
-onPaneClick(() => menu.value?.handleClose());
+onPaneClick(event => {
+  if (flow.connectionClickStartHandle.value) flow.endConnection(event, true);
+  menu.value?.handleClose();
+});
 onMoveStart(() => menu.value?.handleClose());
 flow.onNodeContextMenu(() => {
   clearConnection();

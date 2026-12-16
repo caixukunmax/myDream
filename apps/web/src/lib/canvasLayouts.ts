@@ -34,6 +34,20 @@ export const canvasLayouts = markMessages({
 
 export type CanvasLayoutMode = keyof typeof canvasLayouts;
 
+export const defaultArrangeSpacing = { horizontal: 56, vertical: 24, extraForEdges: true };
+export const maxArrangeGap = 500;
+export const edgePadding = 16;
+
+export function resolveArrangeSpacing(value: unknown) {
+  const spacing = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  function gap(axis: "horizontal" | "vertical") {
+    const amount = spacing[axis];
+    return typeof amount === "number" && Number.isFinite(amount)
+      ? Math.min(maxArrangeGap, Math.max(0, Math.round(amount))) : defaultArrangeSpacing[axis];
+  }
+  return { horizontal: gap("horizontal"), vertical: gap("vertical"), extraForEdges: spacing.extraForEdges !== false };
+}
+
 const legacyModes = new Map<string, CanvasLayoutMode>([
   ["A", "default"], ["B", "sideSearch"], ["C", "centerControls"], ["D", "pointerFirst"],
 ]);
