@@ -87,9 +87,9 @@
             bgColor="#ffffff"
             borderless
             role="img"
-            aria-label="Toonflow 交流群二维码" />
+            aria-label="交流群二维码" />
           <div class="tips">
-            Toonflow 是为爱发电的开源项目。欢迎文明交流、友善反馈；回复可能需要一些时间，请避免责问或命令式沟通，感谢你的理解与尊重。
+            欢迎文明交流、友善反馈；回复可能需要一些时间，请避免责问或命令式沟通，感谢你的理解与尊重。
           </div>
         </el-popover>
       </div>
@@ -122,7 +122,7 @@
             bgColor="#ffffff"
             borderless
             role="img"
-            aria-label="Toonflow 商务合作二维码" />
+            aria-label="商务合作二维码" />
         </el-popover>
       </h3>
       <div v-if="sponsors.length" class="sponsorGrid" @keydown.esc="closeSponsor">
@@ -293,7 +293,7 @@ const resultMessage = computed(() => {
   if (checking.value) return translate("正在获取最新版本信息…");
   if (action.value === "read") return translate("正在确认客户端的更新状态，请稍候…");
   if (snapshot.value?.usesSystemInstaller && (action.value === "apply" || snapshot.value.updateReady)) {
-    return translate("打开安装器后，请保存工作并退出 Toonflow。安装完成后重新打开应用。");
+    return translate("打开安装器后，请保存工作并退出 myDream。安装完成后重新打开应用。");
   }
   if (action.value === "apply") return translate("客户端即将关闭，更新完成后会自动重新打开。");
   if (working.value) return translate("正在下载并校验更新包，可以关闭此弹窗继续使用。");

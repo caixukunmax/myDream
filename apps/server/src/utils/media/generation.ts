@@ -98,6 +98,14 @@ export async function readReference(cwd: string, reference: MediaReference, medi
   return { type: "base64", data: bytes.toString("base64"), mimeType, name: reference.path };
 }
 
+// 无限扩散的部分线路需要音视频的实际秒数，沿用宿主已有的探测和缓存。
+async function readTimedReference(cwd: string, reference: MediaReference, mediaType: string, signal?: AbortSignal) {
+  const input = await readReference(cwd, reference, mediaType, signal);
+  if (mediaType === "image") return input;
+  const { duration } = await readPriceReference(cwd, reference, mediaType, signal);
+  return duration ? { ...input, duration } : input;
+}
+
 async function downloadAsset(url: string, signal?: AbortSignal, redirect: "error" | "follow" = "follow") {
   if (!/^https?:\/\//i.test(url)) invalid("生成结果必须使用 HTTP 或 HTTPS 地址");
   const response = await fetch(url, { signal, redirect });
@@ -166,7 +174,7 @@ function resumableAssets(assets: MediaAsset[], mediaType: "image" | "video" | "a
 async function prepareRequest<T>(directory: string | undefined, mediaType: "image" | "video" | "audio", request: MediaGenerationRequest,
   read: (cwd: string, reference: MediaReference, type: string, signal?: AbortSignal) => Promise<T>, signal?: AbortSignal) {
   // ACT: 仅向已适配引用映射的内置供应商传递，其他第三方适配器仍接收原有公共参数。
-  const referenceOrder = mediaType === "video" && ["toonflow", "apiMart", "metaso", "compshare", "localEngines", "xiaoyunque", "libtvMcp"].includes(request.providerId) ? request.referenceOrder : undefined;
+  const referenceOrder = mediaType === "video" && ["toonflow", "apiMart", "metaso", "compshare", "localEngines", "xiaoyunque", "libtvMcp", "wxksai"].includes(request.providerId) ? request.referenceOrder : undefined;
   if (referenceOrder) {
     const media = { image: request.images, video: request.videos, audio: request.audios };
     for (const [index, reference] of referenceOrder.entries()) {
@@ -333,7 +341,8 @@ async function executeMedia(
       const rules = Array.isArray(provider.rules) ? provider.rules : [];
       if (provider.id !== "toonflow" && rules.some(rule => rule.field === "apiKey")
         && (typeof provider.config.apiKey !== "string" || !provider.config.apiKey.trim())) invalid("请先在媒体模型设置中配置供应商 API Key");
-      const { type, ...parameters } = await prepareRequest(directory, mediaType, upstreamRequest, readReference, signal);
+      const read = provider.id === "wxksai" && mediaType === "video" ? readTimedReference : readReference;
+      const { type, ...parameters } = await prepareRequest(directory, mediaType, upstreamRequest, read, signal);
       signal?.throwIfAborted();
       requireGenerationMode(task);
       if (!modelRouteCipher) finish = beginGeneration(provider);

@@ -93,6 +93,7 @@
         <div class="promptFooter">
           <modelSelect
             media
+            :quote="mediaQuote"
             showXyqSetup
             :loadLibTv="!models.some(item => item.providerId === 'libtvMcp')"
             v-if="editor?.mode !== 'inpaint'"

@@ -1,10 +1,25 @@
 import { computed, inject, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { getQuoteTotal } from "@toonflow/providers";
+import { wxksaiEstimate } from "./wxksaiRates";
 import { getMediaPriceKey, subscribeNodeModels, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@toonflow/nodes-scaffold/nodeAi";
 
 type MediaPriceState = { supported: boolean; loading: boolean; price: NodeMediaPrice | null; error: string };
 type MediaPriceInput = Omit<NodeMediaPriceRequest, "directory" | "mediaType">;
 export type MediaQuote = ReturnType<typeof useMediaPrice>;
+type UsageRow = { taskId: string; createdAt: number; consumption?: { credits: number; source: "provider" | "manual" | "balance" } };
+export type MediaHistory = { estimate: number | null; inferred: boolean; samples: number; rows: UsageRow[] };
+
+export async function requestConsumption(key: string, edit?: { taskId: string; credits: number | null }, signal?: AbortSignal): Promise<MediaHistory> {
+  const timeout = AbortSignal.timeout(15000);
+  const response = await fetch("/api/ai/media/consumption", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+    body: JSON.stringify({ ...JSON.parse(key), edit }), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
+  if (!response.ok) throw new Error(response.status === 404 ? "请重启桌面应用以启用消耗记录。" : "读取或保存失败，请重新打开消耗记录。");
+  const result = await response.json();
+  if (result.code !== 200) throw new Error(result.message || "消耗记录不可用");
+  return result.data;
+}
 
 /** 批量任务合计报价；任一项无法得出总额时返回 null，与无报价一样由供应商结算。 */
 export function sumMediaPrices(prices: readonly (NodeMediaPrice | null)[]): NodeMediaPrice | null {
@@ -33,6 +48,8 @@ export function useMediaPrice(
   const revision = ref(0);
   const state = shallowRef<MediaPriceState>({ supported: false, loading: false, price: null, error: "" });
   const getInputs = () => [getInput() ?? []].flat();
+  // 本地估算只给价签使用，不写入供应商报价缓存，也不改变生成确认和请求参数。
+  const estimate = computed(() => visible.value && !isSupported() ? wxksaiEstimate(getInputs()) : undefined);
   const blocked = computed(() => state.value.loading && remindersEnabled(getInputs()[0]?.providerId ?? ""));
   let current: { keys: string[]; start: () => void } | undefined;
 
@@ -83,14 +100,19 @@ export function useMediaPrice(
   }
 
   // 历史估算仅供展示，不参与官方报价缓存、扣款确认或生成拦截。
-  const historyKey = computed(() => {
-    if (!requestKey.value || state.value.price || state.value.loading) return;
+  function historyFor(model?: { providerId: string; modelId: string }) {
+    if (!requestKey.value) return;
     const keys: string[] = JSON.parse(requestKey.value);
     if (keys.length !== 1) return;
     const { directory, mediaType, videoDurations, ...request } = JSON.parse(keys[0]!);
+    if (model) {
+      request.providerId = model.providerId;
+      request.modelId = model.modelId;
+    }
     if (!directory || !["libtvMcp", "libtv", "xiaoyunque"].includes(request.providerId)) return;
     if (mediaType !== "audio") request.prompt = "";
     return JSON.stringify({ directory, mediaType, request });
-  });
-  return { state, blocked, visible, getQuote, historyKey };
+  }
+  const historyKey = computed(() => state.value.price || state.value.loading ? undefined : historyFor());
+  return { state, estimate, blocked, visible, getQuote, historyKey, historyFor };
 }

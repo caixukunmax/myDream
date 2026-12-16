@@ -150,6 +150,7 @@
           v-if="shownReferences.length"
           v-model="shownReferences"
           @preview="setReferencePreview"
+          @videoDuration="setReferenceDuration"
           @remove="removeReference" />
         <div v-if="frameMode && frameRole !== 'either'" class="referenceHint">
           {{ frameRole === "first" ? "图片作为视频首帧" : frameRole === "last" ? "图片作为视频尾帧" : selectedMode === "startFrameOptional" ? "仅一张图片时作为尾帧；两张图片按顺序作为首帧、尾帧" : "图片引用按顺序作为首帧、尾帧" }}
@@ -166,6 +167,7 @@
         <div class="promptFooter">
           <modelSelect
             media
+            :quote="mediaQuote"
             :showXyqSetup="!data.retake"
             :loadLibTv="!data.retake && !models.some(item => item.providerId === 'libtvMcp')"
             :groups="modelGroups"
@@ -830,9 +832,23 @@ const retakeInputs = computed(() => trackClips.value.map((clip, index) => {
   return prompt === undefined ? undefined : getGenerationInput(prompt, duration);
 }));
 // 提交时原片换成拉伸到整秒的片段：报价按各段四舍五入后的时长计算参考视频，合计为各段之和。
-const priceInput = computed(() => !data.value.retake ? generationInput.value
-  : retakeInputs.value.length && retakeInputs.value.every(Boolean)
-    ? retakeInputs.value.map(input => ({ ...input!, videoDurations: input!.videos?.map(() => input!.duration!) })) : undefined);
+const referenceDurations = ref(new Map<string, number>());
+function setReferenceDuration(item: typeof refList.value[number], seconds?: number) {
+  if (item.dataType !== "VIDEO" || !item.value) return;
+  if (seconds) referenceDurations.value.set(item.value.url, seconds);
+  else referenceDurations.value.delete(item.value.url);
+}
+watch(() => refList.value.flatMap(item => item.dataType === "VIDEO" && item.value ? [item.value.url] : []), paths => {
+  for (const path of referenceDurations.value.keys()) if (!paths.includes(path)) referenceDurations.value.delete(path);
+});
+const priceInput = computed(() => {
+  if (data.value.retake) return retakeInputs.value.length && retakeInputs.value.every(Boolean)
+    ? retakeInputs.value.map(input => ({ ...input!, videoDurations: input!.videos?.map(() => input!.duration!) })) : undefined;
+  const input = generationInput.value;
+  if (input?.providerId !== "wxksai" || !input.videos?.length) return input;
+  // 预览已经读取了本地视频元数据，估价不再另行读取或上传文件。
+  return { ...input, videoDurations: input.videos.map(video => referenceDurations.value.get(video.path) ?? 0) };
+});
 const mediaQuote = useMediaPrice(ai, "video", () => priceInput.value, () => selectedModel.value?.supportsPrice === true);
 const generationState = useNodeGeneration(outputs, () => generationController?.abort(), {
   ai, models, quote: mediaQuote,

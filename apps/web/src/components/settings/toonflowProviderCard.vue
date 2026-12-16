@@ -6,7 +6,7 @@
       </div>
       <div class="providerInfo">
         <div class="providerHeading">
-          <el-text class="providerName" tag="strong">Toonflow</el-text>
+          <el-text class="providerName" tag="strong">云端账号</el-text>
           <div class="providerBadges">
             <el-tag size="small" type="success" effect="dark">官方</el-tag>
           </div>
@@ -33,7 +33,7 @@
     v-model="catalogVisible"
     class="toonflowCatalogDialog"
     :class="{ catalogReady: !!toonflowAccountToken }"
-    title="Toonflow"
+    title="云端账号"
     :width="toonflowAccountToken ? 'min(1040px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))'"
     alignCenter
     appendToBody
@@ -42,12 +42,12 @@
       <div class="catalogHeading">
         <img class="catalogLogo" :src="logoUrl" alt="" />
         <div class="catalogTitle">
-          <h2 :id="titleId">Toonflow</h2>
+          <h2 :id="titleId">云端账号</h2>
           <span>{{ scope === "text" ? "文本模型" : "媒体模型" }}</span>
         </div>
       </div>
     </template>
-    <el-alert v-if="!toonflowAccountToken" title="请先在账号与余额中登录 Toonflow 账号" type="info" :closable="false" showIcon />
+    <el-alert v-if="!toonflowAccountToken" title="请先在账号与余额中登录云端账号" type="info" :closable="false" showIcon />
     <modelCatalog
       v-else-if="catalogVisible"
       class="dialogCatalog"

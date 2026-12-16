@@ -33,7 +33,7 @@
         </details>
       </el-card>
       <toonflowProviderCard v-if="!appProduct.localOnly || providers.some(item => item.id === 'toonflow')" scope="media" :provider="providers.find(item => item.id === 'toonflow')">
-        <template #actions><providerCostSettings providerId="toonflow" providerLabel="Toonflow" /></template>
+        <template #actions><providerCostSettings providerId="toonflow" providerLabel="云端账号" /></template>
       </toonflowProviderCard>
       <el-card v-for="item in visibleProviders" :key="item.fileName" class="providerItem" shadow="never">
         <div class="providerHeader">
@@ -61,7 +61,7 @@
               <template #reference><el-button text type="warning" :icon="IconArrowUp" :loading="upgradingFile === item.fileName" :disabled="busy || !item.revision">升级</el-button></template>
             </el-popconfirm>
             <el-button v-if="item.modelsUrl" text :icon="IconDownload" :loading="fetchingFile === item.fileName" :disabled="busy || !!item.loadError || !item.revision" @click="fetchModels(item)">获取模型</el-button>
-            <el-button text :icon="IconEdit" :disabled="busy || !!item.loadError" @click="editProvider(item)">编辑模型</el-button>
+            <el-button text :icon="IconEdit" :disabled="busy || !!item.loadError" @click="editProvider(item)">{{ item.id === "wxksai" ? "配置 API Key" : "编辑模型" }}</el-button>
             <el-button text :icon="IconCode" :disabled="busy || !item.revision" @click="editProviderCode(item)">编辑代码</el-button>
             <el-popconfirm title="确定删除此供应商及其模型？" confirmButtonText="删除" cancelButtonText="取消" @confirm="deleteProvider(item)">
               <template #reference><el-button text type="danger" :icon="IconTrash" :loading="deletingFile === item.fileName" :disabled="busy || !item.revision">删除</el-button></template>

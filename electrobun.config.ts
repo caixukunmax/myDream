@@ -50,6 +50,7 @@ export default {
         "build/desktop/linux/linuxLauncher.js": "linuxLauncher.js",
       } : {}),
       "build/web": "views/mainview",
+      "packages/providers/wxksai.ts": "providers/wxksai.ts",
       "resources/voiceLibrary": "libraries/voiceLibrary",
       "build/mcp": "mcp",
       "build/tools": "tools",

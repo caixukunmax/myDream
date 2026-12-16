@@ -18,6 +18,7 @@
       @keydown.alt.left.stop.prevent="moveReference(index, index - 1)"
       @keydown.alt.right.stop.prevent="moveReference(index, index + 1)"
       @preview="url => emit('preview', item, url)"
+      @videoDuration="seconds => emit('videoDuration', item, seconds)"
       @remove="emit('remove', item)" />
   </vue-draggable>
 </template>
@@ -28,7 +29,7 @@ import type { NodeInputValue } from "@toonflow/nodes-scaffold/values";
 import referenceCard from "./referenceCard.vue";
 
 const items = defineModel<NodeInputValue[]>({ required: true });
-const emit = defineEmits<{ remove: [item: NodeInputValue]; preview: [item: NodeInputValue, url: string] }>();
+const emit = defineEmits<{ remove: [item: NodeInputValue]; preview: [item: NodeInputValue, url: string]; videoDuration: [item: NodeInputValue, seconds: number | undefined] }>();
 
 function moveReference(from: number, index: number) {
   const item = items.value[from];

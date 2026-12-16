@@ -25,6 +25,7 @@ export async function createApp({
   skillsRoot,
   agentsRoot,
   librariesRoot,
+  providersRoot,
   pluginRevision,
   libtvAccount,
   resolveModelRunner,
@@ -38,6 +39,7 @@ export async function createApp({
   skillsRoot?: string;
   agentsRoot?: string;
   librariesRoot?: string;
+  providersRoot?: string;
   pluginRevision?: string;
   libtvAccount?: import("@/utils/libtv/balance").AccountWindow;
   resolveModelRunner?: ResolveModelRunner;
@@ -67,6 +69,8 @@ export async function createApp({
       });
     }
   }
+  // 首次提供可编辑的渠道，后续启动尊重用户修改或删除，不随版本覆盖。
+  if (appProduct.localOnly && providersRoot) await initializePlugins(providerDirectory, providersRoot, ["wxksai.ts"]);
   setLocaleFallback(() => normalizeLocale((conf.get("settings", {}).ui as { language?: unknown } | undefined)?.language)
     ?? detectLocale([Intl.DateTimeFormat().resolvedOptions().locale]));
   if (dataDirectory && toolsRoot)

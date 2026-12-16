@@ -90,6 +90,7 @@
         <div class="promptFooter">
           <modelSelect
             media
+            :quote="mediaQuote"
             :loadLibTv="!models.some(item => item.providerId === 'libtvMcp')"
             :groups="modelGroups"
             :modelValue="selectedModel ? data.model : ''"

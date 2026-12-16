@@ -29,9 +29,9 @@
     </div>
   </el-popover>
   <el-tooltip v-else v-model:visible="infoVisible" :content="priceLabel" :disabled="!priceLabel" placement="top" :showArrow="false" :trigger="['hover', 'focus']" :triggerKeys="[]" :popperStyle="{ maxWidth: '280px', lineHeight: '1.6', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }">
-    <button type="button" class="mediaPrice" :aria-label="state.price?.price || priceLabel" :aria-busy="state.loading" @pointerdown.stop @click.stop="infoVisible = Boolean(priceLabel)">
-      <span>{{ state.loading ? "正在估价…" : state.price ? state.price.price : "无法计算价格" }}</span>
-      <icon-info-circle v-if="!state.loading && (!state.price || state.price.tips)" :size="14" aria-hidden="true" />
+    <button type="button" class="mediaPrice" :class="{ estimated: estimate?.amount != null }" :aria-label="displayPrice || priceLabel" :aria-busy="state.loading" @pointerdown.stop @click.stop="infoVisible = Boolean(priceLabel)">
+      <span>{{ displayPrice || "无法计算价格" }}</span>
+      <icon-info-circle v-if="!state.loading && priceLabel" :size="14" aria-hidden="true" />
     </button>
   </el-tooltip>
 </template>
@@ -41,7 +41,7 @@ import { computed, onScopeDispose, ref, watch } from "vue";
 import { ElButton, ElPopover, ElTooltip } from "element-plus";
 import { IconInfoCircle } from "@tabler/icons-vue";
 import { useNodeAi, type NodeMediaPriceRequest } from "@toonflow/nodes-scaffold/nodeAi";
-import { useMediaPrice, type MediaQuote } from "../useMediaPrice";
+import { requestConsumption, useMediaPrice, type MediaHistory, type MediaQuote } from "../useMediaPrice";
 
 const props = defineProps<{
   quote?: MediaQuote;
@@ -49,17 +49,16 @@ const props = defineProps<{
   supported?: boolean;
 }>();
 const quote = props.quote ?? useMediaPrice(useNodeAi(), () => props.input!.mediaType, () => props.input, () => props.supported === true);
-const { state } = quote;
+const { state, estimate } = quote;
+const displayPrice = computed(() => estimate.value?.price ?? (state.value.loading ? "正在估价…" : state.value.price?.price));
 quote.visible.value = true;
 onScopeDispose(() => { quote.visible.value = false; });
 const infoVisible = ref(false);
-const priceLabel = computed(() => !state.value.supported ? "当前供应商尚未提供预估价格，无法提前计算费用。你仍可发起生成，实际费用以供应商结算为准。" : state.value.loading ? "正在查询预估价格" : state.value.error
+const priceLabel = computed(() => estimate.value ? estimate.value.tips : !state.value.supported ? "当前供应商尚未提供预估价格，无法提前计算费用。你仍可发起生成，实际费用以供应商结算为准。" : state.value.loading ? "正在查询预估价格" : state.value.error
   ? `价格查询失败：${state.value.error}。请检查供应商配置或稍后重试。`
   : state.value.price ? state.value.price.tips : "当前模型或参数组合暂无预估价格。你仍可发起生成，实际费用以供应商结算为准。");
-type UsageRow = { taskId: string; createdAt: number; consumption?: { credits: number; source: "provider" | "manual" | "balance" } };
-type History = { estimate: number | null; inferred: boolean; samples: number; rows: UsageRow[] };
 const { historyKey } = quote;
-const history = ref<History>();
+const history = ref<MediaHistory>();
 const open = ref(false);
 const saving = ref(false);
 const editing = ref("");
@@ -74,7 +73,7 @@ const label = computed(() => {
 });
 const formatter = new Intl.DateTimeFormat("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 function formatTime(at: number) { return formatter.format(at); }
-function edit(row: UsageRow) {
+function edit(row: MediaHistory["rows"][number]) {
   editing.value = row.taskId;
   amount.value = String(row.consumption?.credits ?? "");
   error.value = "";
@@ -90,15 +89,9 @@ async function requestHistory(change?: { taskId: string; credits: number | null 
   saving.value = !!change;
   error.value = "";
   try {
-    const response = await fetch("/api/ai/media/consumption", {
-      method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
-      body: JSON.stringify({ ...JSON.parse(historyKey.value), edit: change }), signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) throw new Error(response.status === 404 ? "请重启桌面应用以启用消耗记录。" : "读取或保存失败，请重新打开消耗记录。");
-    const result = await response.json();
+    const result = await requestConsumption(historyKey.value, change);
     if (current !== revision) return;
-    if (result.code !== 200) throw new Error(result.message || "消耗记录不可用");
-    history.value = result.data;
+    history.value = result;
     if (change) {
       editing.value = "";
       window.dispatchEvent(new Event("mediaConsumptionChanged"));
@@ -143,6 +136,7 @@ watch(historyKey, (key, previous, onCleanup) => {
 
   > span { overflow: hidden; text-overflow: ellipsis; }
   > svg { flex-shrink: 0; transform: translateY(1px); }
+  &.estimated { color: var(--el-color-primary); font-weight: 600; }
   &:hover { color: var(--el-text-color-primary); }
   &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; border-radius: 2px; }
 }

@@ -172,6 +172,7 @@ async function start() {
       appVersion: typeof version === "string" ? version : "",
       dataDirectory,
       librariesRoot: resolve(PATHS.VIEWS_FOLDER, "../libraries"),
+      providersRoot: resolve(PATHS.VIEWS_FOLDER, "../providers"),
       toolsRoot: resolve(PATHS.VIEWS_FOLDER, "../tools"),
       nodesRoot: resolve(PATHS.VIEWS_FOLDER, "../nodes"),
       extRoot: resolve(PATHS.VIEWS_FOLDER, "../ext"),

@@ -73,7 +73,7 @@ import type { NodeInputValue } from "@toonflow/nodes-scaffold/values";
 import { useMediaPreview } from "../mediaPreview";
 
 const props = defineProps<{ item: NodeInputValue; index: number }>();
-const emit = defineEmits<{ remove: []; preview: [url: string] }>();
+const emit = defineEmits<{ remove: []; preview: [url: string]; videoDuration: [seconds: number | undefined] }>();
 const { findNode } = useVueFlow();
 const card = ref<HTMLDivElement>();
 const audioPanel = ref<HTMLDivElement>();
@@ -104,7 +104,11 @@ const previewUrl = useFileUrl(media, error => {
 });
 const { src: mediaSrc, preparing: preparingPreview, error: mediaError, handleError, handleLoaded } = useMediaPreview(previewUrl, () => props.item.dataType === "VIDEO" ? "video" : props.item.dataType === "AUDIO" ? "audio" : "image");
 const previewError = computed(() => previewReadError.value || mediaError.value);
-watch(mediaSrc, () => { duration.value = ""; videoThumbnail.value = ""; }, { flush: "sync" });
+watch(mediaSrc, () => {
+  duration.value = "";
+  videoThumbnail.value = "";
+  if (props.item.dataType === "VIDEO") emit("videoDuration", undefined);
+}, { flush: "sync" });
 
 watch([mediaSrc, previewError, preparingPreview, videoThumbnail], ([url, error, preparing, thumbnail]) => {
   emit("preview", error || preparing || props.item.dataType === "AUDIO" ? "" : props.item.dataType === "VIDEO" ? thumbnail : url);
@@ -140,6 +144,7 @@ function readVideoPreview(event: Event) {
 function readDuration(event: Event) {
   const seconds = (event.currentTarget as HTMLVideoElement).duration;
   if (!Number.isFinite(seconds) || seconds < 0) return;
+  emit("videoDuration", seconds);
   const totalSeconds = Math.floor(seconds);
   duration.value = `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
 }

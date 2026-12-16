@@ -13,13 +13,21 @@
       placement="top-start"
       :showArrow="false"
       @update:modelValue="select"
-      @visibleChange="emit('visibleChange', $event)">
+      @visibleChange="visibleChange">
       <template #prefix>
         <modelIcon v-if="selection && modelIcon" :model="selection.modelId" aria-hidden="true" />
         <slot v-else name="prefix" />
       </template>
       <template #default="{ data }">
-        <modelLabel v-if="data.modelId" :label="data.label" :modelId="data.modelId" :providerId="data.providerId" />
+        <el-tooltip v-if="media && menuOpen && data.modelId" placement="right" effect="light"
+          :fallbackPlacements="['left', 'top', 'bottom']" :showAfter="250" :hideAfter="0"
+          :offset="36" :enterable="false" :persistent="false" :popperStyle="{ pointerEvents: 'none' }">
+          <template #content>
+            <modelFee :model="data" :quote="quote" :selected="data.value === modelValue" />
+          </template>
+          <modelLabel class="feeTarget" :label="data.label" :modelId="data.modelId" :providerId="data.providerId" />
+        </el-tooltip>
+        <modelLabel v-else-if="data.modelId" :label="data.label" :modelId="data.modelId" :providerId="data.providerId" />
         <span v-else>{{ data.label }}</span>
       </template>
       <template #empty>
@@ -37,10 +45,12 @@
 
 <script setup lang="ts">
 import { computed, inject, ref, type Component, type ComputedRef } from "vue";
-import { ElCascader } from "element-plus";
+import { ElCascader, ElTooltip } from "element-plus";
 import * as modelIcons from "@toonflow/model-icons";
 import { getNodeModelKey, type NodeAiModel } from "@toonflow/nodes-scaffold/nodeAi";
 import modelLabel from "./modelLabel.vue";
+import modelFee from "./modelFee.vue";
+import type { MediaQuote } from "../useMediaPrice";
 
 type Choice = Pick<NodeAiModel, "providerId" | "modelId" | "routeId" | "label">;
 const props = defineProps<{
@@ -52,6 +62,7 @@ const props = defineProps<{
   loading?: boolean;
   filterable?: boolean;
   media?: boolean;
+  quote?: MediaQuote;
   loadLibTv?: boolean;
   showXyqSetup?: boolean;
 }>();
@@ -60,6 +71,11 @@ const picker = ref<InstanceType<typeof ElCascader>>();
 const modelIcon = modelIcons?.modelIcon;
 const separator = ": ";
 const pickerRevision = ref(0);
+const menuOpen = ref(false);
+function visibleChange(visible: boolean) {
+  menuOpen.value = visible;
+  emit("visibleChange", visible);
+}
 const xyqEnabled = inject<ComputedRef<boolean> | undefined>("xyqEnabled", undefined);
 const openSettings = inject<(id: string) => boolean>("openSettingsPanel");
 const xyqSetup = "setupXiaoyunque";
@@ -112,6 +128,11 @@ function manageChannels() {
 </script>
 
 <style scoped lang="scss">
+.feeTarget {
+  width: 100%;
+  // 将悬浮范围扩展到整行，点击仍由级联菜单处理。
+  &::after { content: ""; position: absolute; inset: 0; }
+}
 .modelPicker {
   min-width: 0;
   :deep(.el-cascader) { width: 100%; }
