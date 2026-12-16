@@ -76,6 +76,12 @@
       </mediaEmpty>
     </mediaNodePreview>
     <template #bottom>
+      <el-dialog v-model="promptExpanded" class="videoPromptDialog mediaStudio" title="视频生成提示词"
+        width="min(800px, calc(100vw - 32px))" alignCenter appendToBody :showClose="false" headerClass="guidanceHeader"
+        @opened="promptEditor?.focus()" @close="promptExpanded = false" @closed="promptEditor?.focus()">
+        <div ref="expandedTarget" class="videoPromptStage nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @wheel.stop />
+      </el-dialog>
+      <teleport :to="expandedTarget || 'body'" :disabled="!promptExpanded || !expandedTarget">
       <div class="creationPanel" :class="{ guidanceExpanded: guidanceOpen }">
       <div :id="`videoGuidance-${id}`" class="creationStrip" role="group" aria-label="视频创作选项" :aria-hidden="!guidanceOpen">
         <div v-for="label in creativeOptions" :key="label" class="option" :class="{ applied: !!chosenLabel(label) }">
@@ -109,7 +115,9 @@
               <path d="m3 11-.8-4 17.6-3.6.8 4L3 11Zm3.5-5 3.7 3.3m2.5-4.5 3.7 3.3M3 15h18m-13-4-3 4m9-4-3 4m9-4-3 4" />
             </svg>
           </button>
-          <el-button class="expandPrompt" text :icon="IconMaximize" :disabled="!promptEditor" title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click="promptEditor?.expand()" />
+          <el-button class="expandPrompt" text :icon="promptExpanded ? IconMinimize : IconMaximize" :disabled="!promptExpanded && !promptEditor"
+            :title="promptExpanded ? '收起提示词编辑器' : '展开编辑提示词'" :aria-label="promptExpanded ? '收起提示词编辑器' : '展开编辑提示词'"
+            :aria-expanded="promptExpanded" @mousedown.prevent @click.stop="promptExpanded = !promptExpanded" />
         </div>
         <div v-if="data.retake" class="retakeEditor nodrag nopan nowheel" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop>
           <span v-if="!sourceFile">请连接一个原视频</span>
@@ -160,7 +168,7 @@
           <strong>当前为样片</strong><span v-if="currentXyqResult.draftTaskId">样片任务 ID：<code>{{ currentXyqResult.draftTaskId }}</code></span><span v-else>服务端未返回样片任务 ID；已保留预览和原任务，暂不能转成片。</span>
         </div>
         <div v-if="selectedModel?.videoDraft" class="xyqDraftNotice">生成 {{ selectedModel.videoDraft.previewResolution }} 样片；完成后停止，转 {{ selectedModel.videoDraft.finalResolution }} 成片需单独点击上方按钮。</div>
-        <promptInput v-if="!data.retake || (sourceFile && trackClips.length)" ref="promptEditor" placeholder="描述你想生成的画面，输入 @ 引用素材" :pasteImages="pasteImages" v-model="editorModel" :text="data.retake ? combinedPromptText : data.prompt" @update:text="value => { if (!data.retake) data.prompt = value; }" :references="promptReferences" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectFirstFrame="selectNamedFirstFrame" :setDuration="selectPromptDuration" :selectAsset="selectAssetReference" libraryKind="video" :libraryLabel="node.data.label || '视频生成提示词'" resolveNamedReferences expandable hideControls />
+        <promptInput v-if="!data.retake || (sourceFile && trackClips.length)" ref="promptEditor" placeholder="描述你想生成的画面，输入 @ 引用素材" :pasteImages="pasteImages" v-model="editorModel" :text="data.retake ? combinedPromptText : data.prompt" @update:text="value => { if (!data.retake) data.prompt = value; }" :references="promptReferences" :materials="materialMentions" :selectMaterial="selectMaterialReference" :selectFirstFrame="selectNamedFirstFrame" :setDuration="selectPromptDuration" :selectAsset="selectAssetReference" libraryKind="video" :libraryLabel="node.data.label || '视频生成提示词'" resolveNamedReferences :fillHeight="promptExpanded" hideControls />
         <div v-if="promptCharacterCount || guideText" class="promptMeta">
           <button v-if="guideText" type="button" @click.stop="activeGuide = '预览'">影视指导 · {{ guideCount }}　查看生成提示词</button>
           总字数 {{ promptCharacterCount }}
@@ -207,6 +215,7 @@
         </div>
       </el-card>
       </div>
+      </teleport>
     </template>
   </nodeSkeleton>
   <el-dialog v-if="activeGuide" :modelValue="true" :title="activeGuide === '预览' ? '生成提示词预览' : '影视指导 · ' + activeGuide"
@@ -235,7 +244,7 @@ import type { PlazaSelection } from "@toonflow/node-shared/plazaSelection";
 import { cameraLabel, guidanceText, type CameraSettings, type Guidance } from "./guidance";
 import cameraPicker from "./components/cameraPicker.vue";
 import { ElButton, ElCard, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
-import { IconPlayerPlayFilled, IconSparkles, IconPlayerPlay, IconPlayerPause, IconTrash, IconTransfer, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconChevronDown, IconUserScan, IconWorld, IconLayoutGrid, IconUpload, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize } from "@tabler/icons-vue";
+import { IconPlayerPlayFilled, IconSparkles, IconPlayerPlay, IconPlayerPause, IconTrash, IconTransfer, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconChevronDown, IconUserScan, IconWorld, IconLayoutGrid, IconUpload, IconPlus, IconFolder, IconBooks, IconDots, IconMaximize, IconMinimize } from "@tabler/icons-vue";
 import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeMediaResult, type NodeVideoRequest, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
 import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
 import { getVideoModeRatios } from "@toonflow/providers";
@@ -293,7 +302,15 @@ const promptEditor = ref<InstanceType<typeof promptInput>>();
 const referenceFileInput = ref<HTMLInputElement>();
 const editorLocked = computed(() => generating.value || deleting.value || uploading.value || uploadingReference.value || !!actions.value?.processing);
 const promptCharacterCount = computed(() => Array.from(data.value.retake ? combinedPromptText.value : data.value.prompt).length);
-const guidanceOpen = ref(false);
+const expandedTarget = ref<HTMLElement>();
+const promptExpanded = ref(false);
+const inlineGuidance = ref(false);
+const expandedGuidance = ref(true);
+const guidanceOpen = computed({
+  get: () => promptExpanded.value ? expandedGuidance.value : inlineGuidance.value,
+  set: value => { (promptExpanded.value ? expandedGuidance : inlineGuidance).value = value; },
+});
+watch(() => node.selected, selected => { if (!selected) promptExpanded.value = false; });
 const creativeOptions = ["风格", "配色", "构图", "节奏", "相机"] as const;
 const plazaPicker = inject<Component | undefined>("plazaPicker", undefined);
 const activeGuide = ref<keyof Guidance | "预览">();
@@ -1336,6 +1353,55 @@ nodeTools.register({
 
 <style scoped lang="scss">
 :global(.guidanceHeader) { display: none; }
+:global(.el-dialog.videoPromptDialog) {
+  padding: 0;
+  border-radius: 24px;
+  background: transparent;
+  box-shadow: 0 16px 52px #0003;
+}
+.videoPromptStage {
+  height: min(600px, calc(100dvh - 48px));
+  .creationPanel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+    padding: 8px;
+    border-radius: 24px;
+    background-color: var(--el-bg-color-overlay);
+    .creationStrip { flex: none; }
+    .promptCard {
+      flex: 1;
+      min-height: 0;
+      :deep(.el-card__body) {
+        box-sizing: border-box;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        > * { flex-shrink: 0; }
+      }
+      .promptSources { flex-wrap: wrap; margin-bottom: 0; }
+      :deep(.referenceList) { flex: none; margin-top: 8px; }
+      :deep(.promptInputWrap) { flex: 1 0 100px; min-height: 0; }
+      &:has([contenteditable]:focus) { border-color: var(--el-border-color-darker); }
+      :deep(.chat-rich-text > [contenteditable]) {
+        outline: none;
+        > .chat-grid-wrap { margin: 0; }
+      }
+      .promptFooter { margin-top: 6px; }
+    }
+    @media (max-width: 540px) {
+      .creationStrip .option button:not(.clear) {
+        padding: 0 4px;
+        justify-content: center;
+        .guideArtwork { display: none; }
+      }
+    }
+  }
+}
 .guidePanel {
   height: min(720px, 90vh); display:flex; color:#eee; font-size:14px; line-height:1.5; text-align:left;
   &.camera { height:min(660px,90vh); }

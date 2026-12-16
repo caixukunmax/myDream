@@ -3,7 +3,7 @@
     <el-button v-if="library.available && !hideControls" class="libraryButton" :class="{ besideExpand: expandable }" :icon="IconBooks" text circle title="从提示词库选用" aria-label="从提示词库选用" @mousedown.prevent @click.stop="openLibrary" />
     <el-button v-if="expandable && !hideControls" class="expandButton" :icon="IconMaximize" text circle title="展开编辑提示词" aria-label="展开编辑提示词" @mousedown.prevent @click.stop="expanded = true" />
     <teleport :to="expandedTarget || 'body'" :disabled="!expanded || !expandedTarget">
-      <div ref="senderElement" class="promptInput nodrag nopan nowheel" :class="{ expandedInput: expanded }" @paste.capture="pasteReferences" @keydown.capture="handleMentionKey" @click.capture="previewReference" />
+      <div ref="senderElement" class="promptInput nodrag nopan nowheel" :class="{ expandedInput: expanded || fillHeight }" @paste.capture="pasteReferences" @keydown.capture="handleMentionKey" @click.capture="previewReference" />
     </teleport>
   </div>
   <el-dialog v-if="expandable" v-model="expanded" class="promptEditorDialog" title="生成提示词" width="80%" alignCenter appendToBody :closeOnClickModal="false" @opened="sender?.focus('mark')" @close="expanded = false" @closed="sender?.focus('mark')">
@@ -37,7 +37,7 @@ import { usePromptLibrary, type PromptLibraryKind } from "../promptLibrary";
 import xSender, { type AnyTagProps, type MentionItem } from "x-sender";
 import "x-sender/lib/XSender.css";
 import type { MaterialMention, ReferenceMention } from "../useNodeReferences";
-import { getMediaMimeType } from "../mediaTypes";
+import { getMediaMimeType, mediaMimeTypes } from "../mediaTypes";
 import { getPromptText } from "../promptText";
 import { findNamedPromptReferences } from "../namedPromptReferences";
 import promptReferenceMenu from "./promptReferenceMenu.vue";
@@ -52,6 +52,7 @@ const props = defineProps<{
   setDuration?: (seconds: number) => Promise<void>;
   selectAsset?: () => Promise<Reference | undefined>;
   expandable?: boolean;
+  fillHeight?: boolean;
   hideControls?: boolean;
   placeholder?: string;
   ariaLabel?: string;
@@ -88,7 +89,15 @@ async function pasteReferences(event: ClipboardEvent) {
   if (!paste || !element || event.defaultPrevented || transfer?.types.includes("application/chat-nodes")) return;
   const files = Array.from(transfer?.files ?? []);
   const image = (file: File) => getMediaMimeType(file).startsWith("image/");
-  if (!files.some(image) && transfer?.getData("text/plain")) return;
+  const plain = transfer?.getData("text/plain");
+  if (!files.some(image) && plain) {
+    if (props.resolveNamedReferences && plain.includes("@")) {
+      const matches = findNamedPromptReferences(plain, namedReferenceChoices.value, true);
+      const missing = [...new Set(matches.filter(item => item.bare && !item.ids.length).map(item => item.name))];
+      if (missing.length) ElMessage.warning(`当前画布未找到以下素材，已保留原文：${missing.join("、")}`);
+    }
+    return;
+  }
   try {
     const pending = files.length ? Promise.resolve(files) : clipboardFiles?.(event);
     if (!pending) return;
@@ -228,7 +237,7 @@ function normalizeModel(value: AnyTagProps[][], namedReferences?: Map<string, Re
       if (tag.type === "Write") return tag.text.split(/(\{\{ref \d+\}\})/g).flatMap((text): AnyTagProps[] => {
         const reference = props.references.find(item => item.value === text);
         if (reference) return [referenceTag(reference)];
-        const matches = namedReferences ? findNamedPromptReferences(text, namedReferenceChoices()) : [];
+        const matches = namedReferences && text.includes("@") ? findNamedPromptReferences(text, namedReferenceChoices.value) : [];
         const parts: AnyTagProps[] = [];
         let start = 0;
         for (const match of matches) {
@@ -354,12 +363,23 @@ watch(() => props.references, async (options) => {
   if (sender === instance) syncModel();
 }, { deep: true });
 
-function namedReferenceChoices() {
-  return [
+const namedReferenceChoices = computed(() => {
+  const choices = [
     ...props.references.map(item => ({ id: item.id, name: item.label || item.name })),
     ...(props.materials ?? []).map(item => ({ id: item.id, name: item.name })),
   ];
-}
+  // 导入节点默认保留文件扩展名。完整节点名优先，同名的多个文件交给解析器判歧义。
+  const exact = new Set(choices.map(item => item.name.trim()));
+  const aliases = choices.flatMap(({ id, name }) => {
+    const match = /^(.+)\.([a-z0-9]+)$/i.exec(name.trim());
+    if (!match) return [];
+    const extension = match[2]!.toLowerCase();
+    if (extension !== "txt" && !Object.hasOwn(mediaMimeTypes, extension)) return [];
+    const stem = match[1]!.trim();
+    return stem && !exact.has(stem) ? [{ id, name: stem }] : [];
+  });
+  return [...choices, ...aliases];
+});
 
 function resolveCurrentInstructions(instance: xSender): Promise<void> {
   if (!props.resolveNamedReferences || sender !== instance) return Promise.resolve();
@@ -374,7 +394,7 @@ function resolveCurrentInstructions(instance: xSender): Promise<void> {
     const prompt = getPromptText(value);
     if (prompt === lastResolutionText) return;
     lastResolutionText = prompt;
-    const matches = findNamedPromptReferences(prompt, namedReferenceChoices());
+    const matches = findNamedPromptReferences(prompt, namedReferenceChoices.value);
     if (!matches.length) return;
     syncModel(value);
     if (resetTask) await resetTask;
@@ -484,7 +504,7 @@ watch(senderElement, (element, _previous, onCleanup) => {
   resolutionTask = undefined;
   lastResolutionText = undefined;
   // ACT: 弹窗只移动现有编辑器，保留参考标签、光标与撤销记录。
-  const stopExpandedWatch = watch([expanded, expandedTarget], async ([visible, target]) => {
+  const stopExpandedWatch = watch([() => expanded.value || props.fillHeight, expandedTarget], async ([visible, target]) => {
     instance.bus.emit(xSender.EventSet.EVENT_COMMON_DIALOG_CLOSE);
     closeMentionMenu();
     instance.updateConfig({ chatStyle: { minHeight: visible ? "100%" : "70px", maxHeight: visible ? "100%" : "180px" } });
@@ -492,7 +512,7 @@ watch(senderElement, (element, _previous, onCleanup) => {
     await nextTick();
     if (sender !== instance || !expanded.value) return;
     popup.style.zIndex = String(nextZIndex());
-  });
+  }, { immediate: !!props.fillHeight });
   const editor = instance.chatElement.richText;
   // ACT: 1.4.6 未检查卸载节点和空 Range 矩形；只适配当前实例，升级到库内修复后可移除。
   const chatEditor = instance.chatEditor as typeof instance.chatEditor & {
@@ -709,6 +729,7 @@ defineExpose({ insertText, openLibrary, focus: () => sender?.focus('mark'), libr
   user-select: text;
 
   &.expandedInput {
+    position: relative;
     height: 100%;
     margin: 0;
   }

@@ -1,5 +1,5 @@
 // 节点框架通过 $attrs 将 mediaStudio 挂在实际根元素，样式只覆盖这三种媒体节点。
-.nodeSkeleton.mediaStudio {
+:is(.nodeSkeleton, .videoPromptDialog).mediaStudio {
   &.imageStudio { width: 410px; }
   &.videoStudio { width: 232px; }
   &.audioStudio { width: 320px; }
@@ -110,7 +110,7 @@
   }
 }
 
-html.dark .nodeSkeleton.mediaStudio {
+html.dark :is(.nodeSkeleton, .videoPromptDialog).mediaStudio {
   --studioTitle: #939393;
   --studioPort: #1a1a1a;
   --studioScroll: #565656;

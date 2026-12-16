@@ -13,6 +13,18 @@ type ReleaseStep = {
 
 export const updateSteps = markMessages<ReleaseStep[]>([
   {
+    title: "myDream 2.0.5",
+    sections: [
+      {
+        title: "视频提示词",
+        notes: [
+          { label: "展开编辑", text: "点击右上角展开按钮，居中编辑长提示词。影视指导、画布参考、模型和生成参数都在同一面板内。按 Esc 或点击收起按钮回到节点。" },
+          { label: "自动连线", text: "整段粘贴带 @素材名 的提示词，自动引用当前画布上的可用素材。可以省略常见文件后缀，完整节点名优先。重复引用只连一次，找不到或重名时保留原文并提示。" },
+        ],
+      },
+    ],
+  },
+  {
     title: "myDream 2.0.4",
     sections: [
       {
